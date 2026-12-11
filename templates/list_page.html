@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="{{ ui_lang | default('en') }}" dir="{{ ui_dir | default('ltr') }}">
+<head>
+<!-- Inside an embed every link leaves the frame: the app refuses to be framed
+     (X-Frame-Options), so a tap that stayed in the iframe opened nothing. -->
+<base target="_top">
+<meta charset="UTF-8">
+    {% include '_i18n_head.html' %}
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ og.title }}</title>
+
+{# The readable face of a shared list. share_preview.html exists to be read by
+   machines and bounces humans into the app; this page is the opposite — it is
+   for the person who was handed the link and just wants to read what is on it,
+   and for the crawler that would otherwise index an empty shell.
+
+   Every row here passed _note_publicly_readable. Restricted notes are counted
+   at the foot of the page and never rendered: this URL is as public as an
+   unfurl, and a list can carry notes only link holders were meant to see. #}
+<meta property="og:site_name" content="LeelaMaps">
+<meta property="og:type" content="{{ og.type or 'website' }}">
+<meta property="og:title" content="{{ og.title }}">
+<meta property="og:description" content="{{ og.description }}">
+<meta property="og:url" content="{{ og.url }}">
+{% if og.image %}<meta property="og:image" content="{{ og.image }}">{% endif %}
+<meta name="twitter:card" content="{{ 'summary_large_image' if og.large else 'summary' }}">
+<meta name="twitter:title" content="{{ og.title }}">
+<meta name="twitter:description" content="{{ og.description }}">
+{% if og.image %}<meta name="twitter:image" content="{{ og.image }}">{% endif %}
+<meta name="description" content="{{ og.description }}">
+<link rel="canonical" href="{{ og.url }}">
+<link rel="apple-touch-icon" href="{{ static_url('apple-touch-icon.png') }}">
+<meta name="theme-color" content="#0c0e14">
+<link rel="stylesheet" href="{{ static_url('hud/hud-icon-sets.css') }}">
+<link rel="stylesheet" href="{{ static_url('hud/hud.css') }}">
+<style>
+  :root { --lp-slate:#0c0e14; --lp-paper:#e8e6e3; --lp-dim:#9ca3af;
+          --lp-brass:#fd9e02; --lp-card:#151821; --lp-line:#242938; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ll-slate, var(--lp-slate));
+         color:var(--ll-paper, var(--lp-paper));
+         font-family:var(--ll-font, "DM Sans", system-ui, -apple-system, sans-serif);
+         line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:720px; margin:0 auto; padding:28px 20px 64px; }
+
+  header.lp-head { border-bottom:1px solid var(--lp-line); padding-bottom:22px; margin-bottom:26px; }
+  .lp-kicker { font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+               color:var(--lp-dim); margin:0 0 8px; }
+  h1 { font-size:clamp(24px, 6vw, 34px); line-height:1.2; margin:0 0 10px; font-weight:800; }
+  .lp-meta { font-size:14px; color:var(--lp-dim); margin:0 0 18px; }
+  .lp-desc { font-size:15.5px; line-height:1.55; margin:0 0 10px; white-space:pre-wrap; }
+  .lp-open { display:inline-block; background:var(--ll-brass, var(--lp-brass));
+             color:var(--ll-slate, var(--lp-slate)); text-decoration:none;
+             font-size:14px; font-weight:700; padding:11px 22px; border-radius:11px; }
+  .lp-open:hover { filter:brightness(1.08); }
+
+  ol.lp-items { list-style:none; margin:0; padding:0; display:grid; gap:16px; }
+  li.lp-item { background:var(--lp-card); border:1px solid var(--lp-line);
+               border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+  .lp-photo { width:100%; aspect-ratio:16/9; object-fit:cover; display:block;
+              background:#0f1218; }
+  .lp-body { padding:16px 18px 18px; }
+  .lp-title { font-size:17px; font-weight:700; margin:0 0 6px; display:flex;
+              gap:9px; align-items:baseline; }
+  .lp-num { color:var(--lp-dim); font-size:13px; font-weight:600; min-width:1.6em; }
+  .lp-addr { font-size:13px; color:var(--lp-dim); margin:0 0 10px; }
+  .lp-text { font-size:14.5px; margin:0 0 12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .lp-curator { font-size:14px; font-style:italic; color:var(--lp-paper);
+                border-left:3px solid var(--ll-brass, var(--lp-brass));
+                padding:2px 0 2px 12px; margin:0 0 12px; opacity:.92; }
+  .lp-chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .lp-chip { font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px;
+             border:1px solid var(--lp-line); color:var(--lp-dim); white-space:nowrap; }
+  .lp-chip.is-area { border-color:#2f6d4a; color:#7fd8a4; }
+  .lp-chip.is-fund { border-color:#7a5a1f; color:var(--ll-brass, var(--lp-brass)); }
+  .lp-chip a { color:inherit; text-decoration:none; }
+
+  footer.lp-foot { margin-top:34px; padding-top:20px; border-top:1px solid var(--lp-line);
+                   font-size:13px; color:var(--lp-dim); }
+  footer.lp-foot a { color:var(--ll-brass, var(--lp-brass)); }
+  .lp-empty { color:var(--lp-dim); font-size:15px; padding:28px 0; }
+
+  @media print {
+    body { background:#fff; color:#000; }
+    li.lp-item { background:#fff; border-color:#ccc; break-inside:avoid; }
+    .lp-open { display:none; }
+    .lp-dim, .lp-addr, .lp-meta, footer.lp-foot { color:#555; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="lp-head">
+    <p class="lp-kicker">A map on LeelaMaps</p>
+    <h1>{{ lst.name }}</h1>
+    {% if lst.description %}<p class="lp-desc">{{ lst.description }}</p>{% endif %}
+    <p class="lp-meta">
+      {{ total }} place{{ '' if total == 1 else 's' }}{% if owner %} · by @{{ owner }}{% endif %}
+    </p>
+    <a class="lp-open" href="{{ map_url }}">Open in the map →</a>
+  </header>
+
+  {% if entries %}
+  <ol class="lp-items">
+    {% for e in entries %}
+    <li class="lp-item">
+      {% if e.photo %}<img class="lp-photo" src="{{ e.photo }}" alt="" loading="lazy">{% endif %}
+      <div class="lp-body">
+        <h2 class="lp-title"><span class="lp-num">{{ loop.index }}.</span>
+          <span>{{ e.emoji }} {{ e.title }}</span></h2>
+        {% if e.address %}<p class="lp-addr">{{ e.address }}</p>{% endif %}
+        {% if e.curator_note %}<p class="lp-curator">{{ e.curator_note }}</p>{% endif %}
+        {% if e.text and e.text != e.title %}<p class="lp-text">{{ e.text }}</p>{% endif %}
+        <div class="lp-chips">
+          {% if e.area %}<span class="lp-chip is-area">⬛ {{ e.area }}</span>{% endif %}
+          {% if e.arrival_time %}<span class="lp-chip">🕑 {{ e.arrival_time }}</span>{% endif %}
+          {% if e.next_event %}<span class="lp-chip">📅 {{ e.next_event }}</span>{% endif %}
+          {% if e.book %}<span class="lp-chip is-fund"><a href="/note/{{ e.note_id }}">📅 <span>Book</span>{% if e.book['from'] %} · {{ e.book['currency'] }} {{ '%.0f' % e.book['from'] }}+{% endif %} →</a></span>{% endif %}
+          {# The "not e.book" half was there because a booking price alone used to
+             make a note is_fund, so every bookable place also wore a Fundraiser
+             chip. is_fund is the donation toggle now: a bookable note that is
+             also raising money is both, and says both. #}
+          {% if e.is_fund %}<span class="lp-chip is-fund">💝 Fundraiser</span>{% endif %}
+          <span class="lp-chip"><a href="/note/{{ e.note_id }}">Open this place →</a></span>
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="lp-empty">Nothing on this list is public yet, so there is nothing to show here.
+     The map link above still opens it for anyone the owner shared it with.</p>
+  {% endif %}
+
+  <footer class="lp-foot">
+    {% if withheld %}
+    <p>{{ withheld }} more place{{ '' if withheld == 1 else 's' }} on this list
+       {{ 'is' if withheld == 1 else 'are' }} shared privately and
+       {{ 'is' if withheld == 1 else 'are' }} not shown here.</p>
+    {% endif %}
+    {% if withheld_locals %}
+    <p>🧭 {{ withheld_locals }} more place{{ '' if withheld_locals == 1 else 's' }} on this list
+       {{ 'is' if withheld_locals == 1 else 'are' }} for locals only — {{ 'it opens' if withheld_locals == 1 else 'they open' }}
+       in the LeelaMaps app for people near {{ 'it' if withheld_locals == 1 else 'them' }}.</p>
+    {% endif %}
+    <p>Made with <a href="/">LeelaMaps</a> — the map notes platform.</p>
+  </footer>
+</div>
+</body>
+</html>

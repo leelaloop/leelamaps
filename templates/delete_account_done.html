@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="{{ ui_lang | default('en') }}" dir="{{ ui_dir | default('ltr') }}">
+<head>
+<meta charset="UTF-8">
+    {% include '_i18n_head.html' %}
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c0e14">
+<meta name="robots" content="noindex">
+<title>Account deleted — LeelaMaps</title>
+<style>
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+       background:#f8fafc; color:#1e293b; line-height:1.7;
+       display:flex; align-items:center; justify-content:center; min-height:100dvh; padding:24px; }
+.box { max-width:440px; text-align:center; }
+.box .mark { font-size:44px; margin-bottom:12px; }
+h1 { font-size:22px; font-weight:800; margin-bottom:10px; color:#0f172a; }
+p { font-size:15px; color:#475569; margin-bottom:14px; }
+a.btn { display:inline-block; margin-top:10px; padding:12px 22px; border-radius:11px;
+        background:linear-gradient(135deg,#667eea,#764ba2); color:#fff;
+        text-decoration:none; font-weight:700; font-size:15px; }
+.small { font-size:13px; color:#94a3b8; margin-top:18px; }
+.small a { color:#667eea; text-decoration:none; }
+@media (prefers-color-scheme: dark) {
+  body { background:#0f1420; } h1 { color:#f1f5f9; } p { color:#cbd5e1; }
+}
+</style>
+<link rel="stylesheet" href="{{ static_url('hud/hud-icon-sets.css') }}">
+<link rel="stylesheet" href="{{ static_url('hud/hud.css') }}">
+</head>
+<body>
+<div class="box">
+    <div class="mark">✓</div>
+    <h1>Your account has been deleted</h1>
+    <p>Your profile, notes, media, lists and social connections have been erased. You have been
+    signed out on this device.</p>
+    <p>If you also have the app installed, you can uninstall it now — there is nothing left on
+    the platform to remove.</p>
+    <a class="btn" href="/">Back to the map</a>
+    <div class="small">
+        <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a>
+    </div>
+</div>
+</body>
+</html>

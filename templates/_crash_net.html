@@ -1,0 +1,74 @@
+    <!-- ── Crash net ────────────────────────────────────────────────────────
+         First script on the page, deliberately: until this existed there was no
+         window.onerror and no unhandledrejection handler anywhere in the app, so
+         every throw was silent. A throw inside a marker-build loop or a resume
+         handler took out everything after it and left no trace to read back —
+         which is how a phone can come back from a screen lock wedged, with
+         nothing to go on but the user's description.
+
+         It also keeps a heartbeat. Safari has no longtask PerformanceObserver,
+         so a 250ms interval that notices its own missed beats is the only way to
+         see a blocked main thread — and it reports *after* the block ends, which
+         is exactly when a wedged phone is able to tell us anything at all. -->
+    <script>
+    (function () {
+        var RING = 'll_client_errors', MAX = 20, sent = 0, SEND_MAX = 8;
+        function ring() { try { return JSON.parse(sessionStorage.getItem(RING) || '[]'); } catch (e) { return []; } }
+        function record(kind, data) {
+            var e = { kind: kind, ts: Date.now(), url: location.pathname + location.search,
+                      vis: document.visibilityState, online: navigator.onLine,
+                      phase: window._llPhase || null };
+            for (var k in data) e[k] = data[k];
+            try { sessionStorage.setItem(RING, JSON.stringify(ring().concat([e]).slice(-MAX))); } catch (x) {}
+            // Capped: a page throwing in a loop must not turn into a beacon flood.
+            if (sent++ < SEND_MAX) {
+                try { navigator.sendBeacon && navigator.sendBeacon('/api/client_error',
+                    new Blob([JSON.stringify(e)], { type: 'application/json' })); } catch (x) {}
+            }
+            return e;
+        }
+        window._llRecordError = record;
+        window._llErrorRing   = ring;
+        window.addEventListener('error', function (ev) {
+            if (ev && ev.target && ev.target !== window && ev.target.tagName) {
+                var _t = ev.target, _s = (_t.src || _t.href || '');
+                record('resource', {
+                    tag: _t.tagName,
+                    // Name the element in the message. Without it a failed load is
+                    // logged as a bare URL, and an element with an EMPTY src
+                    // resolves to the page itself — which is indistinguishable
+                    // from the page failing to load, and was reported ~78 times
+                    // in a fortnight with nothing to chase.
+                    msg: _t.tagName + (_s ? '' : ' with empty src')
+                         + (_t.id ? ' #' + _t.id : '')
+                         + (_t.className && typeof _t.className === 'string'
+                              ? ' .' + _t.className.split(' ')[0] : ''),
+                    src: _s.slice(0, 300)
+                });
+                return;
+            }
+            record('error', { msg: String(ev.message || '').slice(0, 500), src: String(ev.filename || '').slice(0, 300),
+                              line: ev.lineno, col: ev.colno,
+                              stack: (ev.error && ev.error.stack ? String(ev.error.stack) : '').slice(0, 1200) });
+        }, true);
+        window.addEventListener('unhandledrejection', function (ev) {
+            var r = ev && ev.reason;
+            record('rejection', { msg: String((r && (r.message || r)) || '').slice(0, 500),
+                                  stack: (r && r.stack ? String(r.stack) : '').slice(0, 1200) });
+        });
+        // Main-thread stall detector. A gap far larger than the interval means the
+        // thread was busy and could not have taken a tap — the "frozen but painted"
+        // report, measured rather than guessed. Ignores gaps while hidden, where a
+        // throttled timer is the browser doing its job, not the app misbehaving.
+        var beat = Date.now(), STALL = 3000;
+        setInterval(function () {
+            var now = Date.now(), gap = now - beat - 250;
+            beat = now;
+            if (gap > STALL && document.visibilityState === 'visible') {
+                record('stall', { gapMs: gap, markers: (window.markerById && window.markerById.size) || 0,
+                                  notes: (window.allNoteData && window.allNoteData.length) || 0,
+                                  dialogs: (function () { try { return [].map.call(document.querySelectorAll('dialog[open]'), function (d) { return d.id || '?'; }); } catch (e) { return []; } })() });
+            }
+        }, 250);
+    })();
+    </script>

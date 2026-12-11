@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="{{ ui_lang | default('en') }}" dir="{{ ui_dir | default('ltr') }}">
+<head>
+<meta charset="UTF-8">
+    {% include '_i18n_head.html' %}
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ og.title }}</title>
+
+{# What a link unfurls into in WhatsApp, Slack, iMessage, Telegram, Discord and
+   the rest. The app itself is a single JS page behind a login, so a crawler
+   following the old 302 into /?open_note= saw a shell with nothing to read and
+   produced a bare URL. This page exists to be read by machines; humans are
+   bounced into the app below before they can notice it.
+
+   Only PUBLIC notes reach this with real content — see _og_share_meta. A link
+   pasted into a group chat is unfurled for everyone in that chat, including
+   people who will never click it, so a restricted note gets the plain card. #}
+<meta property="og:site_name" content="LeelaMaps">
+<meta property="og:type" content="{{ og.type or 'website' }}">
+<meta property="og:title" content="{{ og.title }}">
+<meta property="og:description" content="{{ og.description }}">
+<meta property="og:url" content="{{ og.url }}">
+{% if og.image %}
+<meta property="og:image" content="{{ og.image }}">
+{% if og.image_alt %}<meta property="og:image:alt" content="{{ og.image_alt }}">{% endif %}
+{% endif %}
+{# A banner card only when there is a real photo to fill it — the icon fallback
+   is a square logo, and stretching it reads as a broken image. #}
+<meta name="twitter:card" content="{{ 'summary_large_image' if og.large else 'summary' }}">
+<meta name="twitter:title" content="{{ og.title }}">
+<meta name="twitter:description" content="{{ og.description }}">
+{% if og.image %}<meta name="twitter:image" content="{{ og.image }}">{% endif %}
+<meta name="description" content="{{ og.description }}">
+{# Coordinates are published only for notes already public at full precision. #}
+{% if og.lat is not none %}
+<meta property="place:location:latitude" content="{{ og.lat }}">
+<meta property="place:location:longitude" content="{{ og.lng }}">
+{% endif %}
+<link rel="canonical" href="{{ og.url }}">
+<link rel="apple-touch-icon" href="{{ static_url('apple-touch-icon.png') }}">
+<meta name="theme-color" content="#0c0e14">
+<link rel="stylesheet" href="{{ static_url('hud/hud-icon-sets.css') }}">
+<link rel="stylesheet" href="{{ static_url('hud/hud.css') }}">
+{# replace(), not assign: the interstitial must not sit in history behind the
+   app, or Back from the map bounces the visitor straight back out here. #}
+<script>location.replace({{ og.redirect|tojson }});</script>
+<style>
+  body { margin:0; font-family:var(--ll-font, DM Sans, system-ui, sans-serif);
+         background:var(--ll-slate, #0c0e14); color:var(--ll-paper, #e8e6e3);
+         min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .c { max-width:420px; text-align:center; }
+  .e { font-size:56px; line-height:1; margin-bottom:14px; }
+  h1 { font-size:19px; line-height:1.35; margin:0 0 8px; color:var(--ll-paper, #e8e6e3); font-weight:700; }
+  p  { font-size:14px; line-height:1.5; margin:0 0 18px; color:var(--ll-paper-dim, #9ca3af); }
+  a.sp-open  { display:inline-block; background:var(--ll-brass, #fd9e02); color:var(--ll-slate, #0c0e14); text-decoration:none;
+       font-size:14px; font-weight:700; padding:11px 22px; border-radius:11px; }
+</style>
+</head>
+<body>
+  {# Shown only if the redirect above did not run — a text browser, a crawler
+     that renders, or JS switched off. Never a dead end. #}
+  <div class="c">
+    <div class="e">{{ og.emoji or '📍' }}</div>
+    <h1 class="ll-head">{{ og.title }}</h1>
+    <p>{{ og.description }}</p>
+    <a class="sp-open" href="{{ og.redirect }}">Open in LeelaMaps</a>
+  </div>
+</body>
+</html>

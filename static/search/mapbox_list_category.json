@@ -1,0 +1,2419 @@
+{
+  "source": "https://api.mapbox.com/search/searchbox/v1/list/category",
+  "language": "en",
+  "version": "1110:033c8f042679bd46d6486a2287a4515656e90676",
+  "attribution": "\u00a9 2026 Mapbox and its suppliers. All rights reserved. Use of this data is subject to the Mapbox Terms of Service. (https://www.mapbox.com/about/maps/)",
+  "count": 482,
+  "listItems": [
+    {
+      "canonical_id": "shopping",
+      "name": "Shopping",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "services",
+      "name": "Services",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "food_and_drink",
+      "name": "Food and Drink",
+      "icon": "fast-food"
+    },
+    {
+      "canonical_id": "food",
+      "name": "Food",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "office",
+      "name": "Office",
+      "icon": "building-alt1"
+    },
+    {
+      "canonical_id": "restaurant",
+      "name": "Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "health_services",
+      "name": "Health Services",
+      "icon": "hospital"
+    },
+    {
+      "canonical_id": "education",
+      "name": "Education",
+      "icon": "school"
+    },
+    {
+      "canonical_id": "apartment_or_condo",
+      "name": "Apartment Or Condo",
+      "icon": "building"
+    },
+    {
+      "canonical_id": "grocery",
+      "name": "Grocery",
+      "icon": "grocery"
+    },
+    {
+      "canonical_id": "transportation",
+      "name": "Transportation",
+      "icon": "bus"
+    },
+    {
+      "canonical_id": "place_of_worship",
+      "name": "Place Of Worship",
+      "icon": "place-of-worship"
+    },
+    {
+      "canonical_id": "clothing_store",
+      "name": "Clothes Store",
+      "icon": "clothing-store"
+    },
+    {
+      "canonical_id": "outdoors",
+      "name": "Outdoors",
+      "icon": "natural"
+    },
+    {
+      "canonical_id": "salon",
+      "name": "Salon",
+      "icon": "hairdresser"
+    },
+    {
+      "canonical_id": "lodging",
+      "name": "Lodging",
+      "icon": "lodging"
+    },
+    {
+      "canonical_id": "supermarket",
+      "name": "Supermarket",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "wholesale_store",
+      "name": "Wholesale",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "financial_services",
+      "name": "Financial Services",
+      "icon": "bank"
+    },
+    {
+      "canonical_id": "auto_repair",
+      "name": "Mechanic",
+      "icon": "car-repair"
+    },
+    {
+      "canonical_id": "nongovernmental_organization",
+      "name": "Ngo",
+      "icon": "building-alt1"
+    },
+    {
+      "canonical_id": "school",
+      "name": "School",
+      "icon": "school"
+    },
+    {
+      "canonical_id": "beauty_store",
+      "name": "Cosmetics Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "government",
+      "name": "Government",
+      "icon": "town-hall"
+    },
+    {
+      "canonical_id": "cafe",
+      "name": "Caf\u00e9",
+      "icon": "cafe"
+    },
+    {
+      "canonical_id": "bus_stop",
+      "name": "Bus Stop",
+      "icon": "bus"
+    },
+    {
+      "canonical_id": "fast_food",
+      "name": "Fast Food Restaurant",
+      "icon": "fast-food"
+    },
+    {
+      "canonical_id": "hairdresser",
+      "name": "Barber",
+      "icon": "hairdresser"
+    },
+    {
+      "canonical_id": "park",
+      "name": "Park",
+      "icon": "park"
+    },
+    {
+      "canonical_id": "real_estate_agent",
+      "name": "Real Estate Agent",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "pharmacy",
+      "name": "Pharmacy",
+      "icon": "pharmacy"
+    },
+    {
+      "canonical_id": "nightlife",
+      "name": "Nightlife",
+      "icon": "nightclub"
+    },
+    {
+      "canonical_id": "sports",
+      "name": "Sports",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "hotel",
+      "name": "Hotel",
+      "icon": "lodging"
+    },
+    {
+      "canonical_id": "bank",
+      "name": "Bank",
+      "icon": "bank"
+    },
+    {
+      "canonical_id": "temple",
+      "name": "Temple",
+      "icon": "place-of-worship"
+    },
+    {
+      "canonical_id": "tourist_attraction",
+      "name": "Tourist Attraction",
+      "icon": "attraction"
+    },
+    {
+      "canonical_id": "medical_practice",
+      "name": "Medical Practice",
+      "icon": "doctor"
+    },
+    {
+      "canonical_id": "bar",
+      "name": "Bar",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "chinese_restaurant",
+      "name": "Chinese Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "church",
+      "name": "Church",
+      "icon": "religious-christian"
+    },
+    {
+      "canonical_id": "doctors_office",
+      "name": "Doctor's Office",
+      "icon": "doctor"
+    },
+    {
+      "canonical_id": "coffee_shop",
+      "name": "Coffee Shop",
+      "icon": "cafe"
+    },
+    {
+      "canonical_id": "coffee",
+      "name": "Coffee",
+      "icon": "cafe"
+    },
+    {
+      "canonical_id": "bakery",
+      "name": "Bakery",
+      "icon": "bakery"
+    },
+    {
+      "canonical_id": "farm",
+      "name": "Farm",
+      "icon": "farm"
+    },
+    {
+      "canonical_id": "medical_clinic",
+      "name": "Medical Clinic",
+      "icon": "hospital"
+    },
+    {
+      "canonical_id": "home",
+      "name": "Home",
+      "icon": "home"
+    },
+    {
+      "canonical_id": "hospital",
+      "name": "Hospital",
+      "icon": "hospital"
+    },
+    {
+      "canonical_id": "fitness_center",
+      "name": "Gym",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "commercial",
+      "name": "Business Center",
+      "icon": "commercial"
+    },
+    {
+      "canonical_id": "factory",
+      "name": "Factory",
+      "icon": "industry"
+    },
+    {
+      "canonical_id": "furniture_store",
+      "name": "Furniture Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "entertainment",
+      "name": "Entertainment",
+      "icon": "cinema"
+    },
+    {
+      "canonical_id": "convenience_store",
+      "name": "Convenience Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "car_dealership",
+      "name": "Car Dealership",
+      "icon": "car"
+    },
+    {
+      "canonical_id": "dentist",
+      "name": "Dentist's",
+      "icon": "dentist"
+    },
+    {
+      "canonical_id": "repair_shop",
+      "name": "Repair Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "consulting",
+      "name": "Consulting",
+      "icon": "building-alt1"
+    },
+    {
+      "canonical_id": "electronics_shop",
+      "name": "Electronics",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "parking_lot",
+      "name": "Parking",
+      "icon": "parking"
+    },
+    {
+      "canonical_id": "lawyer",
+      "name": "Lawyer",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "hospital_unit",
+      "name": "Hospital Unit",
+      "icon": "hospital"
+    },
+    {
+      "canonical_id": "shipping_store",
+      "name": "Shipping Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "shopping_mall",
+      "name": "Shopping Mall",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "photographer",
+      "name": "Photographer",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "mosque",
+      "name": "Mosque",
+      "icon": "religious-muslim"
+    },
+    {
+      "canonical_id": "clothing",
+      "name": "Clothing",
+      "icon": "clothing-store"
+    },
+    {
+      "canonical_id": "elementary_school",
+      "name": "Elementary School",
+      "icon": "school"
+    },
+    {
+      "canonical_id": "gas_station",
+      "name": "Gas Station",
+      "icon": "fuel"
+    },
+    {
+      "canonical_id": "atm",
+      "name": "Atm",
+      "icon": "bank"
+    },
+    {
+      "canonical_id": "market",
+      "name": "Market",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "hardware_store",
+      "name": "Hardware Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "travel_agency",
+      "name": "Travel Agent",
+      "icon": "suitcase"
+    },
+    {
+      "canonical_id": "historic_site",
+      "name": "Historic Site",
+      "icon": "monument"
+    },
+    {
+      "canonical_id": "phone_store",
+      "name": "Mobile Phone Store",
+      "icon": "mobile-phone"
+    },
+    {
+      "canonical_id": "advertising_agency",
+      "name": "Ad Agency",
+      "icon": "commercial"
+    },
+    {
+      "canonical_id": "dessert_shop",
+      "name": "Confectionary",
+      "icon": "bakery"
+    },
+    {
+      "canonical_id": "alternative_healthcare",
+      "name": "Alternative Healthcare",
+      "icon": "doctor"
+    },
+    {
+      "canonical_id": "insurance_broker",
+      "name": "Insurance Broker",
+      "icon": "bank"
+    },
+    {
+      "canonical_id": "post_office",
+      "name": "Post Office",
+      "icon": "post"
+    },
+    {
+      "canonical_id": "kindergarten",
+      "name": "Kindergarten",
+      "icon": "school"
+    },
+    {
+      "canonical_id": "shoe_store",
+      "name": "Shoe Store",
+      "icon": "shoe"
+    },
+    {
+      "canonical_id": "monument",
+      "name": "Monument",
+      "icon": "monument"
+    },
+    {
+      "canonical_id": "jewelry_store",
+      "name": "Jewelry Store",
+      "icon": "jewelry-store"
+    },
+    {
+      "canonical_id": "it",
+      "name": "It",
+      "icon": "information"
+    },
+    {
+      "canonical_id": "warehouse",
+      "name": "Warehouse",
+      "icon": "warehouse"
+    },
+    {
+      "canonical_id": "mountain",
+      "name": "Mountain",
+      "icon": "mountain"
+    },
+    {
+      "canonical_id": "river",
+      "name": "River",
+      "icon": "natural"
+    },
+    {
+      "canonical_id": "laundry",
+      "name": "Laundry",
+      "icon": "laundry"
+    },
+    {
+      "canonical_id": "playground",
+      "name": "Playground",
+      "icon": "playground"
+    },
+    {
+      "canonical_id": "car_wash",
+      "name": "Car Wash",
+      "icon": "car"
+    },
+    {
+      "canonical_id": "gift_shop",
+      "name": "Gift Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "psychotherapist",
+      "name": "Psychotherapist",
+      "icon": "doctor"
+    },
+    {
+      "canonical_id": "lake",
+      "name": "Lake",
+      "icon": "natural"
+    },
+    {
+      "canonical_id": "pet_store",
+      "name": "Pet Store",
+      "icon": "animal-shelter"
+    },
+    {
+      "canonical_id": "spa",
+      "name": "Spa",
+      "icon": "hot-spring"
+    },
+    {
+      "canonical_id": "ice_cream",
+      "name": "Ice Cream Store",
+      "icon": "ice-cream"
+    },
+    {
+      "canonical_id": "sports_club",
+      "name": "Sports Club",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "japanese_restaurant",
+      "name": "Japanese Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "massage_shop",
+      "name": "Massage",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "florist",
+      "name": "Flower Shop",
+      "icon": "florist"
+    },
+    {
+      "canonical_id": "garden",
+      "name": "Garden",
+      "icon": "garden"
+    },
+    {
+      "canonical_id": "butcher_shop",
+      "name": "Butcher",
+      "icon": "slaughterhouse"
+    },
+    {
+      "canonical_id": "bed_and_breakfast",
+      "name": "Bed and Breakfast",
+      "icon": "lodging"
+    },
+    {
+      "canonical_id": "tailor",
+      "name": "Tailor",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "physiotherapist",
+      "name": "Physiotherapist",
+      "icon": "doctor"
+    },
+    {
+      "canonical_id": "teahouse",
+      "name": "Teahouse",
+      "icon": "teahouse"
+    },
+    {
+      "canonical_id": "womens_clothing_store",
+      "name": "Women's Clothing Store",
+      "icon": "clothing-store"
+    },
+    {
+      "canonical_id": "field",
+      "name": "Sports Ground",
+      "icon": "park"
+    },
+    {
+      "canonical_id": "care_services",
+      "name": "Care Services",
+      "icon": "doctor"
+    },
+    {
+      "canonical_id": "charging_station",
+      "name": "Charging Station",
+      "icon": "charging-station"
+    },
+    {
+      "canonical_id": "cemetery",
+      "name": "Cemetery",
+      "icon": "cemetery"
+    },
+    {
+      "canonical_id": "car_rental",
+      "name": "Car Rental",
+      "icon": "car-rental"
+    },
+    {
+      "canonical_id": "paper_goods_store",
+      "name": "Stationery",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "book_store",
+      "name": "Bookstore",
+      "icon": "library"
+    },
+    {
+      "canonical_id": "photo_store",
+      "name": "Photo Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "psychological_services",
+      "name": "Psychological Services",
+      "icon": "doctor"
+    },
+    {
+      "canonical_id": "pizza_restaurant",
+      "name": "Pizza",
+      "icon": "restaturant-pizza"
+    },
+    {
+      "canonical_id": "internet_cafe",
+      "name": "Internet Cafe",
+      "icon": "information"
+    },
+    {
+      "canonical_id": "college",
+      "name": "College",
+      "icon": "college"
+    },
+    {
+      "canonical_id": "nail_salon",
+      "name": "Nail Salon",
+      "icon": "hairdresser"
+    },
+    {
+      "canonical_id": "community_center",
+      "name": "Community Center",
+      "icon": "residential-community"
+    },
+    {
+      "canonical_id": "copyshop",
+      "name": "Copyshop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "landscaping",
+      "name": "Landscaping",
+      "icon": "garden-centre"
+    },
+    {
+      "canonical_id": "korean_restaurant",
+      "name": "Korean Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "chiropractor",
+      "name": "Chiropractor",
+      "icon": "doctor"
+    },
+    {
+      "canonical_id": "tobacco_shop",
+      "name": "Smoke Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "liquor_store",
+      "name": "Liquor Store",
+      "icon": "alcohol-shop"
+    },
+    {
+      "canonical_id": "hostel",
+      "name": "Hostel",
+      "icon": "lodging"
+    },
+    {
+      "canonical_id": "event_planner",
+      "name": "Event Planner",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "asian_restaurant",
+      "name": "Asian Food",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "veterinarian",
+      "name": "Veterinary",
+      "icon": "animal-shelter"
+    },
+    {
+      "canonical_id": "design_studio",
+      "name": "Design Studio",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "childcare",
+      "name": "Childcare",
+      "icon": "school"
+    },
+    {
+      "canonical_id": "employment_agency",
+      "name": "Employment Agency",
+      "icon": "building-alt1"
+    },
+    {
+      "canonical_id": "public_transportation_station",
+      "name": "Public Transit Station",
+      "icon": "bus"
+    },
+    {
+      "canonical_id": "social_club",
+      "name": "Social Club",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "university",
+      "name": "University",
+      "icon": "college"
+    },
+    {
+      "canonical_id": "event_space",
+      "name": "Event Space",
+      "icon": "building-alt1"
+    },
+    {
+      "canonical_id": "home_repair",
+      "name": "Home Services Store",
+      "icon": "home"
+    },
+    {
+      "canonical_id": "optician",
+      "name": "Optical",
+      "icon": "optician"
+    },
+    {
+      "canonical_id": "assisted_living_facility",
+      "name": "Nursing Home",
+      "icon": "wheelchair"
+    },
+    {
+      "canonical_id": "medical_supply_store",
+      "name": "Medical Supplies",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "studio",
+      "name": "Studio",
+      "icon": "art-gallery"
+    },
+    {
+      "canonical_id": "bridge",
+      "name": "Bridge",
+      "icon": "bridge"
+    },
+    {
+      "canonical_id": "taxi",
+      "name": "Taxi",
+      "icon": "taxi"
+    },
+    {
+      "canonical_id": "museum",
+      "name": "Museum",
+      "icon": "museum"
+    },
+    {
+      "canonical_id": "art",
+      "name": "Art",
+      "icon": "art-gallery"
+    },
+    {
+      "canonical_id": "sports_shop",
+      "name": "Sports Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "bicycle_shop",
+      "name": "Bike Store",
+      "icon": "bicycle"
+    },
+    {
+      "canonical_id": "buddhist_temple",
+      "name": "Buddhist Temple",
+      "icon": "religious-buddhist"
+    },
+    {
+      "canonical_id": "snack_bar",
+      "name": "Snack Bar",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "health_food_store",
+      "name": "Health Food Store",
+      "icon": "grocery"
+    },
+    {
+      "canonical_id": "high_school",
+      "name": "High School",
+      "icon": "school"
+    },
+    {
+      "canonical_id": "motorcycle_dealer",
+      "name": "Motorcycles",
+      "icon": "car"
+    },
+    {
+      "canonical_id": "equipment_rental",
+      "name": "Equipment Rental",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "police_station",
+      "name": "Police",
+      "icon": "police"
+    },
+    {
+      "canonical_id": "arts_and_craft_store",
+      "name": "Arts and Craft Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "tutor",
+      "name": "Tutor",
+      "icon": "college"
+    },
+    {
+      "canonical_id": "medical_laboratory",
+      "name": "Medical Laboratory",
+      "icon": "doctor"
+    },
+    {
+      "canonical_id": "driving_school",
+      "name": "Driving School",
+      "icon": "car"
+    },
+    {
+      "canonical_id": "tattoo_parlour",
+      "name": "Tattoo Shop",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "food_court",
+      "name": "Food Court",
+      "icon": "fast-food"
+    },
+    {
+      "canonical_id": "deli",
+      "name": "Deli",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "boutique",
+      "name": "Boutique Shop",
+      "icon": "gift"
+    },
+    {
+      "canonical_id": "mexican_restaurant",
+      "name": "Mexican Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "nightclub",
+      "name": "Nightclub",
+      "icon": "nightclub"
+    },
+    {
+      "canonical_id": "library",
+      "name": "Library",
+      "icon": "library"
+    },
+    {
+      "canonical_id": "indian_restaurant",
+      "name": "Indian Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "tax_advisor",
+      "name": "Tax Advisor",
+      "icon": "bank"
+    },
+    {
+      "canonical_id": "fashion_accessory_shop",
+      "name": "Fashion Accessories",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "fabric_store",
+      "name": "Fabric Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "burger_restaurant",
+      "name": "Burger Restaurant",
+      "icon": "fast-food"
+    },
+    {
+      "canonical_id": "dance_studio",
+      "name": "Dance Studio",
+      "icon": "music"
+    },
+    {
+      "canonical_id": "language_school",
+      "name": "Language School",
+      "icon": "school"
+    },
+    {
+      "canonical_id": "forest",
+      "name": "Forest",
+      "icon": "park"
+    },
+    {
+      "canonical_id": "dry_cleaners",
+      "name": "Dry Cleaners",
+      "icon": "laundry"
+    },
+    {
+      "canonical_id": "department_store",
+      "name": "Department Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "island",
+      "name": "Island",
+      "icon": "natural"
+    },
+    {
+      "canonical_id": "barbeque_restaurant",
+      "name": "Barbecue Restaurant",
+      "icon": "bbq"
+    },
+    {
+      "canonical_id": "storage",
+      "name": "Self Storage",
+      "icon": "warehouse"
+    },
+    {
+      "canonical_id": "news_kiosk",
+      "name": "News Kiosk",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "mattress_store",
+      "name": "Mattress Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "counselling",
+      "name": "Counselling",
+      "icon": "hospital"
+    },
+    {
+      "canonical_id": "seafood_restaurant",
+      "name": "Fish Restaurant",
+      "icon": "restaurant-seafood"
+    },
+    {
+      "canonical_id": "soccer_field",
+      "name": "Soccer Field",
+      "icon": "soccer"
+    },
+    {
+      "canonical_id": "funeral_home",
+      "name": "Funeral Home",
+      "icon": "cemetery"
+    },
+    {
+      "canonical_id": "video_game_store",
+      "name": "Video Games",
+      "icon": "gaming"
+    },
+    {
+      "canonical_id": "breakfast_restaurant",
+      "name": "Breakfast Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "diner_restaurant",
+      "name": "Diner",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "noodle_restaurant",
+      "name": "Noodle Restaurant",
+      "icon": "restaturant-noodle"
+    },
+    {
+      "canonical_id": "music_school",
+      "name": "Music School",
+      "icon": "music"
+    },
+    {
+      "canonical_id": "fire_station",
+      "name": "Fire Station",
+      "icon": "fire-station"
+    },
+    {
+      "canonical_id": "brunch_restaurant",
+      "name": "Brunch Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "art_gallery",
+      "name": "Art Gallery",
+      "icon": "art-gallery"
+    },
+    {
+      "canonical_id": "juice_bar",
+      "name": "Juice Bar",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "toy_store",
+      "name": "Toy Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "baby_goods_shop",
+      "name": "Baby Goods Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "karaoke_bar",
+      "name": "Karaoke Bar",
+      "icon": "karaoke"
+    },
+    {
+      "canonical_id": "yoga_studio",
+      "name": "Yoga Studio",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "government_offices",
+      "name": "Government Buildings",
+      "icon": "town-hall"
+    },
+    {
+      "canonical_id": "recording_studio",
+      "name": "Recording Studio",
+      "icon": "music"
+    },
+    {
+      "canonical_id": "fishing_store",
+      "name": "Fishing Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "bus_station",
+      "name": "Bus Station",
+      "icon": "bus"
+    },
+    {
+      "canonical_id": "italian_restaurant",
+      "name": "Italian Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "indonesian_restaurant",
+      "name": "Indonesian Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "conference_center",
+      "name": "Conference Center",
+      "icon": "building-alt1"
+    },
+    {
+      "canonical_id": "swimming_pool",
+      "name": "Swimming Pool",
+      "icon": "swimming"
+    },
+    {
+      "canonical_id": "furniture_maker",
+      "name": "Furniture Maker",
+      "icon": "furniture"
+    },
+    {
+      "canonical_id": "townhall",
+      "name": "Town Hall",
+      "icon": "town-hall"
+    },
+    {
+      "canonical_id": "theme_park",
+      "name": "Theme Park",
+      "icon": "amusement-park"
+    },
+    {
+      "canonical_id": "lighting_store",
+      "name": "Lighting Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "pub",
+      "name": "Pub",
+      "icon": "beer"
+    },
+    {
+      "canonical_id": "theatre",
+      "name": "Theater",
+      "icon": "theatre"
+    },
+    {
+      "canonical_id": "notary",
+      "name": "Notary",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "sushi_restaurant",
+      "name": "Sushi Restaurant",
+      "icon": "restaurant-sushi"
+    },
+    {
+      "canonical_id": "university_building",
+      "name": "University Building",
+      "icon": "college"
+    },
+    {
+      "canonical_id": "stadium",
+      "name": "Stadium",
+      "icon": "stadium"
+    },
+    {
+      "canonical_id": "recycling_center",
+      "name": "Recycling Center",
+      "icon": "recycling"
+    },
+    {
+      "canonical_id": "charity",
+      "name": "Charity",
+      "icon": "building-alt1"
+    },
+    {
+      "canonical_id": "winery",
+      "name": "Winery",
+      "icon": "alcohol-shop"
+    },
+    {
+      "canonical_id": "laboratory",
+      "name": "Laboratory",
+      "icon": "hospital"
+    },
+    {
+      "canonical_id": "dormitory",
+      "name": "Dormitory",
+      "icon": "college"
+    },
+    {
+      "canonical_id": "music_shop",
+      "name": "Music Store",
+      "icon": "music"
+    },
+    {
+      "canonical_id": "motel",
+      "name": "Motel",
+      "icon": "lodging"
+    },
+    {
+      "canonical_id": "antique_shop",
+      "name": "Antique Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "cinema",
+      "name": "Movie Theater",
+      "icon": "cinema"
+    },
+    {
+      "canonical_id": "golf_course",
+      "name": "Golf Course",
+      "icon": "golf"
+    },
+    {
+      "canonical_id": "martial_arts_studio",
+      "name": "Martial Arts",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "music_venue",
+      "name": "Music Venue",
+      "icon": "music"
+    },
+    {
+      "canonical_id": "public_artwork",
+      "name": "Public Artwork",
+      "icon": "attraction"
+    },
+    {
+      "canonical_id": "outdoor_sculpture",
+      "name": "Outdoor Sculpture",
+      "icon": "art-gallery"
+    },
+    {
+      "canonical_id": "nature_reserve",
+      "name": "Nature Reserve",
+      "icon": "ranger-station"
+    },
+    {
+      "canonical_id": "american_restaurant",
+      "name": "American Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "railway_station",
+      "name": "Train Station",
+      "icon": "rail"
+    },
+    {
+      "canonical_id": "pawnshop",
+      "name": "Pawn Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "garden_store",
+      "name": "Garden Center",
+      "icon": "garden"
+    },
+    {
+      "canonical_id": "discount_store",
+      "name": "Discount Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "waste_transfer_station",
+      "name": "Waste Transfer Station",
+      "icon": "waste-basket"
+    },
+    {
+      "canonical_id": "watch_store",
+      "name": "Watch Store",
+      "icon": "watch"
+    },
+    {
+      "canonical_id": "sandwich_shop",
+      "name": "Sandwich Shop",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "lounge",
+      "name": "Lounge",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "taco_shop",
+      "name": "Taco Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "rehabilitation_center",
+      "name": "Rehabilitation Center",
+      "icon": "hospital"
+    },
+    {
+      "canonical_id": "labor_union",
+      "name": "Labor Union",
+      "icon": "town-hall"
+    },
+    {
+      "canonical_id": "party_store",
+      "name": "Party Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "tourist_information",
+      "name": "Tourist Information Center",
+      "icon": "information"
+    },
+    {
+      "canonical_id": "tennis_courts",
+      "name": "Tennis Court",
+      "icon": "tennis"
+    },
+    {
+      "canonical_id": "rest_area",
+      "name": "Rest Area",
+      "icon": "highway-rest-area"
+    },
+    {
+      "canonical_id": "radio_studio",
+      "name": "Radio Station",
+      "icon": "communications-tower"
+    },
+    {
+      "canonical_id": "thrift_shop",
+      "name": "Thrift Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "pilates_studio",
+      "name": "Pilates Studio",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "trade_school",
+      "name": "Trade School",
+      "icon": "school"
+    },
+    {
+      "canonical_id": "buffet_restaurant",
+      "name": "Buffet Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "vape_shop",
+      "name": "Vape Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "locksmith",
+      "name": "Locksmith",
+      "icon": "hardware"
+    },
+    {
+      "canonical_id": "bridal_shop",
+      "name": "Bridal Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "thai_restaurant",
+      "name": "Thai Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "canal",
+      "name": "Canal",
+      "icon": "natural"
+    },
+    {
+      "canonical_id": "leather_goods",
+      "name": "Leather Goods Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "casino",
+      "name": "Casino",
+      "icon": "casino"
+    },
+    {
+      "canonical_id": "psychic",
+      "name": "Psychic",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "video_store",
+      "name": "Video Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "coworking_space",
+      "name": "Coworking Space",
+      "icon": "building-alt1"
+    },
+    {
+      "canonical_id": "recreation_center",
+      "name": "Recreation Center",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "kitchen_store",
+      "name": "Kitchen Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "courthouse",
+      "name": "Courthouse",
+      "icon": "town-hall"
+    },
+    {
+      "canonical_id": "boat_rental",
+      "name": "Boat Rental",
+      "icon": "ferry"
+    },
+    {
+      "canonical_id": "campground",
+      "name": "Campground",
+      "icon": "campsite"
+    },
+    {
+      "canonical_id": "brewery",
+      "name": "Brewery",
+      "icon": "beer"
+    },
+    {
+      "canonical_id": "basketball_court",
+      "name": "Basketball Court",
+      "icon": "basketball"
+    },
+    {
+      "canonical_id": "vacation_rental",
+      "name": "Vacation Rental",
+      "icon": "lodging"
+    },
+    {
+      "canonical_id": "cobbler",
+      "name": "Cobbler",
+      "icon": "shoe"
+    },
+    {
+      "canonical_id": "cocktail_bar",
+      "name": "Cocktail Bar",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "outlet_store",
+      "name": "Outlet Mall",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "sewing_shop",
+      "name": "Sewing Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "shoe_repair",
+      "name": "Shoe Repair",
+      "icon": "shoe"
+    },
+    {
+      "canonical_id": "arts_center",
+      "name": "Arts Center",
+      "icon": "art-gallery"
+    },
+    {
+      "canonical_id": "bubble_tea",
+      "name": "Bubble Tea",
+      "icon": "teahouse"
+    },
+    {
+      "canonical_id": "billiards",
+      "name": "Billiards",
+      "icon": "cinema"
+    },
+    {
+      "canonical_id": "gymnastics",
+      "name": "Gymnastics",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "ramen_restaurant",
+      "name": "Ramen Restaurant",
+      "icon": "restaturant-noodle"
+    },
+    {
+      "canonical_id": "fair_grounds",
+      "name": "Festival Grounds",
+      "icon": "amusement-park"
+    },
+    {
+      "canonical_id": "concert_hall",
+      "name": "Concert Hall",
+      "icon": "music"
+    },
+    {
+      "canonical_id": "beach",
+      "name": "Beach",
+      "icon": "beach"
+    },
+    {
+      "canonical_id": "herbalist",
+      "name": "Herbalist",
+      "icon": "doctor"
+    },
+    {
+      "canonical_id": "french_restaurant",
+      "name": "French Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "hobby_shop",
+      "name": "Hobby Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "donut_shop",
+      "name": "Donut Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "steakhouse",
+      "name": "Steakhouse",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "tanning_salon",
+      "name": "Tanning Salon",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "camera_shop",
+      "name": "Camera Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "currency_exchange",
+      "name": "Currency Exchange",
+      "icon": "bank"
+    },
+    {
+      "canonical_id": "viewpoint",
+      "name": "Viewpoint",
+      "icon": "viewpoint"
+    },
+    {
+      "canonical_id": "cannabis_dispensary",
+      "name": "Dispensary",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "television_studio",
+      "name": "Television Studio",
+      "icon": "art-gallery"
+    },
+    {
+      "canonical_id": "frame_store",
+      "name": "Frame Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "animal_shelter",
+      "name": "Animal Shelter",
+      "icon": "animal-shelter"
+    },
+    {
+      "canonical_id": "stable",
+      "name": "Horse Boarding Stable",
+      "icon": "horse-riding"
+    },
+    {
+      "canonical_id": "carpet_store",
+      "name": "Carpet Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "tours",
+      "name": "Tours",
+      "icon": "attraction"
+    },
+    {
+      "canonical_id": "wine_bar",
+      "name": "Wine Bar",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "baseball_field",
+      "name": "Baseball Field",
+      "icon": "baseball"
+    },
+    {
+      "canonical_id": "optometrist",
+      "name": "Optometrist",
+      "icon": "optician"
+    },
+    {
+      "canonical_id": "tapas_restaurant",
+      "name": "Tapas Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "vietnamese_restaurant",
+      "name": "Vietnamese Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "marina",
+      "name": "Marina",
+      "icon": "ferry"
+    },
+    {
+      "canonical_id": "turkish_restaurant",
+      "name": "Turkish Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "spanish_restaurant",
+      "name": "Spanish Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "photo_lab",
+      "name": "Photo Lab",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "cheese_shop",
+      "name": "Cheese Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "gun_store",
+      "name": "Gun Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "airport",
+      "name": "Airport",
+      "icon": "airport"
+    },
+    {
+      "canonical_id": "waste_disposal",
+      "name": "Waste Disposal",
+      "icon": "recycling"
+    },
+    {
+      "canonical_id": "pier",
+      "name": "Pier",
+      "icon": "ferry"
+    },
+    {
+      "canonical_id": "sauna",
+      "name": "Sauna",
+      "icon": "hot-spring"
+    },
+    {
+      "canonical_id": "middle_eastern_restaurant",
+      "name": "Middle Eastern Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "beer_bar",
+      "name": "Beer Bar",
+      "icon": "beer"
+    },
+    {
+      "canonical_id": "emergency_room",
+      "name": "Emergency Room",
+      "icon": "hospital"
+    },
+    {
+      "canonical_id": "gastropub",
+      "name": "Gastropub",
+      "icon": "beer"
+    },
+    {
+      "canonical_id": "sports_bar",
+      "name": "Sports Bar",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "dog_park",
+      "name": "Dog Park",
+      "icon": "dog-park"
+    },
+    {
+      "canonical_id": "picnic_shelter",
+      "name": "Picnic Shelter",
+      "icon": "picnic-site"
+    },
+    {
+      "canonical_id": "fish_and_chips_restaurant",
+      "name": "Fish and Chips",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "sports_center",
+      "name": "Sports Center",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "african_restaurant",
+      "name": "African Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "military_office",
+      "name": "Military Office",
+      "icon": "building-alt1"
+    },
+    {
+      "canonical_id": "fireworks_store",
+      "name": "Fireworks Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "hookah_lounge",
+      "name": "Hookah Lounge",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "coffee_roaster",
+      "name": "Coffee Roaster",
+      "icon": "cafe"
+    },
+    {
+      "canonical_id": "vineyard",
+      "name": "Vineyards",
+      "icon": "alcohol-shop"
+    },
+    {
+      "canonical_id": "dam",
+      "name": "Dam",
+      "icon": "dam"
+    },
+    {
+      "canonical_id": "synagogue",
+      "name": "Synagogue",
+      "icon": "religious-jewish"
+    },
+    {
+      "canonical_id": "greek_restaurant",
+      "name": "Greek Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "zoo",
+      "name": "Zoo",
+      "icon": "zoo"
+    },
+    {
+      "canonical_id": "luggage_store",
+      "name": "Luggage Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "hunting_store",
+      "name": "Hunting Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "boxing_gym",
+      "name": "Boxing Gym",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "community_college",
+      "name": "Community College",
+      "icon": "college"
+    },
+    {
+      "canonical_id": "mediterranean_restaurant",
+      "name": "Mediterranean Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "prison",
+      "name": "Jail",
+      "icon": "prison"
+    },
+    {
+      "canonical_id": "salad_bar",
+      "name": "Salad Bar",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "racetrack",
+      "name": "Race Track",
+      "icon": "racetrack"
+    },
+    {
+      "canonical_id": "hot_dog_stand",
+      "name": "Hot Dogs",
+      "icon": "fast-food"
+    },
+    {
+      "canonical_id": "bookmaker",
+      "name": "Betting",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "dialysis_center",
+      "name": "Dialysis Center",
+      "icon": "hospital"
+    },
+    {
+      "canonical_id": "bowling_alley",
+      "name": "Bowling Alley",
+      "icon": "bowling-alley"
+    },
+    {
+      "canonical_id": "fishmonger",
+      "name": "Fish Market",
+      "icon": "restaurant-seafood"
+    },
+    {
+      "canonical_id": "light_rail_station",
+      "name": "Light Rail Station",
+      "icon": "rail-light"
+    },
+    {
+      "canonical_id": "climbing",
+      "name": "Climbing",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "climbing_gym",
+      "name": "Climbing Gym",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "aquarium",
+      "name": "Aquarium",
+      "icon": "aquarium"
+    },
+    {
+      "canonical_id": "fishing",
+      "name": "Fishing",
+      "icon": "natural"
+    },
+    {
+      "canonical_id": "brazilian_restaurant",
+      "name": "Brazilian Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "exhibit",
+      "name": "Exhibit",
+      "icon": "amusement-park"
+    },
+    {
+      "canonical_id": "waterfall",
+      "name": "Waterfall",
+      "icon": "waterfall"
+    },
+    {
+      "canonical_id": "bagel_shop",
+      "name": "Bagel Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "military_base",
+      "name": "Military Base",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "korean_barbeque_restaurant",
+      "name": "Korean Barbeque",
+      "icon": "restaurant-bbq"
+    },
+    {
+      "canonical_id": "motorsports_store",
+      "name": "Motorsports Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "frozen_yogurt_shop",
+      "name": "Frozen Yogurt",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "cricket_club",
+      "name": "Cricket Club",
+      "icon": "cricket"
+    },
+    {
+      "canonical_id": "summer_camp",
+      "name": "Summer Camp",
+      "icon": "campsite"
+    },
+    {
+      "canonical_id": "embassy",
+      "name": "Embassy",
+      "icon": "embassy"
+    },
+    {
+      "canonical_id": "ski_area",
+      "name": "Ski Area",
+      "icon": "skiing"
+    },
+    {
+      "canonical_id": "filipino_restaurant",
+      "name": "Filipino Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "ice_rink",
+      "name": "Ice Rink",
+      "icon": "stadium"
+    },
+    {
+      "canonical_id": "carribean_restaurant",
+      "name": "Carribean Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "surfboard_store",
+      "name": "Surfboard Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "german_restaurant",
+      "name": "German Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "distillery",
+      "name": "Distillery",
+      "icon": "alcohol-shop"
+    },
+    {
+      "canonical_id": "resort",
+      "name": "Resort",
+      "icon": "lodging"
+    },
+    {
+      "canonical_id": "biergarten",
+      "name": "Biergarten",
+      "icon": "beer"
+    },
+    {
+      "canonical_id": "check_cashing",
+      "name": "Check Cashing",
+      "icon": "bank"
+    },
+    {
+      "canonical_id": "plaza",
+      "name": "Plaza",
+      "icon": "natural"
+    },
+    {
+      "canonical_id": "treecare",
+      "name": "Tree Care",
+      "icon": "park-alt1"
+    },
+    {
+      "canonical_id": "hunting_area",
+      "name": "Hunting Area",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "gay_bar",
+      "name": "Gay Bar",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "disc_golf_course",
+      "name": "Disc Golf Course",
+      "icon": "golf"
+    },
+    {
+      "canonical_id": "miniature_golf",
+      "name": "Miniature Golf",
+      "icon": "golf"
+    },
+    {
+      "canonical_id": "observatory",
+      "name": "Observatory",
+      "icon": "observation-tower"
+    },
+    {
+      "canonical_id": "cable_car",
+      "name": "Cable Car",
+      "icon": "aerialway"
+    },
+    {
+      "canonical_id": "town",
+      "name": "Town",
+      "icon": "town"
+    },
+    {
+      "canonical_id": "cave",
+      "name": "Cave",
+      "icon": "natural"
+    },
+    {
+      "canonical_id": "hawaiian_restaurant",
+      "name": "Hawaiian Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "duty_free_shop",
+      "name": "Duty Free Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "portuguese_restaurant",
+      "name": "Portuguese Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "latin_american_restaurant",
+      "name": "Latin American Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "fountain",
+      "name": "Fountain",
+      "icon": "water"
+    },
+    {
+      "canonical_id": "persian_restaurant",
+      "name": "Persian Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "creole_restaurant",
+      "name": "Creole Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "skydiving_drop_zone",
+      "name": "Skydiving Drop Zone",
+      "icon": "airfield"
+    },
+    {
+      "canonical_id": "cuban_restaurant",
+      "name": "Cuban Restaurant",
+      "icon": "restaurant-seafood"
+    },
+    {
+      "canonical_id": "english_restaurant",
+      "name": "English Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "rugby_stadium",
+      "name": "Rugby Stadium",
+      "icon": "stadium"
+    },
+    {
+      "canonical_id": "gluten_free_restaurant",
+      "name": "Gluten-free Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "train",
+      "name": "Train",
+      "icon": "rail"
+    },
+    {
+      "canonical_id": "airport_terminal",
+      "name": "Airport Terminal",
+      "icon": "airport"
+    },
+    {
+      "canonical_id": "trailhead",
+      "name": "Trailhead",
+      "icon": "park"
+    },
+    {
+      "canonical_id": "tiki_bar",
+      "name": "Tiki Bar",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "intersection",
+      "name": "Intersection",
+      "icon": "cross"
+    },
+    {
+      "canonical_id": "street",
+      "name": "Street",
+      "icon": "bus"
+    },
+    {
+      "canonical_id": "information_technology_company",
+      "name": "Information Technology",
+      "icon": "building-alt1"
+    },
+    {
+      "canonical_id": "food_truck",
+      "name": "Food Truck",
+      "icon": "fast-food"
+    },
+    {
+      "canonical_id": "service_area",
+      "name": "Service Area",
+      "icon": "bus"
+    },
+    {
+      "canonical_id": "boat_or_ferry",
+      "name": "Boat Or Ferry",
+      "icon": "ferry"
+    },
+    {
+      "canonical_id": "bike_rental",
+      "name": "Bike Rental",
+      "icon": "bicycle"
+    },
+    {
+      "canonical_id": "veterans_service",
+      "name": "Veterans Service",
+      "icon": "marker"
+    },
+    {
+      "canonical_id": "peruvian_restaurant",
+      "name": "Peruvian Restaurant",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "arcade",
+      "name": "Arcade",
+      "icon": "gaming"
+    },
+    {
+      "canonical_id": "wings_joint",
+      "name": "Wings",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "soccer_stadium",
+      "name": "Soccer Stadium",
+      "icon": "stadium"
+    },
+    {
+      "canonical_id": "chocolate_shop",
+      "name": "Chocolate Shop",
+      "icon": "confectionery"
+    },
+    {
+      "canonical_id": "outdoors_store",
+      "name": "Outdoors Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "water_park",
+      "name": "Water Park",
+      "icon": "playground"
+    },
+    {
+      "canonical_id": "irish_pub",
+      "name": "Irish Pub",
+      "icon": "beer"
+    },
+    {
+      "canonical_id": "windmill",
+      "name": "Windmill",
+      "icon": "windmill"
+    },
+    {
+      "canonical_id": "skatepark",
+      "name": "Skatepark",
+      "icon": "skateboard"
+    },
+    {
+      "canonical_id": "surf_spot",
+      "name": "Surf Spot",
+      "icon": "beach"
+    },
+    {
+      "canonical_id": "football_stadium",
+      "name": "Football Stadium",
+      "icon": "stadium"
+    },
+    {
+      "canonical_id": "track",
+      "name": "Track",
+      "icon": "racetrack"
+    },
+    {
+      "canonical_id": "cruise",
+      "name": "Cruise",
+      "icon": "ferry"
+    },
+    {
+      "canonical_id": "baseball_stadium",
+      "name": "Baseball Stadium",
+      "icon": "baseball"
+    },
+    {
+      "canonical_id": "theme_park_attraction",
+      "name": "Theme Park Attraction",
+      "icon": "amusement-park"
+    },
+    {
+      "canonical_id": "carpet_cleaner",
+      "name": "Carpet Cleaning",
+      "icon": "laundry"
+    },
+    {
+      "canonical_id": "mountain_hut",
+      "name": "Mountain Hut",
+      "icon": "shelter"
+    },
+    {
+      "canonical_id": "ski_shop",
+      "name": "Ski Shop",
+      "icon": "skiing"
+    },
+    {
+      "canonical_id": "lighthouse",
+      "name": "Lighthouse",
+      "icon": "lighthouse"
+    },
+    {
+      "canonical_id": "go_kart_racing",
+      "name": "Go Kart Racing",
+      "icon": "racetrack"
+    },
+    {
+      "canonical_id": "tech_startup",
+      "name": "Tech Startup",
+      "icon": "building-alt1"
+    },
+    {
+      "canonical_id": "tunnel",
+      "name": "Tunnel",
+      "icon": "tunnel"
+    },
+    {
+      "canonical_id": "airport_gate",
+      "name": "Airport Gate",
+      "icon": "airport"
+    },
+    {
+      "canonical_id": "political_party_office",
+      "name": "Political Party Offices",
+      "icon": "town-hall"
+    },
+    {
+      "canonical_id": "dive_bar",
+      "name": "Dive Bar",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "beach_bar",
+      "name": "Beach Bar",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "basketball_stadium",
+      "name": "Basketball Stadium",
+      "icon": "basketball"
+    },
+    {
+      "canonical_id": "laser_tag",
+      "name": "Laser Tag",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "hockey_stadium",
+      "name": "Hockey Stadium",
+      "icon": "stadium"
+    },
+    {
+      "canonical_id": "driving_range",
+      "name": "Driving Range",
+      "icon": "golf"
+    },
+    {
+      "canonical_id": "scuba_diving_shop",
+      "name": "Scuba Diving Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "ski_trail",
+      "name": "Ski Trail",
+      "icon": "skiing"
+    },
+    {
+      "canonical_id": "states_and_municipalities",
+      "name": "States and Municipalities",
+      "icon": "town-hall"
+    },
+    {
+      "canonical_id": "stripclub",
+      "name": "Strip Club",
+      "icon": "nightclub"
+    },
+    {
+      "canonical_id": "well",
+      "name": "Well",
+      "icon": "drinking-water"
+    },
+    {
+      "canonical_id": "racecourse",
+      "name": "Racecourse",
+      "icon": "racetrack"
+    },
+    {
+      "canonical_id": "waffle_shop",
+      "name": "Waffle Shop",
+      "icon": "restaurant"
+    },
+    {
+      "canonical_id": "boat_launch",
+      "name": "Boat Launch",
+      "icon": "slipway"
+    },
+    {
+      "canonical_id": "university_laboratory",
+      "name": "Lab",
+      "icon": "college"
+    },
+    {
+      "canonical_id": "corporate_amenity",
+      "name": "Corporate Amenity",
+      "icon": "commercial"
+    },
+    {
+      "canonical_id": "neighbourhood",
+      "name": "Neighbourhood",
+      "icon": "residential-community"
+    },
+    {
+      "canonical_id": "planetarium",
+      "name": "Planetarium",
+      "icon": "museum"
+    },
+    {
+      "canonical_id": "speakeasy",
+      "name": "Speakeasy",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "tennis_stadium",
+      "name": "Tennis Stadium",
+      "icon": "stadium"
+    },
+    {
+      "canonical_id": "tree",
+      "name": "Tree",
+      "icon": "park-alt1"
+    },
+    {
+      "canonical_id": "meeting_room",
+      "name": "Meeting Room",
+      "icon": "building-alt1"
+    },
+    {
+      "canonical_id": "rafting_spot",
+      "name": "Rafting Spot",
+      "icon": "fitness-centre"
+    },
+    {
+      "canonical_id": "university_book_store",
+      "name": "University Book Store",
+      "icon": "college"
+    },
+    {
+      "canonical_id": "zoo_exhibit",
+      "name": "Zoo Exhibit",
+      "icon": "zoo"
+    },
+    {
+      "canonical_id": "champagne_bar",
+      "name": "Champagne Bar",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "indoor_cycling",
+      "name": "Spinning",
+      "icon": "racetrack-cycling"
+    },
+    {
+      "canonical_id": "turkish_coffeehouse",
+      "name": "Turkish Coffeehouse",
+      "icon": "cafe"
+    },
+    {
+      "canonical_id": "village",
+      "name": "Village",
+      "icon": "village"
+    },
+    {
+      "canonical_id": "chairlift",
+      "name": "Chairlift",
+      "icon": "aerialway"
+    },
+    {
+      "canonical_id": "sake_bar",
+      "name": "Sake Bar",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "airport_ticket_counter",
+      "name": "Airport Ticket Counter",
+      "icon": "airport"
+    },
+    {
+      "canonical_id": "baggage_claim",
+      "name": "Baggage Claim",
+      "icon": "suitcase"
+    },
+    {
+      "canonical_id": "beer_festival",
+      "name": "Beer Festival",
+      "icon": "beer"
+    },
+    {
+      "canonical_id": "bus_line",
+      "name": "Bus Line",
+      "icon": "bus"
+    },
+    {
+      "canonical_id": "city",
+      "name": "City",
+      "icon": "city"
+    },
+    {
+      "canonical_id": "country",
+      "name": "Country",
+      "icon": "natural"
+    },
+    {
+      "canonical_id": "county",
+      "name": "County",
+      "icon": "natural"
+    },
+    {
+      "canonical_id": "graffiti",
+      "name": "Graffiti",
+      "icon": "art-gallery"
+    },
+    {
+      "canonical_id": "hotel_bar",
+      "name": "Hotel Bar",
+      "icon": "bar"
+    },
+    {
+      "canonical_id": "lgbtq_organization",
+      "name": "Lgbtq Organization",
+      "icon": "building-alt1"
+    },
+    {
+      "canonical_id": "moving_target",
+      "name": "Moving Target",
+      "icon": "bus"
+    },
+    {
+      "canonical_id": "pop_up_shop",
+      "name": "Pop-up Shop",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "railway_platform",
+      "name": "Railway Platform",
+      "icon": "rail"
+    },
+    {
+      "canonical_id": "road",
+      "name": "Road",
+      "icon": "bus"
+    },
+    {
+      "canonical_id": "state",
+      "name": "State",
+      "icon": "town-hall"
+    },
+    {
+      "canonical_id": "variety_store",
+      "name": "Variety Store",
+      "icon": "shop"
+    },
+    {
+      "canonical_id": "whiskey_bar",
+      "name": "Whiskey Bar",
+      "icon": "bar"
+    }
+  ]
+}

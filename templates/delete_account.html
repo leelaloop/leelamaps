@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="{{ ui_lang | default('en') }}" dir="{{ ui_dir | default('ltr') }}">
+<head>
+<meta charset="UTF-8">
+    {% include '_i18n_head.html' %}
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c0e14">
+<meta name="robots" content="index,follow">
+<title>Delete Your Account — LeelaMaps</title>
+<style>
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+       background:#f8fafc; color:#1e293b; line-height:1.7; }
+.legal-header { background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+                color:white; padding:40px 24px 32px; text-align:center; }
+.legal-header .logo { font-size:28px; margin-bottom:8px; }
+.legal-header h1 { font-size:clamp(1.6rem,5vw,2rem); font-weight:800; margin-bottom:6px; }
+.legal-header p { opacity:.85; font-size:14px; }
+.legal-nav { background:white; border-bottom:1px solid #e2e8f0; padding:12px 24px;
+             display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.legal-nav a { color:#667eea; text-decoration:none; font-size:13px; font-weight:600; }
+.legal-nav a:hover { text-decoration:underline; }
+.legal-nav .sep { color:#cbd5e1; font-size:11px; }
+.legal-body { max-width:740px; margin:0 auto; padding:36px 24px 80px; }
+h2.sect { font-size:18px; font-weight:800; color:#0f172a; margin:34px 0 14px;
+          padding-top:8px; border-top:2px solid #e2e8f0; }
+h2.sect:first-of-type { border-top:none; margin-top:0; padding-top:0; }
+p { margin-bottom:14px; font-size:15px; color:#334155; }
+ul { padding-left:22px; margin-bottom:14px; }
+li { margin-bottom:6px; font-size:15px; color:#334155; }
+strong { color:#1e293b; }
+.warn-box { background:#fef2f2; border-left:4px solid #ef4444; border-radius:0 12px 12px 0;
+            padding:14px 18px; margin:16px 0; font-size:14px; color:#7f1d1d; }
+.note-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px;
+            padding:16px 18px; margin:16px 0; font-size:14px; color:#475569; }
+table { width:100%; border-collapse:collapse; margin:16px 0; font-size:14px;
+        border-radius:12px; overflow:hidden; border:1px solid #e2e8f0; background:white; }
+th { background:#f1f5f9; text-align:left; padding:11px 14px; font-size:12px;
+     text-transform:uppercase; letter-spacing:.06em; color:#64748b; font-weight:700; }
+td { padding:11px 14px; border-top:1px solid #e2e8f0; color:#334155; vertical-align:top; }
+.card { background:white; border:1px solid #e2e8f0; border-radius:16px;
+        padding:22px 22px 20px; margin:26px 0; }
+.card.danger { border-color:#fecaca; }
+.card h3 { font-size:16px; font-weight:800; color:#0f172a; margin-bottom:6px; }
+.card .sub { font-size:13.5px; color:#64748b; margin-bottom:14px; }
+label.fld { display:block; font-size:13px; font-weight:700; color:#374151; margin-bottom:6px; }
+input.fld, textarea.fld { width:100%; padding:11px 13px; border:1.5px solid #e2e8f0;
+    border-radius:10px; font-size:15px; font-family:inherit; outline:none; background:#fff; color:#111827; }
+input.fld:focus, textarea.fld:focus { border-color:#667eea; }
+textarea.fld { min-height:88px; resize:vertical; line-height:1.5; }
+.btn { display:inline-block; width:100%; text-align:center; padding:12px 0; border:none;
+       border-radius:11px; font-size:15px; font-weight:700; cursor:pointer; margin-top:14px;
+       text-decoration:none; }
+.btn-danger { background:#ef4444; color:#fff; }
+.btn-danger:disabled { background:#fca5a5; cursor:default; }
+.btn-primary { background:linear-gradient(135deg,#667eea,#764ba2); color:#fff; }
+.btn-ghost { background:#fff; color:#374151; border:1.5px solid #e2e8f0; }
+.msg { font-size:13.5px; margin-top:10px; display:none; }
+.msg.err { color:#dc2626; } .msg.ok { color:#059669; }
+footer.legal-footer { text-align:center; padding:24px; font-size:13px; color:#94a3b8;
+                      border-top:1px solid #e2e8f0; }
+footer.legal-footer a { color:#667eea; text-decoration:none; }
+@media (prefers-color-scheme: dark) {
+  body { background:#0f1420; color:#e2e8f0; }
+  .legal-nav, .card, table { background:#161b26; border-color:#2d3748; }
+  th { background:#1e2535; color:#94a3b8; }
+  td { border-top-color:#2d3748; color:#cbd5e1; }
+  h2.sect { color:#f1f5f9; border-top-color:#2d3748; }
+  p, li { color:#cbd5e1; } strong { color:#f1f5f9; }
+  .card h3 { color:#f1f5f9; }
+  .note-box { background:#161b26; border-color:#2d3748; color:#94a3b8; }
+  input.fld, textarea.fld { background:#1e2535; border-color:#334155; color:#e5e7eb; }
+  .btn-ghost { background:#1e2535; color:#e5e7eb; border-color:#334155; }
+  footer.legal-footer { border-top-color:#2d3748; }
+}
+</style>
+<link rel="stylesheet" href="{{ static_url('hud/hud-icon-sets.css') }}">
+<link rel="stylesheet" href="{{ static_url('hud/hud.css') }}">
+</head>
+<body>
+
+<header class="legal-header">
+    <div class="logo">📍</div>
+    <h1>Delete your account</h1>
+    <p>LeelaMaps — account and data deletion</p>
+</header>
+
+<nav class="legal-nav">
+    <a href="/">← Back to map</a>
+    <span class="sep">|</span>
+    <a href="/privacy">Privacy Policy</a>
+    <span class="sep">|</span>
+    <a href="/terms">Terms of Service</a>
+</nav>
+
+<div class="legal-body">
+
+<h2 class="sect">What deleting does</h2>
+<p>Deleting your account is <strong>immediate and permanent</strong>. There is no grace period,
+no archived copy, and no way for us or for you to restore it afterwards. If you want a copy of
+anything you have posted, save it before you delete.</p>
+
+<div class="warn-box">
+    <strong>This cannot be undone.</strong> Your username is released when the account is
+    deleted, and someone else may register it later.
+</div>
+
+<h2 class="sect">What is deleted</h2>
+<p>Everything below is erased from the live database at the moment you confirm:</p>
+<table>
+    <tr><th style="width:38%">Your account</th><td>Profile, username, email address, date of birth, bio, avatar, payment handles, interests and all settings.</td></tr>
+    <tr><th>Notes and media</th><td>Every note you posted, its photos, videos, audio, text blocks, polls, questions, drawn lines, prices and listings.</td></tr>
+    <tr><th>Your profile feed</th><td>Your live profile and every status posted to it.</td></tr>
+    <tr><th>Lists and templates</th><td>Lists you made, their items and subscriptions, and your saved note templates.</td></tr>
+    <tr><th>Social</th><td>Friendships, friend requests, friend lists, group memberships, groups you created (and their group chats), handshakes and comments.</td></tr>
+    <tr><th>Activity</th><td>Votes, RSVPs, cart items, notifications, saved searches, quest and game progress, and your Loops balance and ledger.</td></tr>
+    <tr><th>Location</th><td>Your GPS presence trail, which is short-lived in any case: those rows are purged automatically after 24 hours.</td></tr>
+</table>
+
+<h2 class="sect">What is kept, and why</h2>
+<p>Two things deliberately survive, because deleting them would damage other people's records
+rather than protect yours:</p>
+<ul>
+    <li><strong>Messages you sent to other people</strong> stay in their conversations, with the
+    text replaced by <em>[deleted]</em> and your name removed. Erasing the rows outright would tear
+    holes in threads belonging to people who did not delete anything.</li>
+    <li><strong>Completed order and payment records</strong> are retained where we are required to
+    keep them for tax, accounting and fraud-prevention purposes. They are financial records of a
+    transaction, not profile data, and they are not linked back to a live account.</li>
+</ul>
+<p>Nothing else is retained, and neither of these is used to rebuild a profile.</p>
+
+<h2 class="sect">Delete your account</h2>
+
+{% if current_user.is_authenticated %}
+<div class="card danger">
+    <h3>Signed in as @{{ current_user.username }}</h3>
+    <div class="sub">Type your username below to confirm. This deletes the account immediately.</div>
+    <label class="fld" for="daConfirm">Type <strong>{{ current_user.username }}</strong> to confirm</label>
+    <input class="fld" id="daConfirm" type="text" autocomplete="off" autocorrect="off"
+           autocapitalize="off" spellcheck="false" placeholder="{{ current_user.username }}">
+    <div class="msg err" id="daErr"></div>
+    <button class="btn btn-danger" id="daBtn" type="button">Delete my account forever</button>
+    <a class="btn btn-ghost" href="/">Cancel</a>
+</div>
+<script>
+(function () {
+    var btn = document.getElementById('daBtn');
+    var inp = document.getElementById('daConfirm');
+    var err = document.getElementById('daErr');
+    function fail(m) { err.textContent = m; err.style.display = 'block';
+                       btn.disabled = false; btn.textContent = 'Delete my account forever'; }
+    btn.addEventListener('click', async function () {
+        var typed = (inp.value || '').trim();
+        if (!typed) { fail('Please type your username.'); inp.focus(); return; }
+        if (!confirm('This permanently deletes your account and everything on it. Continue?')) return;
+        btn.disabled = true; btn.textContent = 'Deleting…'; err.style.display = 'none';
+        try {
+            var r = await fetch('/api/account/me', {
+                method: 'DELETE', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({confirm: typed}) });
+            var d = await r.json().catch(function () { return {}; });
+            if (d.success) { window.location.href = '/delete-account/done'; return; }
+            fail(d.error || 'Something went wrong. Please try again.');
+            inp.select();
+        } catch (e) { fail('Network error. Please try again.'); }
+    });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') btn.click(); });
+})();
+</script>
+{% else %}
+<div class="card">
+    <h3>Sign in to delete your account</h3>
+    <div class="sub">Deleting is done from the account itself, so we never delete the wrong one.
+    You will come straight back to this page.</div>
+    <a class="btn btn-primary" href="/login?next=%2Fdelete-account">Sign in and delete</a>
+</div>
+
+<div class="card">
+    <h3>Can't sign in?</h3>
+    <div class="sub">If you have lost access to the account, ask us to delete it and we will
+    verify the address before doing anything. We aim to action requests within 30 days.</div>
+    <label class="fld" for="drEmail">The email address on the account</label>
+    <input class="fld" id="drEmail" type="email" autocomplete="email" placeholder="you@example.com">
+    <label class="fld" for="drNote" style="margin-top:12px;">Anything that helps us find it (optional)</label>
+    <textarea class="fld" id="drNote" maxlength="1000" placeholder="Your username, roughly when you signed up…"></textarea>
+    <div class="msg err" id="drErr"></div>
+    <div class="msg ok" id="drOk"></div>
+    <button class="btn btn-danger" id="drBtn" type="button">Request deletion</button>
+</div>
+<script>
+(function () {
+    var btn = document.getElementById('drBtn');
+    var em  = document.getElementById('drEmail');
+    var nt  = document.getElementById('drNote');
+    var err = document.getElementById('drErr');
+    var ok  = document.getElementById('drOk');
+    btn.addEventListener('click', async function () {
+        err.style.display = 'none'; ok.style.display = 'none';
+        var email = (em.value || '').trim();
+        if (!email || email.indexOf('@') < 1) {
+            err.textContent = 'Please enter the email address on the account.';
+            err.style.display = 'block'; em.focus(); return;
+        }
+        btn.disabled = true; btn.textContent = 'Sending…';
+        try {
+            var r = await fetch('/api/account/deletion-request', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({email: email, note: (nt.value || '').trim()}) });
+            var d = await r.json().catch(function () { return {}; });
+            if (r.ok && d.success) {
+                ok.textContent = 'Request received. If an account exists for that address, '
+                               + 'we will contact you at it before deleting anything.';
+                ok.style.display = 'block';
+                btn.textContent = 'Request sent';
+                em.disabled = nt.disabled = true;
+                return;
+            }
+            err.textContent = d.error || 'Could not send that. Please try again.';
+            err.style.display = 'block';
+        } catch (e) {
+            err.textContent = 'Network error. Please try again.';
+            err.style.display = 'block';
+        }
+        btn.disabled = false; btn.textContent = 'Request deletion';
+    });
+})();
+</script>
+{% endif %}
+
+<h2 class="sect">Deleting the app is not deleting your account</h2>
+<p>Uninstalling the LeelaMaps app removes it from your device but leaves your account and its data
+on the platform. Use this page to delete the account itself. You can reach it at any time at
+<strong>{{ base_url }}/delete-account</strong>, with or without the app installed.</p>
+
+<div class="note-box">
+    You can also delete from inside the app: <strong>menu → Profile &amp; Live → Danger Zone →
+    Delete My Account</strong>.
+</div>
+
+</div>
+
+<footer class="legal-footer">
+    <p><a href="/">📍 LeelaMaps</a> &nbsp;·&nbsp; <a href="/privacy">Privacy Policy</a>
+       &nbsp;·&nbsp; <a href="/terms">Terms of Service</a></p>
+    <p style="margin-top:8px;">© 2026 LeelaMaps. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

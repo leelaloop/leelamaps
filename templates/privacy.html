@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c0e14">
+<title>Privacy Policy — LeelaMaps</title>
+<style>
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body {
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:#f8fafc; color:#1e293b; line-height:1.7;
+}
+.legal-header {
+    background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+    color:white; padding:40px 24px 32px;
+    text-align:center;
+}
+.legal-header .logo { font-size:28px; margin-bottom:8px; }
+.legal-header h1 { font-size:clamp(1.6rem,5vw,2rem); font-weight:800; margin-bottom:6px; }
+.legal-header p { opacity:.85; font-size:14px; }
+.legal-nav {
+    background:white; border-bottom:1px solid #e2e8f0;
+    padding:12px 24px; display:flex; align-items:center; gap:16px;
+    position:sticky; top:0; z-index:10;
+}
+.legal-nav a { color:#667eea; text-decoration:none; font-size:13px; font-weight:600; }
+.legal-nav a:hover { text-decoration:underline; }
+.legal-nav .sep { color:#cbd5e1; font-size:11px; }
+.legal-body {
+    max-width:740px; margin:0 auto; padding:40px 24px 80px;
+}
+.toc {
+    background:white; border:1px solid #e2e8f0; border-radius:16px;
+    padding:20px 24px; margin-bottom:40px;
+}
+.toc h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:#64748b; margin-bottom:12px; }
+.toc ol { padding-left:20px; }
+.toc li { margin-bottom:6px; }
+.toc a { color:#667eea; text-decoration:none; font-size:14px; }
+.toc a:hover { text-decoration:underline; }
+h2.sect {
+    font-size:18px; font-weight:800; color:#0f172a;
+    margin:40px 0 14px; padding-top:8px;
+    border-top:2px solid #e2e8f0;
+}
+h2.sect:first-of-type { border-top:none; margin-top:0; }
+p { margin-bottom:14px; font-size:15px; color:#334155; }
+ul, ol { padding-left:22px; margin-bottom:14px; }
+li { margin-bottom:6px; font-size:15px; color:#334155; }
+strong { color:#1e293b; }
+.highlight-box {
+    background:#f0fdf4; border-left:4px solid #10b981;
+    border-radius:0 12px 12px 0; padding:14px 18px; margin:16px 0;
+    font-size:14px; color:#065f46;
+}
+.warn-box {
+    background:#fffbeb; border-left:4px solid #f59e0b;
+    border-radius:0 12px 12px 0; padding:14px 18px; margin:16px 0;
+    font-size:14px; color:#78350f;
+}
+table {
+    width:100%; border-collapse:collapse; margin:16px 0;
+    font-size:14px; border-radius:12px; overflow:hidden;
+    border:1px solid #e2e8f0;
+}
+th {
+    background:#f1f5f9; text-align:left; padding:11px 14px;
+    font-size:12px; text-transform:uppercase; letter-spacing:.06em;
+    color:#64748b; font-weight:700;
+}
+td { padding:11px 14px; border-top:1px solid #e2e8f0; color:#334155; vertical-align:top; }
+tr:first-child td { border-top:none; }
+footer.legal-footer {
+    text-align:center; padding:24px; font-size:13px; color:#94a3b8;
+    border-top:1px solid #e2e8f0;
+}
+footer.legal-footer a { color:#667eea; text-decoration:none; }
+</style>
+<link rel="stylesheet" href="{{ static_url('hud/hud-icon-sets.css') }}">
+<link rel="stylesheet" href="{{ static_url('hud/hud.css') }}">
+</head>
+<body>
+
+<div class="legal-header">
+    <div class="logo">📍</div>
+    <h1>Privacy Policy</h1>
+    <p>Last updated: September 2026</p>
+</div>
+
+<nav class="legal-nav">
+    <a href="/">← Back to map</a>
+    <span class="sep">|</span>
+    <a href="/terms">Terms of Service</a>
+    <span class="sep">|</span>
+    <a href="/guidelines">Posting Guidelines</a>
+    <span class="sep">|</span>
+    <a href="/credits">Credits & Sources</a>
+    <span class="sep">|</span>
+    <a href="/delete-account">Delete Account</a>
+</nav>
+
+<div class="legal-body">
+
+<div class="toc">
+    <h2>Contents</h2>
+    <ol>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#data-collected">Data We Collect</a></li>
+        <li><a href="#location">Location Data</a></li>
+        <li><a href="#how-used">How We Use Your Data</a></li>
+        <li><a href="#sharing">Data Sharing</a></li>
+        <li><a href="#legal-requests">Legal Requests (Subpoenas &amp; Court Orders)</a></li>
+        <li><a href="#visibility">Content Visibility</a></li>
+        <li><a href="#storage">Data Storage & Security</a></li>
+        <li><a href="#retention">Data Retention</a></li>
+        <li><a href="#rights">Your Rights</a></li>
+        <li><a href="#cookies">Cookies</a></li>
+        <li><a href="#children">Children's Privacy</a></li>
+        <li><a href="#changes">Changes to This Policy</a></li>
+    </ol>
+</div>
+
+<h2 class="sect" id="overview">1. Overview</h2>
+<p>LeelaMaps is a location-based social mapping platform. Because location data is central to what we do, we take your privacy seriously. This Policy explains exactly what data we collect, why we collect it, and how you stay in control.</p>
+
+<div class="highlight-box">
+    🔒 <strong>Short version:</strong> We collect what you give us (account info, notes, location) to run the map. We don't sell your data. You control who sees what with Private / Friends / Public settings on every note.
+</div>
+
+<h2 class="sect" id="data-collected">2. Data We Collect</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Category</th>
+            <th>What</th>
+            <th>Why</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Account</strong></td>
+            <td>Username, email address, hashed password</td>
+            <td>To create and secure your account</td>
+        </tr>
+        <tr>
+            <td><strong>Profile</strong></td>
+            <td>Display name, bio, avatar photo (optional)</td>
+            <td>To personalise your presence on the map</td>
+        </tr>
+        <tr>
+            <td><strong>Notes</strong></td>
+            <td>Note text, attached media, location (lat/lng), timestamp, privacy setting</td>
+            <td>Core service — pinning content to the map</td>
+        </tr>
+        <tr>
+            <td><strong>Location</strong></td>
+            <td>GPS coordinates when you use the map or GPS-follow feature</td>
+            <td>To show notes near you; to power GPS-follow pins</td>
+        </tr>
+        <tr>
+            <td><strong>Interactions</strong></td>
+            <td>Comments, votes, RSVPs, saved lists, friend connections</td>
+            <td>Social features and notifications</td>
+        </tr>
+        <tr>
+            <td><strong>Messages</strong></td>
+            <td>Direct messages and group chat you send, and who you sent them to</td>
+            <td>To deliver them, and to act on reports of abuse</td>
+        </tr>
+        <tr>
+            <td><strong>Photos &amp; video</strong></td>
+            <td>Images and video you attach to a note or profile. These are stored
+                by our media host, Cloudinary. <strong>A photo can carry hidden
+                location data (EXIF) recorded by your camera</strong> — if that
+                concerns you, turn off location tagging in your camera app before
+                photographing somewhere private.</td>
+            <td>To display the media you post</td>
+        </tr>
+        <tr>
+            <td><strong>Phone number</strong></td>
+            <td>Only if you choose to add one to your profile</td>
+            <td>So people you share it with can reach you</td>
+        </tr>
+        <tr>
+            <td><strong>Date of birth</strong></td>
+            <td>The date you give at the age gate</td>
+            <td>To keep adult-only features and mature content away from minors</td>
+        </tr>
+        <tr>
+            <td><strong>Purchases</strong></td>
+            <td>What you bought, when, and the amount. Card details are handled
+                entirely by Stripe and never reach our servers.</td>
+            <td>Order history, refunds, and the records tax law requires us to keep</td>
+        </tr>
+        <tr>
+            <td><strong>Device identifiers</strong></td>
+            <td>A push notification token from Google (FCM) if you turn on
+                notifications in the app</td>
+            <td>To send the notifications you asked for. Removed when you turn
+                them off or delete your account.</td>
+        </tr>
+        <tr>
+            <td><strong>Technical</strong></td>
+            <td>Browser type, IP address, session tokens</td>
+            <td>Security, abuse prevention, debugging</td>
+        </tr>
+        <tr>
+            <td><strong>Error reports</strong></td>
+            <td>When something breaks, the app sends us the error message, where
+                in the code it happened, the page you were on, and your browser
+                version — automatically, including if you are not signed in</td>
+            <td>So we can find and fix faults. Not used to build a profile of you.</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>We do not collect data beyond what's necessary to operate the Service.</p>
+
+<h2 class="sect" id="location">3. Location Data</h2>
+<p>Location is at the heart of LeelaMaps. Here's how it works:</p>
+
+<ul>
+    <li><strong>Map browsing:</strong> The map viewport (the area you're looking at) is stored in your browser's URL and local storage to remember your last position. It is not sent to our servers except when loading nearby notes.</li>
+    <li><strong>Note location:</strong> When you pin a note, the coordinates you choose are stored and associated with your note. The privacy of this location follows the note's privacy setting.</li>
+    <li><strong>GPS follow:</strong> When enabled, your device's real-time GPS position is broadcast to users viewing your note. You can turn this off at any time — when disabled, the pin locks at the last recorded position.</li>
+    <li><strong>Precision:</strong> We store the exact latitude and longitude you provide. We do not reduce precision on your behalf — this is your responsibility when choosing a note's location.</li>
+    <li><strong>Nearby presence:</strong> Some notes are set by their authors to be visible only to people who have actually been near them recently, and some community challenges ask you to spend time at a place. To make those work, while you are using LeelaMaps we keep a short record of the areas you have been in. It is used only to decide whether you qualify to see such a note or complete such a challenge — it is never shown to other users, and other people only ever see that a note is restricted to locals, never anyone's location.</li>
+</ul>
+
+<div class="highlight-box">
+    🕒 <strong>Your presence record is deleted after 24 hours.</strong> This is enforced by the service on every write, not a setting you have to find. It is also stored coarsely — readings close together are merged into one, so it records the areas you have been in rather than a precise track of your movements — and is capped at 200 records at any time.
+</div>
+
+<p><strong>Background location in the Android app.</strong> If you use the Android app, grant the permission, and want strictly-local notes or place-based challenges to work properly, the app records your location <strong>even when the app is closed or not in use</strong>. Being somewhere and having an app open are different things: someone who walks past a noticeboard in the morning and opens the app at lunchtime is exactly who a local note is written for, and without this the app has no way of knowing they were ever there.</p>
+
+<p>This background record is handled exactly as described above — coarse, capped, deleted after 24 hours, never sold, never shared with third parties and never used for advertising. It is read by exactly three parts of the app and nothing else: deciding whether you qualify to see a strictly-local note, deciding whether you have spent enough time at a place to complete a challenge, and confirming that two people who are recording a handshake are genuinely in the same area. It is <strong>optional</strong>: if you decline it, everything else in LeelaMaps keeps working, and only strictly-local notes and place-based challenges are affected. You can withdraw it at any time — with the "Nearby presence" toggle in the app's map options, or in your device's Android settings.</p>
+
+<div class="warn-box">
+    ⚠️ <strong>Think before you pin:</strong> Posting a note with your home address or workplace as a Public note is visible to everyone. Consider using Private or Friends-only for notes near sensitive locations.
+</div>
+
+<h2 class="sect" id="how-used">4. How We Use Your Data</h2>
+<p>We use the data we collect to:</p>
+<ul>
+    <li>Operate and improve the LeelaMaps service</li>
+    <li>Show notes relevant to your map view and social circle</li>
+    <li>Send notifications you've opted into (new notes matching saved searches, friend activity)</li>
+    <li>Detect and prevent abuse, spam, and violations of our Terms</li>
+    <li>Respond to your support requests</li>
+    <li>Analyse aggregate, anonymised usage patterns to improve the product</li>
+</ul>
+<p>We do <strong>not</strong> use your data for advertising profiling or sell it to third parties.</p>
+
+<h2 class="sect" id="sharing">5. Data Sharing</h2>
+<p>We share data only in these limited circumstances:</p>
+<ul>
+    <li><strong>With other users:</strong> According to the privacy settings you choose on each note</li>
+    <li><strong>Service providers:</strong> Hosting (maps tiles, media storage) under strict data processing agreements</li>
+    <li><strong>Legal obligation:</strong> If required by law, court order, or to protect the safety of users. See <a href="#legal-requests">Legal Requests</a> for exactly how.</li>
+    <li><strong>Business transfer:</strong> If LeelaMaps is acquired, your data may transfer as part of that transaction — you will be notified in advance</li>
+</ul>
+<p>We never sell your personal data.</p>
+
+<h2 class="sect" id="legal-requests">6. Legal Requests (Subpoenas &amp; Court Orders)</h2>
+<p>LeelaMaps responds to valid legal process (subpoenas, court orders and search warrants) for data we hold. Here is how we handle it, and what such a request can and cannot reach.</p>
+
+<div class="highlight-box">
+    ⚖️ <strong>Private means private from other users, not from us and not from a court.</strong> A Private or Friends-only note is hidden from other people, but it is stored on our servers, and a valid legal order can require us to hand it over.
+</div>
+
+<p><strong>How we respond</strong></p>
+<ul>
+    <li>We ask for the legal document itself and read it. We do not hand over data because someone asks informally.</li>
+    <li>We give only what the document specifically covers.</li>
+    <li>We tell you before we hand over your data, so you have a chance to object, unless the law or a court order forbids it, or telling you would put someone in danger. If we can't tell you beforehand, we tell you once we're allowed to.</li>
+    <li>If we believe someone faces an immediate risk of death or serious injury, we may share limited information without waiting for an order.</li>
+    <li>If we receive a valid request to preserve data, we preserve what still exists when it arrives.</li>
+</ul>
+
+<p><strong>What a request can reach, because we hold it</strong></p>
+<ul>
+    <li>Your account: username, email address, date of birth, phone number if you added one, and the IP address you signed up from</li>
+    <li>Your notes, <strong>including Private and Friends-only ones</strong>, with their exact coordinates, and any lines you drew or recorded with GPS</li>
+    <li>Comments, lists, RSVPs and friend connections</li>
+    <li><strong>Direct messages and group chats.</strong> These are not end-to-end encrypted. We can technically read them, so a valid order can reach them.</li>
+    <li>Your nearby-presence record, but <strong>only the last 24 hours</strong> (see <a href="#location">Location Data</a>)</li>
+    <li>Searches you typed, with an area of about 1 km. These are kept for up to 90 days.</li>
+    <li>Purchases and orders: what, when and how much. Photos and video are held by our media host, Cloudinary.</li>
+    <li>IP addresses recorded when you accept an agreement or terms, and in our server logs</li>
+</ul>
+
+<p><strong>What a request cannot reach from us, because we don't have it</strong></p>
+<ul>
+    <li>Your card details. Stripe handles them and they never reach our servers. Stripe answers legal process for its own records.</li>
+    <li>Your password. We store only a one-way hash.</li>
+    <li>Presence records older than 24 hours. They are deleted automatically.</li>
+    <li>Data from a deleted account once the backup window has passed (see <a href="#retention">Data Retention</a>)</li>
+</ul>
+
+<p>Today every LeelaMaps map runs on our servers. We may later support maps that communities run on their own servers. If we do, this section will say exactly what changes before that option opens.</p>
+<p>Questions about legal process go to <a href="mailto:leela.loop@gmail.com">leela.loop@gmail.com</a>.</p>
+
+<h2 class="sect" id="visibility">7. Content Visibility</h2>
+<p>Every note you post has a visibility setting you choose:</p>
+<ul>
+    <li><strong>🌍 Public</strong> — visible to all LeelaMaps users and potentially discoverable by search engines</li>
+    <li><strong>👥 Friends</strong> — visible only to users you have approved as friends</li>
+    <li><strong>🔒 Private</strong> — visible only to you</li>
+</ul>
+<p>Changing the privacy setting of an existing note takes effect immediately. However, we cannot guarantee that content shared publicly has not already been viewed, saved, or shared by others.</p>
+
+<h2 class="sect" id="storage">8. Data Storage & Security</h2>
+<p>Data is stored on secured servers. Passwords are stored as salted one-way hashes — we cannot read your password. We use encrypted connections (HTTPS) for all data in transit.</p>
+<p>While we take reasonable steps to protect your data, no security system is perfect. Please use a strong, unique password for your LeelaMaps account.</p>
+
+<h2 class="sect" id="retention">9. Data Retention</h2>
+<p>We retain your data as long as your account is active, with one deliberate exception:</p>
+<ul>
+    <li><strong>Nearby-presence records are deleted after 24 hours</strong>, automatically and regardless of whether your account is active. See <a href="#location">Location Data</a>.</li>
+</ul>
+<p>When you delete your account:</p>
+<ul>
+    <li>Your profile and public notes are removed within 30 days</li>
+    <li>Backup copies may persist for up to 90 days in disaster-recovery systems</li>
+    <li>Aggregate anonymised statistics are retained indefinitely</li>
+    <li>Data required for legal or fraud-prevention purposes may be retained longer</li>
+</ul>
+
+<h2 class="sect" id="rights">10. Your Rights</h2>
+<p>You have the right to:</p>
+<ul>
+    <li><strong>Access</strong> — request a copy of the personal data we hold about you</li>
+    <li><strong>Correction</strong> — update or correct your account information at any time via settings</li>
+    <li><strong>Deletion</strong> — delete your account and associated data</li>
+    <li><strong>Portability</strong> — request an export of your notes and content</li>
+    <li><strong>Opt-out</strong> — disable email notifications in your account settings at any time</li>
+</ul>
+<p>To exercise these rights, use the in-app settings, or email us at
+<a href="mailto:leela.loop@gmail.com">leela.loop@gmail.com</a>. You can also use
+the in-app feedback form, but the address works whether or not you can sign in —
+which matters most when the thing you need is to get your data out or deleted.</p>
+<p>To delete your account, use <strong>Edit Profile → Delete My Account</strong>
+in the app, or open <a href="/delete-account">leelamaps.com/delete-account</a>,
+which works even if you have uninstalled the app or cannot sign in.</p>
+
+<h2 class="sect" id="cookies">11. Cookies</h2>
+<p>We use a small number of cookies and similar local storage to:</p>
+<ul>
+    <li>Keep you logged in (session cookie)</li>
+    <li>Remember your last map position</li>
+    <li>Store your UI preferences (theme, panel state)</li>
+</ul>
+<p>We do not use third-party advertising cookies. You can clear cookies in your browser settings, though this will log you out.</p>
+
+<h2 class="sect" id="children">12. Children's Privacy</h2>
+<p>LeelaMaps is not directed at children under 13. We do not knowingly collect personal information from children under 13. If you believe a child has created an account, please contact us and we will promptly delete it.</p>
+
+<h2 class="sect" id="changes">13. Changes to This Policy</h2>
+<p>We may update this Privacy Policy from time to time. We will notify you of material changes via email or in-app notification before they take effect. Your continued use after changes take effect constitutes acceptance.</p>
+
+</div>
+
+<footer class="legal-footer">
+    <p><a href="/">📍 LeelaMaps</a> &nbsp;·&nbsp; <a href="/terms">Terms of Service</a> &nbsp;·&nbsp; <a href="/guidelines">Posting Guidelines</a> &nbsp;·&nbsp; <a href="/credits">Credits & Sources</a> &nbsp;·&nbsp; <a href="/delete-account">Delete Account</a></p>
+    <p style="margin-top:8px;">© 2026 LeelaMaps. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

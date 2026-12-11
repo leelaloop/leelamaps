@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<meta name="theme-color" content="#0d9488">
+<title>{{ owner.username }}'s plan · {{ share.plan_date }} · LeelaMaps</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc;color:#1f2937;min-height:100vh;}
+.top-bar{background:linear-gradient(135deg,#0d9488,#0891b2);color:white;padding:16px 20px 14px;display:flex;align-items:center;gap:12px;}
+.top-logo{font-size:22px;font-weight:900;letter-spacing:-0.5px;text-decoration:none;color:white;}
+.top-logo span{opacity:.7;font-weight:400;font-size:14px;margin-left:6px;}
+.card{max-width:480px;margin:24px auto;background:white;border-radius:20px;box-shadow:0 2px 16px rgba(0,0,0,.08);overflow:hidden;}
+.plan-header{padding:20px 20px 14px;border-bottom:1px solid #f3f4f6;}
+.plan-owner{font-size:13px;color:#6b7280;margin-bottom:4px;}
+.plan-owner a{color:#0d9488;text-decoration:none;font-weight:600;}
+.plan-date{font-size:22px;font-weight:800;color:#111827;letter-spacing:-.3px;}
+.plan-date-rel{font-size:12px;font-weight:600;color:#9ca3af;margin-left:8px;}
+.plan-meta{font-size:11px;color:#9ca3af;margin-top:4px;}
+.slots{padding:8px 0;}
+.slot{display:flex;gap:10px;align-items:flex-start;padding:10px 20px;border-bottom:1px solid #f9fafb;transition:background .1s;}
+.slot:last-child{border-bottom:none;}
+.slot:hover{background:#fafafa;}
+.slot-time{font-size:11px;font-weight:700;color:#6b7280;min-width:42px;padding-top:2px;flex-shrink:0;}
+.slot-bar{width:4px;border-radius:4px;min-height:34px;flex-shrink:0;margin-top:2px;}
+.slot-bar.event{background:#0d9488}.slot-bar.visit{background:#7c3aed}.slot-bar.list{background:#d97706}.slot-bar.personal{background:#64748b}
+.slot-body{flex:1;min-width:0;}
+.slot-title{font-size:13px;font-weight:600;color:#1f2937;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.slot-sub{font-size:11px;color:#9ca3af;margin-top:2px;}
+.slot-copy{flex-shrink:0;background:none;border:1.5px solid #e5e7eb;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:600;color:#374151;cursor:pointer;transition:background .1s,border-color .1s;}
+.slot-copy:hover{background:#f0fdf4;border-color:#6ee7b7;color:#0f766e;}
+.slot-copy.copied{background:#0d9488;border-color:#0d9488;color:white;}
+.empty{padding:40px 20px;text-align:center;color:#9ca3af;font-size:14px;}
+.action-bar{padding:16px 20px;border-top:1px solid #f3f4f6;display:flex;gap:10px;flex-wrap:wrap;}
+.btn-primary{flex:1;min-width:140px;padding:11px 16px;background:#0d9488;color:white;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;display:inline-block;}
+.btn-secondary{flex:1;min-width:120px;padding:11px 16px;background:none;border:1.5px solid #e5e7eb;border-radius:10px;font-size:13px;font-weight:600;color:#374151;cursor:pointer;text-align:center;text-decoration:none;display:inline-block;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1f2937;color:white;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;z-index:9999;}
+.toast.show{opacity:1;}
+@media(max-width:520px){.card{margin:0;border-radius:0;box-shadow:none;min-height:100vh;}.top-bar{padding:14px 16px;}}
+</style>
+</head><body>
+<div class="top-bar">
+    <a href="/" class="top-logo">🗺 LeelaMaps<span>shared plan</span></a>
+</div>
+
+<div class="card">
+    <div class="plan-header">
+        <div class="plan-owner">Plan by <a href="/">{{ owner.username }}</a></div>
+        <div class="plan-date">
+            {{ share.plan_date }}
+            <span class="plan-date-rel" id="relLabel"></span>
+        </div>
+        <div class="plan-meta" id="slotCount">Loading…</div>
+    </div>
+    <div class="slots" id="slotList"><div class="empty">Loading plan…</div></div>
+    <div class="action-bar">
+        {% if is_owner %}
+        <a href="/" class="btn-primary">✏️ Edit my plan</a>
+        {% else %}
+        <a href="/" class="btn-primary">📅 Open LeelaMaps</a>
+        {% endif %}
+        <button class="btn-secondary" onclick="copyLink()">🔗 Copy link</button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TOKEN   = {{ share.token | tojson }};
+const DATE    = {{ share.plan_date | tojson }};
+const IS_AUTH = {{ (current_user.is_authenticated | lower) if current_user is defined else 'false' }};
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function copyLink() {
+    navigator.clipboard.writeText(location.href).then(() => showToast('🔗 Link copied!'));
+}
+
+// Relative date label
+(function() {
+    const lbl = document.getElementById('relLabel');
+    const today = new Date(); today.setHours(0,0,0,0);
+    const dt = new Date(DATE + 'T00:00:00');
+    const diff = Math.round((dt - today) / 86400000);
+    lbl.textContent = diff === 0 ? '· Today' : diff === 1 ? '· Tomorrow' : diff === -1 ? '· Yesterday' : '';
+})();
+
+const TYPE_COLORS = {event:'#0d9488', visit:'#7c3aed', list:'#d97706', personal:'#64748b'};
+
+async function loadPlan() {
+    try {
+        const r = await fetch('/api/plan/' + TOKEN);
+        const slots = await r.json();
+        const list = document.getElementById('slotList');
+        const meta = document.getElementById('slotCount');
+        if (!slots.length) {
+            list.innerHTML = '<div class="empty">No public slots on this day.</div>';
+            meta.textContent = '0 stops';
+            return;
+        }
+        meta.textContent = slots.length + ' stop' + (slots.length !== 1 ? 's' : '');
+        list.innerHTML = slots.map(s => {
+            const endMins = s.slot_time.split(':').reduce((a,v,i)=>a+(i?+v:+v*60),0) + (s.duration_mins||60);
+            const endH = String(Math.floor(endMins/60)%24).padStart(2,'0');
+            const endM = String(endMins%60).padStart(2,'0');
+            const endStr = endH+':'+endM;
+            const name = s.place_name || s.title || 'Plan stop';
+            const emoji = s.emoji || '📍';
+            const copyBtn = IS_AUTH
+                ? `<button class="slot-copy" id="copy_${s.id}" onclick="copySlot(${s.id},'${s.slot_time}','${DATE}',${s.duration_mins||60},${s.note_id||'null'})">➕ Copy</button>`
+                : '';
+            return `<div class="slot">
+                <div class="slot-time">${s.slot_time}<br><span style="font-weight:400;color:#d1d5db">${endStr}</span></div>
+                <div class="slot-bar ${s.slot_type||'personal'}"></div>
+                <div class="slot-body">
+                    <div class="slot-title">${emoji} ${escHtml(name)}</div>
+                    <div class="slot-sub">${s.duration_mins||60} min${s.place_name && s.title && s.title !== s.place_name ? ' · '+escHtml(s.title) : ''}</div>
+                </div>
+                ${copyBtn}
+            </div>`;
+        }).join('');
+    } catch(e) {
+        document.getElementById('slotList').innerHTML = '<div class="empty">Could not load plan.</div>';
+    }
+}
+
+async function copySlot(slotId, slotTime, planDate, durationMins, noteId) {
+    const btn = document.getElementById('copy_' + slotId);
+    if (!btn) return;
+    btn.disabled = true; btn.textContent = '…';
+    try {
+        const body = {plan_date: planDate, slot_time: slotTime, duration_mins: durationMins, slot_type: 'personal'};
+        if (noteId) body.note_id = noteId;
+        const r = await fetch('/api/day-plan/slot', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+        if (!r.ok) throw new Error();
+        btn.textContent = '✓ Added';
+        btn.classList.add('copied');
+        showToast('📅 Added to your plan!');
+    } catch(e) {
+        btn.disabled = false; btn.textContent = '➕ Copy';
+        showToast('Could not add — are you logged in?');
+    }
+}
+
+function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+loadPlan();
+</script>
+</body></html>

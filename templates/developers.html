@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c0e14">
+<title>Developers — LeelaMaps API</title>
+<meta name="description" content="Post and manage your LeelaMaps notes, events and lists from your own scripts.">
+<style>
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body {
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:#f8fafc; color:#1e293b; line-height:1.7;
+}
+.legal-header {
+    background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+    color:white; padding:40px 24px 32px; text-align:center;
+}
+.legal-header .logo { font-size:28px; margin-bottom:8px; }
+.legal-header h1 { font-size:clamp(1.6rem,5vw,2rem); font-weight:800; margin-bottom:6px; }
+.legal-header p { opacity:.85; font-size:14px; }
+.legal-nav {
+    background:white; border-bottom:1px solid #e2e8f0;
+    padding:12px 24px; display:flex; align-items:center; gap:16px;
+    position:sticky; top:0; z-index:10; flex-wrap:wrap;
+}
+.legal-nav a { color:#667eea; text-decoration:none; font-size:13px; font-weight:600; }
+.legal-nav .sep { color:#cbd5e1; font-size:11px; }
+.legal-body { max-width:780px; margin:0 auto; padding:40px 24px 80px; }
+.toc { background:white; border:1px solid #e2e8f0; border-radius:16px; padding:20px 24px; margin-bottom:40px; }
+.toc h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:#64748b; margin-bottom:12px; }
+.toc ol { padding-left:20px; }
+.toc li { margin-bottom:6px; }
+.toc a { color:#667eea; text-decoration:none; font-size:14px; }
+h2.sect { font-size:18px; font-weight:800; color:#0f172a; margin:40px 0 14px; padding-top:8px; border-top:2px solid #e2e8f0; }
+h3 { font-size:15px; font-weight:700; color:#1e293b; margin:24px 0 10px; }
+p { margin-bottom:14px; font-size:15px; color:#334155; }
+ul { padding-left:22px; margin-bottom:14px; }
+li { margin-bottom:6px; font-size:15px; color:#334155; }
+code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; background:#eef2ff; color:#3730a3; padding:1px 5px; border-radius:5px; }
+pre { background:#0f172a; color:#e2e8f0; border-radius:12px; padding:14px 16px; overflow-x:auto; margin:0 0 16px; font-size:12.5px; line-height:1.55; }
+pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+table { width:100%; border-collapse:collapse; margin:0 0 18px; font-size:14px; background:white; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; }
+th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #e2e8f0; vertical-align:top; }
+th { background:#f1f5f9; font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:#64748b; }
+.ep { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; white-space:nowrap; }
+.m { display:inline-block; min-width:52px; font-weight:800; color:#7c3aed; }
+.highlight-box { background:#faf5ff; border-left:4px solid #764ba2; border-radius:0 12px 12px 0; padding:14px 18px; margin:16px 0; font-size:14px; color:#4c1d95; }
+footer.legal-footer { text-align:center; padding:24px; font-size:13px; color:#94a3b8; border-top:1px solid #e2e8f0; }
+footer.legal-footer a { color:#667eea; text-decoration:none; }
+@media (prefers-color-scheme: dark) {
+    body { background:#0c0e14; color:#e2e8f0; }
+    .legal-nav, .toc, table { background:#151925; border-color:#283042; }
+    th { background:#1b2131; color:#94a3b8; }
+    th, td { border-color:#283042; }
+    h2.sect { color:#f1f5f9; border-color:#283042; }
+    h3, strong { color:#f1f5f9; }
+    p, li { color:#cbd5e1; }
+    code { background:#1e2340; color:#c7d2fe; }
+    .highlight-box { background:#1d1530; color:#ddd6fe; }
+}
+</style>
+</head>
+<body>
+
+<div class="legal-header">
+    <div class="logo">🛠️</div>
+    <h1>The LeelaMaps API</h1>
+    <p>Post and manage your own notes, events and lists from a script</p>
+</div>
+
+<nav class="legal-nav">
+    <a href="/">← Back to map</a>
+    <span class="sep">|</span>
+    <a href="/guidelines">Posting Guidelines</a>
+    <span class="sep">|</span>
+    <a href="/terms">Terms of Service</a>
+    <span class="sep">|</span>
+    <a href="/credits">Credits</a>
+</nav>
+
+<div class="legal-body">
+
+<div class="highlight-box">No code? A spreadsheet does the same: <a href="/import">leelamaps.com/import</a> has a template and the importer.</div>
+
+<div class="toc">
+    <h2>Contents</h2>
+    <ol>
+        <li><a href="#keys">Getting a key</a></li>
+        <li><a href="#basics">Basics</a></li>
+        <li><a href="#endpoints">Endpoints</a></li>
+        <li><a href="#fields">Note fields</a></li>
+        <li><a href="#placing">Where a note goes</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#items">Photos, links and prices</a></li>
+        <li><a href="#rerun">Re-running a batch safely</a></li>
+        <li><a href="#batch">Many notes at once</a></li>
+        <li><a href="#drafts">Drafts</a></li>
+        <li><a href="#dups">Possible duplicates</a></li>
+        <li><a href="#limits">Limits and house rules</a></li>
+    </ol>
+</div>
+
+<h2 class="sect" id="keys">1. Getting a key</h2>
+<p>Open the map, then <strong>your profile → Edit profile → API keys → New key</strong>. Name it after what will use it ("seeding script"). The key is shown <strong>once</strong>: copy it somewhere safe. You can have up to 10 keys, and revoke any of them from the same screen.</p>
+<p>A key acts as you, on your own notes only. It can't read anyone else's private notes, and it can't do anything an admin can.</p>
+
+<h2 class="sect" id="basics">2. Basics</h2>
+<p>Send the key in an <code>Authorization</code> header, and JSON bodies with <code>Content-Type: application/json</code>. Check that a key works:</p>
+<pre><code>curl https://leelamaps.com/api/v1/me \
+  -H "Authorization: Bearer YOUR_KEY"</code></pre>
+<p>Errors come back as <code>{"error": "…", "field": "…"}</code> with a 4xx status: 400 (a field is wrong — <code>field</code> names it), 401 (no key, or a revoked one), 403, 404 (no such note <em>of yours</em>), 409, 422 (a place we couldn't find for sure — <code>reason</code> says why, see <a href="#placing">Where a note goes</a>), 429 (over a limit), 503 (the place lookup is down — try again).</p>
+
+<h2 class="sect" id="endpoints">3. Endpoints</h2>
+<table>
+<tr><th>Request</th><th>Does</th></tr>
+<tr><td class="ep"><span class="m">GET</span>/api/v1/me</td><td>Whose key this is.</td></tr>
+<tr><td class="ep"><span class="m">POST</span>/api/v1/notes</td><td>Create a note — or update yours with the same <code>external_id</code>. Returns <code>201</code> with <code>"created": true</code>, or <code>200</code> with <code>"updated": true</code>.</td></tr>
+<tr><td class="ep"><span class="m">GET</span>/api/v1/notes</td><td>Your notes, newest first. Filters: <code>list_id</code>, <code>external_id</code>. Paging: <code>limit</code> (max 100), then <code>cursor</code> = the <code>next_cursor</code> you were given.</td></tr>
+<tr><td class="ep"><span class="m">GET</span>/api/v1/notes/&lt;id&gt;</td><td>One of your notes.</td></tr>
+<tr><td class="ep"><span class="m">PATCH</span>/api/v1/notes/&lt;id&gt;</td><td>Change or move a note. Only the fields you send change.</td></tr>
+<tr><td class="ep"><span class="m">DELETE</span>/api/v1/notes/&lt;id&gt;</td><td>Delete a note.</td></tr>
+<tr><td class="ep"><span class="m">POST</span>/api/v1/notes/&lt;id&gt;/publish</td><td>Publish a draft now.</td></tr>
+<tr><td class="ep"><span class="m">GET</span>/api/v1/lists</td><td>Your lists.</td></tr>
+<tr><td class="ep"><span class="m">POST</span>/api/v1/lists</td><td>Make a list: <code>{"name", "description"}</code>.</td></tr>
+<tr><td class="ep"><span class="m">PATCH</span>/api/v1/lists/&lt;id&gt;</td><td>Rename a list or change its description.</td></tr>
+</table>
+<p>A whole example — a free seed library, filed into a list:</p>
+<pre><code>curl https://leelamaps.com/api/v1/notes \
+  -H "Authorization: Bearer YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "ACLD Seed Library",
+    "description": "Free seeds, no card needed. Take a few, bring some back.",
+    "emoji": "🌱",
+    "address": "401 E University Ave, Gainesville, FL",
+    "tags": ["free", "seeds"],
+    "list_ids": [123],
+    "external_id": "acld-seed-library"
+  }'</code></pre>
+<p>Move it later:</p>
+<pre><code>curl -X PATCH https://leelamaps.com/api/v1/notes/4567 \
+  -H "Authorization: Bearer YOUR_KEY" -H "Content-Type: application/json" \
+  -d '{"lat": 29.6519, "lng": -82.3226}'</code></pre>
+
+<h2 class="sect" id="fields">4. Note fields</h2>
+<table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>title</code>, <code>description</code></td><td>The note's first line, and the words under it. One of the two is required to create.</td></tr>
+<tr><td><code>lat</code>, <code>lng</code> <em>or</em> <code>address</code></td><td>Where it is: coordinates, or a street address or venue name we look up. See <a href="#placing">Where a note goes</a>.</td></tr>
+<tr><td><code>near</code></td><td>Where your places are, roughly: <code>{"lat": …, "lng": …}</code> or a town (<code>"Gainesville, FL"</code>). Lets a venue name be found, and refuses any match more than 150 km from it.</td></tr>
+<tr><td><code>emoji</code></td><td>The pin's emoji. Default 📍.</td></tr>
+<tr><td><code>marker_color</code></td><td>The pin's colour: <code>red</code>, <code>orange</code>, <code>yellow</code>, <code>green</code>, <code>teal</code>, <code>blue</code>, <code>purple</code>, <code>pink</code>, <code>dark</code>, or <code>#rrggbb</code>. Empty or left out: colour by privacy, as in the app.</td></tr>
+<tr><td><code>marker_style</code></td><td>The pin's shape: <code>circle</code>, <code>glow</code>, <code>ring</code>, <code>diamond</code>, <code>dot</code> or <code>pin</code>.</td></tr>
+<tr><td><code>privacy</code></td><td><code>public</code> (default), <code>friends</code>, <code>friends_of_friends</code> or <code>private</code>.</td></tr>
+<tr><td><code>locals_only</code>, <code>locals_radius_km</code></td><td><strong>Only here</strong>: only people who are, or were recently, within the radius (default 5 km) can open it.</td></tr>
+<tr><td><code>hide_location</code></td><td><strong>No location</strong>: no pin. It reaches people near where it was written, and your friends, as a card; nobody but you is told the exact spot.</td></tr>
+<tr><td><code>draft</code>, <code>publish_at</code></td><td>See <a href="#drafts">Drafts</a>.</td></tr>
+<tr><td><code>tags</code></td><td>A list of words (up to 15). Sending <code>tags</code> on a PATCH replaces them.</td></tr>
+<tr><td><code>list_ids</code></td><td>Lists of yours to file it into.</td></tr>
+<tr><td><code>events</code></td><td>See <a href="#events">Events</a>.</td></tr>
+<tr><td><code>items</code></td><td>Photos and links in the note's library. See <a href="#items">Photos, links and prices</a>.</td></tr>
+<tr><td><code>archive_after</code></td><td>A date it leaves the map (it stays in your archive), or <code>"never"</code>. Empty: an event's note archives after its last day; a plain note stays. See <a href="#timing">Timing and status</a>.</td></tr>
+<tr><td><code>repeat_every</code></td><td><code>weekly</code>, <code>monthly</code> or <code>yearly</code>: it reposts on that cycle. Empty to stop.</td></tr>
+<tr><td><code>season</code></td><td>When it is in season: <code>"Mar 15 - Jun 30"</code>, <code>"June-August"</code>, <code>"summer"</code> (or <code>season_start</code>/<code>season_end</code> as <code>MM-DD</code>); <code>season_off</code> <code>dim</code> (default) or <code>hide</code>. Empty to clear.</td></tr>
+<tr><td><code>status</code></td><td>A live status on the pin: <code>"🟢 Open now"</code>, or <code>{"emoji", "label", "color", "for": "2 hours"}</code> (a week at most; left out = until cleared). <code>null</code> clears it.</td></tr>
+<tr><td><code>media_contrib</code></td><td>Who besides you may add items to its library: <code>anyone</code> (the default), <code>friends</code>, <code>locals</code> (people there), or <code>off</code>.</td></tr>
+<tr><td><code>media_contrib_review</code></td><td><code>true</code> (the default): a reader's item waits for your OK; <code>false</code>: it shows straight away.</td></tr>
+<tr><td><code>external_id</code></td><td>Your own id for it (up to 120 characters). See <a href="#rerun">Re-running a batch</a>.</td></tr>
+</table>
+
+<h2 class="sect" id="placing">5. Where a note goes</h2>
+<p>Send <code>lat</code> and <code>lng</code> and that is where it goes. Otherwise we look up <code>address</code> — or, with no address, the first event's <code>venue</code> — and only accept a match we're sure of. <strong>We never guess</strong>: a venue name alone matches streets of the same name on other continents, so it is refused rather than pinned there.</p>
+<ul>
+    <li>A full street address (<code>"1309 NW 192nd Ave, Gainesville, FL"</code>) is found anywhere.</li>
+    <li>A venue name is found when you say where it is — in the text (<code>"Bo Diddley Plaza, Gainesville FL"</code>) or with <code>near</code> — and the place we find is called what you asked for.</li>
+    <li>The answer says how: <code>"placed": {"by": "address" | "venue", "label": "…"}</code> (<code>null</code> for coordinates).</li>
+</ul>
+<p>When we can't be sure you get a <code>422</code> with a <code>reason</code>:</p>
+<table>
+<tr><th>reason</th><th>Meaning</th></tr>
+<tr><td><code>needs_near</code></td><td>A venue name and nothing else. Add its town, or send <code>near</code>.</td></tr>
+<tr><td><code>too_vague</code></td><td>Only a town or region matched. Add the street address.</td></tr>
+<tr><td><code>far_from_hint</code></td><td>The best match is more than 150 km from <code>near</code>.</td></tr>
+<tr><td><code>not_found</code></td><td>Nothing matched. Send coordinates.</td></tr>
+</table>
+<pre><code>curl https://leelamaps.com/api/v1/notes \
+  -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"title": "Jazz on the Green", "near": "Gainesville, FL",
+       "events": [{"date": "2026-10-10", "start_time": "7pm", "venue": "Celebration Pointe Promenade"}]}'</code></pre>
+
+<h2 class="sect" id="events">6. Events</h2>
+<p><code>events</code> is a list; each one becomes an Event in the note's library, exactly as one made in the app — with RSVP, a place in people's day plans, and the note archiving itself after the date.</p>
+<pre><code>"events": [{
+  "title": "Pumpkin Bash",
+  "date": "2026-10-25",
+  "start_time": "4pm",
+  "end_time": "8:30 pm",
+  "venue": "Depot Park",
+  "rsvp": true,
+  "capacity": 200
+}]</code></pre>
+<ul>
+    <li><code>date</code> is required. <code>2026-10-25</code>, <code>10/25/2026</code> and <code>Oct 25, 2026</code> all work. Also: <code>end_date</code>, <code>description</code>, <code>capacity</code>, <code>recurrence</code> (<code>weekly</code> or <code>monthly</code>).</li>
+    <li>Times: <code>19:00</code>, <code>7pm</code>, <code>7:30 pm</code>, <code>noon</code>. A bare <code>7</code> is refused — morning or evening?</li>
+    <li>On a PATCH, <code>events</code> <strong>replaces</strong> the note's events. Leave it out to keep them; send <code>[]</code> to remove them.</li>
+    <li>What you read back is the same shape, so you can edit it and send it again.</li>
+</ul>
+
+<p><code>ticket_price</code>: a number (<code>15</code>), or <code>"$10-25"</code> (a sliding scale) or <code>"pay what you can"</code>; <code>0</code>/<code>"free"</code> for none. People request a ticket and you arrange payment; card payment for an event is turned on in the app. Anything unreadable is a <code>400</code>.</p>
+<p><code>recurrence</code> takes <code>weekly</code> (on the event's own weekday), <code>monthly</code>, or days: <code>"weekly: Tue, Thu"</code> / <code>"every Saturday"</code> — or <code>"recurrence": "weekly", "recurrence_days": [1, 3]</code> (0 = Monday). Anything else is a <code>400</code>.</p>
+
+<h3 id="multivenue">One event in several places</h3>
+<p>A note has one pin. A festival, a porch tour or a conference across buildings is a note <strong>per venue</strong> (each with that venue's sessions as its <code>events</code>), filed into one list marked as a series. Every venue's card then says <em>Part of …&nbsp;· N places</em> and opens the list.</p>
+<pre><code>POST /api/v1/lists        {"name": "Porchfest 2027", "series": true}
+→ {"list": {"id": 77, "series": true, "url": "https://leelamaps.com/list/…"}}
+
+POST /api/v1/notes/batch  {"notes": [
+  {"external_id": "pf-porch-1", "address": "512 NE 3rd Ave, Gainesville", "list_ids": [77],
+   "title": "Porch 1", "events": [{"title": "Band A", "date": "2027-11-01", "start_time": "2pm"}]},
+  {"external_id": "pf-porch-2", "address": "620 NE 5th Ave, Gainesville", "list_ids": [77],
+   "title": "Porch 2", "events": [{"title": "Band B", "date": "2027-11-01", "start_time": "3pm"}]}]}</code></pre>
+<p>A series list is public (each note keeps its own audience). <code>PATCH /api/v1/lists/&lt;id&gt;</code> with <code>"series": true|false</code> changes an existing list. A note sent with events naming several venues and no <code>lat</code>/<code>address</code> is pinned at the first venue and answered with a <code>warnings</code> entry saying so.</p>
+<p>The same works without code: a CSV whose event rows sit at two or more places makes its list a series, and a calendar feed's schema.org <code>subEvent</code>/<code>superEvent</code> (or an event with several <code>location</code>s) is filed the same way.</p>
+
+<h3 id="timing">Timing and status</h3>
+<pre><code>{"title": "Farm stand", "lat": 29.65, "lng": -82.32,
+ "publish_at": "2027-03-01T08:00:00-05:00", "season": "Mar 1 - Oct 31", "season_off": "dim",
+ "repeat_every": "weekly", "archive_after": "never",
+ "status": {"emoji": "🟢", "label": "Open now", "color": "green", "for": "8 hours"}}</code></pre>
+<p>Anything unreadable is a <code>400</code> naming the field; nothing is guessed.</p>
+
+<h2 class="sect" id="items">7. Photos, links and prices</h2>
+<p><code>items</code> is a list of up to 10 (at most 5 photos), each becoming an item in the note's library, as if added in the app:</p>
+<pre><code>"items": [
+  {"type": "image", "url": "https://example.org/stage.jpg", "title": "The stage",
+   "price": 12, "stock": 20},
+  {"type": "link",  "url": "https://example.org/tickets", "title": "Tickets"}
+]</code></pre>
+<ul>
+    <li><strong>Photos are copied</strong> into LeelaMaps when you send them — never linked to your server — so the URL only has to work once. It must be a public http(s) address of an image under 10 MB.</li>
+    <li>A <strong>link</strong> gets a card from its page's title and description.</li>
+    <li><code>price</code> (dollars) and <code>stock</code> are optional; a priced item shows its price on the card.</li>
+    <li>On a PATCH, <code>items</code> replaces the items the API added before; ones added in the app stay. Leave it out to keep them.</li>
+    <li>If any item can't be added (<code>reason</code>: <code>image_failed</code>, <code>blocked_url</code>, <code>bad_price</code>, <code>too_many_images</code>…) the whole note is refused and nothing is saved, so a retry never leaves half a note.</li>
+</ul>
+
+<h2 class="sect" id="rerun">8. Re-running a batch safely</h2>
+<p>Give every note an <code>external_id</code> — the row number in your spreadsheet, the event's id on its own site. POSTing the same <code>external_id</code> again <strong>updates</strong> that note instead of making a second one, so a script can be run again after fixing a typo, or every week as a calendar changes. <code>GET /api/v1/notes?external_id=…</code> finds it.</p>
+
+<h2 class="sect" id="batch">9. Many notes at once</h2>
+<p><code>POST /api/v1/notes/batch</code> takes up to 50 notes, each exactly as <code>POST /api/v1/notes</code> would, and answers for each one. One bad note never stops the others. A <code>near</code> on the batch applies to every note that gives none.</p>
+<pre><code>curl https://leelamaps.com/api/v1/notes/batch \
+  -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"near": "Gainesville, FL", "notes": [
+        {"external_id": "ev-101", "title": "Swing night", "events": [{"date": "2026-10-15", "start_time": "8pm", "venue": "Rosa B. Williams Center"}]},
+        {"external_id": "ev-102", "title": "Open mic", "address": "4908 NW 34th Blvd, Gainesville, FL"}]}'</code></pre>
+<pre><code>{"created": 2, "updated": 0, "error": 0, "not_attempted": 0,
+ "results": [{"index": 0, "status": "created", "id": 4567, "external_id": "ev-101", "placed": {"by": "venue", …}, "duplicates": []}, …]}</code></pre>
+<p><code>status</code> is <code>created</code>, <code>updated</code> (that <code>external_id</code> was already yours), <code>error</code> (with <code>error</code>, <code>field</code>, <code>reason</code>), or <code>not_attempted</code>: a batch works for about 45 seconds, and notes it didn't reach are untouched. Send those again — with <code>external_id</code>s, re-sending is always safe. Each note counts toward the hourly limits.</p>
+
+<h2 class="sect" id="drafts">10. Drafts</h2>
+<p>Send <code>"draft": true</code> and the note is saved but seen by nobody else until you publish it — from the app, or with <code>POST /api/v1/notes/&lt;id&gt;/publish</code>. Or send <code>publish_at</code> (an ISO date-time, e.g. <code>2026-10-20T09:00:00-04:00</code>) and it goes live by itself then.</p>
+
+<h2 class="sect" id="dups">11. Possible duplicates</h2>
+<p>Every create and update answers with <code>duplicates</code>: notes within about 100 m whose title looks like yours (<code>[{"note_id", "title", "distance_m", "mine"}]</code>). It's a warning, not a refusal — look before you post the same place twice.</p>
+
+<h2 class="sect" id="limits">12. Limits and house rules</h2>
+<ul>
+    <li>Per key, per hour: 500 new notes, 1,500 writes in all, 3,000 reads, 300 photos copied in. Over a limit you get a <code>429</code> and <strong>nothing is saved</strong>.</li>
+    <li>Notes made through the API never earn Loops, and posting one sends no notifications — they appear on the map for whoever looks. (A note you publish from a draft announces itself like any other, still without Loops.)</li>
+    <li>Everything you post follows the <a href="/guidelines">Posting Guidelines</a> and the Basic Humanity Contract, which your account must have agreed to in the app.</li>
+</ul>
+<div class="highlight-box">Questions, or need more than the limits allow? Send feedback from the map's menu and say it's about the API.</div>
+
+</div>
+
+<footer class="legal-footer">
+    <p><a href="/">📍 LeelaMaps</a> &nbsp;·&nbsp; <a href="/terms">Terms of Service</a> &nbsp;·&nbsp; <a href="/privacy">Privacy Policy</a> &nbsp;·&nbsp; <a href="/guidelines">Posting Guidelines</a> &nbsp;·&nbsp; <a href="/import">Import places</a> &nbsp;·&nbsp; <a href="/credits">Credits</a></p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "type": "FeatureCollection",
+  "_comment": "Alachua County's standing hurricane shelters. Opened only when the county activates them (Helene, Milton 2024). Coordinates from Alachua County GIS address points. Seeded as the 'Alachua hurricane shelters' emergency EventSource; FEMA's live feed marks one OPEN NOW when it is.",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "alachua-shelter:mlk-center",
+      "geometry": {"type": "Point", "coordinates": [-82.307785, 29.661189]},
+      "properties": {
+        "name": "Hurricane shelter: Martin Luther King Jr. Multipurpose Center",
+        "address": "1028 NE 14th St, Gainesville, FL 32601",
+        "kind": "General population shelter · pet-friendly"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "alachua-shelter:easton-newberry",
+      "geometry": {"type": "Point", "coordinates": [-82.604255, 29.669064]},
+      "properties": {
+        "name": "Hurricane shelter: Easton-Newberry Sports Complex",
+        "address": "24880 NW 16th Ave, Newberry, FL 32669",
+        "kind": "General population shelter · pet-friendly"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "alachua-shelter:senior-rec-center",
+      "geometry": {"type": "Point", "coordinates": [-82.354639, 29.707886]},
+      "properties": {
+        "name": "Special-needs shelter: Senior Recreation Center",
+        "address": "5701 NW 34th Blvd, Gainesville, FL 32653",
+        "kind": "Special-needs shelter (medical needs, one cot per patient, bring a caregiver's bedding). Transport: call (352) 955-2575 early."
+      }
+    }
+  ]
+}

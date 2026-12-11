@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="{{ ui_lang | default('en') }}" dir="{{ ui_dir | default('ltr') }}">
+<head>
+    <meta charset="UTF-8">
+    {% include '_i18n_head.html' %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thank you! — LeelaMaps</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💝</text></svg>">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: white; border-radius: 22px; max-width: 430px; width: 100%;
+            padding: 34px 28px 28px; text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .check {
+            width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 18px;
+            background: #ecfdf5; display: flex; align-items: center; justify-content: center;
+            font-size: 36px;
+        }
+        h1 { font-size: 22px; color: #111827; margin-bottom: 6px; }
+        .amount { font-size: 15px; color: #4b5563; margin-bottom: 20px; line-height: 1.5; }
+        .amount strong { color: #059669; }
+        .fund-box { background: #f9fafb; border: 1.5px solid #e5e7eb; border-radius: 14px; padding: 14px 16px; margin-bottom: 22px; text-align: left; }
+        .fund-title { font-size: 13px; font-weight: 700; color: #4c1d95; margin-bottom: 8px; }
+        .bar-labels { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+        .bar-labels .raised { font-weight: 700; color: #111827; }
+        .bar-labels .goal { color: #6b7280; }
+        .bar { background: #e5e7eb; border-radius: 99px; height: 9px; overflow: hidden; }
+        .bar > div { height: 100%; border-radius: 99px; transition: width .6s ease; }
+        .supporters { font-size: 11px; color: #6b7280; margin-top: 5px; }
+        .cta-join {
+            display: block; width: 100%; padding: 13px; border-radius: 14px; border: none;
+            background: linear-gradient(135deg, #667eea, #764ba2); color: white;
+            font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
+            box-shadow: 0 4px 14px rgba(102,126,234,0.4); margin-bottom: 10px;
+        }
+        .cta-back {
+            display: block; font-size: 13px; color: #667eea; font-weight: 600;
+            text-decoration: none; padding: 8px;
+        }
+        .bonus { display: flex; gap: 8px; align-items: flex-start; text-align: left; margin: 0 0 16px; padding: 10px 12px; background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 12px; }
+        .bonus span:last-child { font-size: 12px; color: #0f766e; line-height: 1.5; }
+    </style>
+    <link rel="stylesheet" href="{{ static_url('hud/hud-icon-sets.css') }}">
+    <link rel="stylesheet" href="{{ static_url('hud/hud.css') }}">
+</head>
+<body>
+    <div class="card">
+        <div class="check">💝</div>
+        <h1>Thank you!</h1>
+        <div class="amount">
+            Your donation of <strong>{{ currency }} {{ '%.2f'|format(amount) }}</strong>
+            {% if note_author %}to <strong>@{{ note_author }}</strong>{% endif %} was received.
+        </div>
+
+        <div class="fund-box">
+            <div class="fund-title">💝 {{ donation_title }}</div>
+            {% if goal %}
+            {% set pct = (100 if total >= goal else ((total / goal) * 100)|round|int) %}
+            <div class="bar-labels">
+                <span class="raised">{{ currency }} {{ '%.2f'|format(total) }} raised</span>
+                <span class="goal">of {{ currency }} {{ '%.2f'|format(goal) }} · {{ pct }}%</span>
+            </div>
+            <div class="bar"><div style="width:{{ pct }}%;background:{{ '#10b981' if total >= goal else '#8b5cf6' }};"></div></div>
+            {% else %}
+            <div class="bar-labels"><span class="raised">{{ currency }} {{ '%.2f'|format(total) }} raised</span></div>
+            {% endif %}
+            <div class="supporters">{{ count }} supporter{{ '' if count == 1 else 's' }}</div>
+        </div>
+
+        {% if ai_credits %}
+        {#- The site fundraiser's thank-you. Never echo the payer's email here:
+            this page's URL carries the Checkout session and can be shared. #}
+        <div class="bonus">
+            <span style="font-size:16px;line-height:1.2;">🤖</span>
+            {% if ai_credits_paid %}
+            <span><strong>{{ ai_credits }} AI credits</strong> are in your account. Thank you for supporting LeelaMaps!</span>
+            {% else %}
+            <span><strong>{{ ai_credits }} AI credits</strong> are waiting for you. Make a free account with the email you paid with and confirm it, and they're yours.</span>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% if is_guest %}
+        <div class="bonus">
+            <span style="font-size:16px;line-height:1.2;">🔄</span>
+            <span><strong>{{ signup_bonus }} free Loops</strong> when you join and confirm your email — follow this fundraiser, get updates, and discover what's around you.</span>
+        </div>
+        <a class="cta-join" href="/register?next=/%3Fopen_note%3D{{ note_id }}">✨ Create free account</a>
+        <a class="cta-back" href="/?open_note={{ note_id }}">← Back to the map</a>
+        {% else %}
+        <a class="cta-join" href="/?note={{ note_id }}">← Back to the map</a>
+        {% endif %}
+    </div>
+</body>
+</html>

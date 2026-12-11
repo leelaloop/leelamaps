@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="{{ ui_lang | default('en') }}" dir="{{ ui_dir | default('ltr') }}">
+<head>
+<meta charset="UTF-8">
+    {% include '_i18n_head.html' %}
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0c0e14">
+<title>Join LeelaMaps</title>
+<style>
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html,body {
+    height:100%; overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+}
+
+/* ── Background animated pins ── */
+.bg-pins { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+.bg-pin {
+    position:absolute; font-size:22px; opacity:0;
+    animation: floatPin 12s ease-in-out infinite;
+}
+@keyframes floatPin {
+    0%   { opacity:0; transform:translateY(0) scale(0.7); }
+    15%  { opacity:0.18; }
+    80%  { opacity:0.12; }
+    100% { opacity:0; transform:translateY(-120px) scale(1.1); }
+}
+
+/* ── Card ── */
+.ob-wrap {
+    position:relative; z-index:1;
+    /* dvh, not just vh: on a phone vh is the whole screen, including what the
+       browser bar covers, and html/body clip (overflow:hidden). The phone
+       layout bottom-aligns the card in here, so its last row — the contract's
+       "I agree" — sat under the bar, out of reach of any scroll (10-09). */
+    min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center;
+    padding:24px 16px env(safe-area-inset-bottom);
+}
+.ob-card {
+    background:white; border-radius:28px;
+    box-shadow:0 24px 72px rgba(0,0,0,0.32);
+    width:100%; max-width:440px;
+    overflow:hidden;
+    overflow:clip; /* iOS 16+ / Safari 16+: clips without creating a scroll container,
+                      so touch scroll gestures propagate to inner scrollable children */
+    position:relative;
+    /* A genuinely DEFINITE height, not just max-height — a step's content (e.g.
+       the Basic Humanity Contract) can be taller than a short window, and
+       neither .ob-wrap nor the body scrolls, so without a real height here the
+       bottom of a tall step is unreachable. (max-height alone leaves .ob-card's
+       height "auto", which — combined with .ob-slides needing to sit outside
+       normal flow below — collapses the whole card to just its content's
+       hypothetical flex-basis instead of actually filling the viewport.) */
+    height:90vh; height:90dvh;
+    display:flex; flex-direction:column;
+}
+.ob-viewport { flex:1 1 auto; min-height:0; }
+/* Absolute + inset, not height:100% — a percentage height here can fail to
+   respect .ob-viewport's flex-computed size (children want-to-grow can win
+   the ambiguity), silently un-clipping tall steps. Absolute positioning
+   against the position:relative parent always resolves to its real box. */
+.ob-slides    { position:absolute; inset:0; }
+.ob-step      { overflow-y:auto; -webkit-overflow-scrolling:touch; }
+.ob-dots      { flex-shrink:0; }
+@media (max-width:480px) {
+    .ob-wrap { padding:0 0 env(safe-area-inset-bottom) 0; align-items:flex-end; }
+    .ob-card {
+        border-radius:28px 28px 0 0; max-width:100%;
+        /* Full-bleed bottom sheet on mobile — a real height, same reasoning as
+           the base rule above. */
+        height:100vh; height:100dvh;
+        /* .ob-wrap pads the bottom by the safe area; leave room for it or the
+           card's foot is pushed under the gesture bar. */
+        height:calc(100dvh - env(safe-area-inset-bottom, 0px));
+    }
+    /* Scroll/height rules are unconditional now (see above) — this block only
+       keeps the mobile-specific visual treatment: full-bleed, bottom-sheet. */
+}
+
+/* ── Step viewport (clips sliding panels) ── */
+.ob-viewport { overflow:hidden; overflow:clip; position:relative; width:100%; }
+.ob-slides {
+    display:flex; width:100%;
+    transition:transform 0.38s cubic-bezier(0.4,0,0.2,1);
+    /* Pre-composite on GPU: prevents iOS from freezing touch handling
+       during and immediately after the slide-in animation */
+    will-change:transform;
+}
+.ob-step {
+    flex:0 0 100%; width:100%; min-width:0;
+    padding:36px 28px 28px;
+}
+@media (max-width:480px) { .ob-step { padding:30px 22px 22px; } }
+
+/* ── Rules step: compact single-line rows, no scrolling needed ──────────── */
+.ob-rules-grid { display:flex; flex-direction:column; gap:8px; margin-bottom:4px; }
+.ob-rule-row   {
+    display:flex; align-items:center; gap:10px;
+    background:#f9fafb; border-radius:10px;
+    padding:10px 12px; border:1px solid #f0f0f0;
+}
+.ob-rule-icon  { font-size:18px; flex-shrink:0; }
+.ob-rule-label { font-size:13px; color:#374151; line-height:1.4; }
+
+/* ── Progress dots ── */
+.ob-dots {
+    display:flex; justify-content:center; gap:7px;
+    padding:0 28px 24px;
+}
+.ob-dot {
+    width:7px; height:7px; border-radius:50%;
+    background:#e5e7eb; transition:all .3s;
+}
+.ob-dot.active { background:#667eea; width:22px; border-radius:4px; }
+
+/* ── Step 0 — Welcome ── */
+.ob-logo { text-align:center; font-size:36px; margin-bottom:4px; }
+.ob-tagline {
+    text-align:center; font-size:clamp(1.55rem,6vw,2rem);
+    font-weight:800; color:#111827; letter-spacing:-0.5px;
+    margin-bottom:10px; line-height:1.2;
+}
+.ob-sub {
+    text-align:center; font-size:14px; color:#6b7280;
+    line-height:1.65; margin-bottom:28px;
+}
+.ob-hero {
+    display:flex; justify-content:center; gap:10px;
+    font-size:32px; margin-bottom:28px;
+    animation:heroFloat 3s ease-in-out infinite;
+}
+@keyframes heroFloat {
+    0%,100% { transform:translateY(0); }
+    50%      { transform:translateY(-6px); }
+}
+
+/* ── Step 1 — Features (single-screen summary grid) ── */
+.ob-feat-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:22px;
+}
+.ob-feat-card {
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    gap:8px; padding:16px 10px; border-radius:16px; background:#f9fafb;
+}
+.ob-feat-icon {
+    width:44px; height:44px; border-radius:13px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:21px; flex-shrink:0;
+}
+.ob-feat-label { font-size:12.5px; font-weight:700; color:#374151; line-height:1.3; }
+
+/* ── Step 2 — Account ── */
+.ob-step-title {
+    font-size:20px; font-weight:800; color:#111827;
+    margin-bottom:4px;
+}
+.ob-step-sub { font-size:13px; color:#9ca3af; margin-bottom:22px; }
+.ob-field { position:relative; margin-bottom:14px; }
+.ob-field input, .ob-field textarea {
+    width:100%; padding:14px 14px 14px 44px;
+    border:2px solid #e5e7eb; border-radius:14px;
+    font-size:15px; background:#f9fafb; outline:none;
+    transition:border-color .2s, box-shadow .2s, background .2s;
+    font-family:inherit; resize:none;
+}
+.ob-field textarea { padding:14px; min-height:96px; }
+.ob-field input:focus, .ob-field textarea:focus {
+    border-color:#667eea; background:white;
+    box-shadow:0 0 0 4px rgba(102,126,234,0.14);
+}
+.ob-field input.ok  { border-color:#10b981; }
+.ob-field input.err { border-color:#ef4444; }
+.ob-field .f-icon {
+    position:absolute; left:14px; top:50%; transform:translateY(-50%);
+    font-size:17px; pointer-events:none; color:#9ca3af;
+}
+.ob-field .f-check {
+    position:absolute; right:13px; top:50%; transform:translateY(-50%);
+    font-size:15px; display:none;
+}
+.ob-hint {
+    font-size:11.5px; margin-top:4px; padding-left:4px; min-height:16px;
+    color:#9ca3af;
+}
+.ob-hint.err { color:#ef4444; }
+.ob-hint.ok  { color:#10b981; }
+.ob-error-box {
+    background:#fef2f2; border:1px solid #fecaca; border-radius:10px;
+    padding:10px 14px; font-size:13px; color:#dc2626;
+    margin-bottom:14px; display:none;
+}
+
+/* ── Terms checkbox ── */
+.ob-terms-label {
+    display:flex; align-items:flex-start; gap:10px;
+    cursor:pointer; margin:4px 0 14px;
+    font-size:13px; color:#4b5563; line-height:1.5;
+}
+.ob-terms-label input[type=checkbox] {
+    width:17px; height:17px; flex-shrink:0; margin-top:2px;
+    accent-color:#667eea; cursor:pointer;
+}
+.ob-terms-label a { color:#667eea; text-decoration:none; font-weight:600; }
+.ob-terms-label a:hover { text-decoration:underline; }
+.ob-terms-label.terms-err { color:#ef4444; }
+
+/* ── Step 4 — Profile ── */
+.ob-avatar-row {
+    display:flex; justify-content:center; margin-bottom:22px;
+}
+.ob-avatar-wrap {
+    position:relative; display:inline-block; cursor:pointer;
+}
+.ob-avatar-wrap:hover .ob-avatar-overlay { opacity:1; }
+/* A flat fill of the chosen colour, because that is exactly what a
+   no-photo avatar is everywhere else in the app (see _avatarBg: the
+   initial on a solid profile_color). The gradient that used to live here
+   previewed something the map would never render. Driven by a variable so
+   picking a swatch can repaint it — including the glow, which was pinned
+   to the default purple and stayed purple whatever you chose. */
+.ob-avatar-circle {
+    width:88px; height:88px; border-radius:50%;
+    background:var(--ob-avatar-color, #667eea);
+    display:flex; align-items:center; justify-content:center;
+    font-size:32px; color:white; font-weight:700;
+    box-shadow:0 4px 20px var(--ob-avatar-glow, #667eea73);
+    user-select:none; overflow:hidden;
+    transition:background .2s, box-shadow .2s, filter .2s;
+}
+.ob-avatar-circle img {
+    width:100%; height:100%; object-fit:cover; border-radius:50%;
+}
+.ob-avatar-overlay {
+    position:absolute; inset:0; border-radius:50%;
+    background:rgba(0,0,0,0.42); display:flex; align-items:center;
+    justify-content:center; opacity:0; transition:opacity .2s;
+    pointer-events:none;
+}
+.ob-avatar-overlay span { font-size:22px; }
+.ob-avatar-hint {
+    text-align:center; font-size:12px; color:#9ca3af; margin-top:6px;
+}
+.reg-color-swatch {
+    width:26px; height:26px; border-radius:50%; border:2px solid transparent;
+    cursor:pointer; padding:0; transition:transform .15s, border-color .15s;
+}
+.reg-color-swatch:hover { transform:scale(1.1); }
+.reg-color-swatch.sel { border-color:#111827; transform:scale(1.12); }
+
+/* ── Step 5 — Interests ── */
+.ob-tag-cloud {
+    display:flex; flex-wrap:wrap; gap:8px;
+    max-height:210px; overflow-y:auto;
+    padding:4px 2px 2px; margin:12px 0;
+    /* Smooth scroll on iOS */
+    -webkit-overflow-scrolling:touch;
+}
+.ob-tag-chip {
+    padding:6px 13px; border-radius:20px;
+    border:1.5px solid #e5e7eb; background:#f9fafb;
+    font-size:13px; color:#374151; cursor:pointer;
+    transition:background .15s, border-color .15s, color .15s;
+    user-select:none; line-height:1.3; white-space:nowrap;
+}
+.ob-tag-chip.sel {
+    background:#f5f3ff; border-color:#8b5cf6;
+    color:#6d28d9; font-weight:600;
+}
+.ob-intros-row {
+    display:flex; align-items:flex-start; gap:10px;
+    cursor:pointer; padding:11px 13px;
+    background:#f0fdf4; border:1.5px solid #bbf7d0;
+    border-radius:12px; margin:14px 0 18px;
+}
+
+/* ── Step 6 (was 5) — Done ── */
+.ob-done-icon {
+    text-align:center; font-size:60px; margin-bottom:12px;
+    animation:doneBounce .6s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes doneBounce {
+    from { transform:scale(0) rotate(-20deg); opacity:0; }
+    to   { transform:scale(1) rotate(0);      opacity:1; }
+}
+.ob-done-title {
+    text-align:center; font-size:22px; font-weight:800;
+    color:#111827; margin-bottom:8px;
+}
+.ob-done-sub { text-align:center; font-size:14px; color:#6b7280; margin-bottom:28px; line-height:1.6; }
+.ob-done-perks {
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:28px;
+}
+.ob-done-perk {
+    background:#f5f3ff; border-radius:12px; padding:12px;
+    font-size:12.5px; color:#5b21b6; font-weight:600;
+    display:flex; align-items:center; gap:7px;
+}
+.ob-done-perk span { font-size:18px; }
+.ob-progress-bar {
+    height:3px; background:#f0f0f0; border-radius:2px; overflow:hidden;
+    margin-bottom:16px;
+}
+.ob-progress-fill {
+    height:100%; background:linear-gradient(90deg,#667eea,#764ba2);
+    border-radius:2px;
+    transition:width 3s linear;
+    width:0%;
+}
+
+/* ── Shared buttons ── */
+.ob-btn-primary {
+    width:100%; padding:15px; border-radius:16px;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    color:white; border:none; font-size:15px; font-weight:700;
+    cursor:pointer; box-shadow:0 4px 16px rgba(102,126,234,0.4);
+    transition:opacity .15s, transform .15s, box-shadow .15s;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+}
+.ob-btn-primary:hover  { box-shadow:0 6px 22px rgba(102,126,234,0.55); transform:translateY(-1px); }
+.ob-btn-primary:active { transform:translateY(0); opacity:.9; }
+.ob-btn-primary:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+.ob-btn-back {
+    background:none; border:none; color:#9ca3af; font-size:13px;
+    cursor:pointer; padding:4px; display:flex; align-items:center; gap:4px;
+    transition:color .15s;
+}
+.ob-btn-back:hover { color:#667eea; }
+.ob-btn-skip {
+    background:none; border:none; color:#9ca3af; font-size:13px;
+    cursor:pointer; padding:4px; transition:color .15s; text-decoration:underline;
+}
+.ob-btn-skip:hover { color:#667eea; }
+.ob-footer {
+    text-align:center; margin-top:20px; font-size:13px; color:#9ca3af;
+}
+.ob-footer a { color:#667eea; text-decoration:none; font-weight:600; }
+
+/* ── Spinner ── */
+.ob-spinner {
+    width:18px; height:18px; border:2.5px solid rgba(255,255,255,0.4);
+    border-top-color:white; border-radius:50%;
+    animation:spin .7s linear infinite; display:none;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* ── Flash messages (dead invite links, mostly) ── */
+.ob-flash-wrap { width:100%; max-width:440px; margin:0 auto 12px; }
+.ob-flash {
+    background:#eff6ff; border:1.5px solid #bfdbfe; color:#1e40af;
+    border-radius:12px; padding:11px 14px; font-size:13.5px; line-height:1.45;
+    margin-bottom:8px; text-align:center;
+}
+.ob-flash.err { background:#fef2f2; border-color:#fecaca; color:#b91c1c; }
+
+/* ── Personal invite ── */
+.ob-invite-card {
+    background:linear-gradient(135deg,#eef2ff 0%,#faf5ff 100%);
+    border:1.5px solid #c7d2fe; border-radius:14px;
+    padding:14px 16px; margin:0 0 18px; text-align:left;
+}
+.ob-invite-who { display:flex; align-items:center; gap:9px; font-size:14.5px; color:#312e81; }
+.ob-invite-av {
+    width:30px; height:30px; border-radius:50%; flex-shrink:0;
+    background:linear-gradient(135deg,#667eea,#764ba2); color:white;
+    font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center;
+}
+.ob-invite-note {
+    margin-top:10px; padding:9px 12px; background:rgba(255,255,255,.75);
+    border-left:3px solid #8b5cf6; border-radius:8px;
+    font-size:13.5px; color:#374151; line-height:1.45; font-style:italic;
+}
+.ob-invite-foot { margin-top:10px; font-size:12px; color:#6366f1; font-weight:600; }
+.ob-invite-slim {
+    display:flex; align-items:center; gap:8px; margin-bottom:14px;
+    padding:9px 12px; background:#eef2ff; border:1px solid #c7d2fe;
+    border-radius:10px; font-size:13px; color:#3730a3; text-align:left;
+}
+</style>
+<link rel="stylesheet" href="{{ static_url('hud/hud-icon-sets.css') }}">
+<link rel="stylesheet" href="{{ static_url('hud/hud.css') }}">
+</head>
+<body>
+
+<!-- Floating background pins -->
+<div class="bg-pins" id="bgPins"></div>
+
+<div class="ob-wrap">
+
+{# A dead or spent invite link says so here. Without this the page swallowed
+   the message and looked like an ordinary signup, leaving the person to guess
+   whether their link had worked. #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="ob-flash-wrap">
+    {% for category, message in messages %}
+    <div class="ob-flash {{ 'err' if category == 'error' else '' }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<div class="ob-card">
+
+  <!-- Sliding step viewport -->
+  <div class="ob-viewport">
+  <div class="ob-slides" id="obSlides">
+
+    <!-- ══ STEP 0 — WELCOME ══════════════════════════════════════════════ -->
+    <div class="ob-step" id="stepWelcome">
+      <div class="ob-logo"><img src="{{ static_url('icon-192.png') }}" alt="LeelaMaps" width="64" height="64"></div>
+      {% if invite and invite.inviter %}
+      <div class="ob-invite-card">
+        <div class="ob-invite-who">
+          <span class="ob-invite-av">{{ invite.inviter[0]|upper }}</span>
+          <span><strong>{{ invite.inviter }}</strong> invited you{% if invite.name %}, {{ invite.name }}{% endif %}</span>
+        </div>
+        {% if invite.note %}<div class="ob-invite-note">“{{ invite.note }}”</div>{% endif %}
+        {% if invite.befriend %}<div class="ob-invite-foot">{{ invite.inviter }} would like to be friends — you can accept as soon as you are in.</div>{% endif %}
+      </div>
+      {% endif %}
+      <div class="ob-tagline">The map notes platform<br>whatever is happening near you, pinned where it happens.</div>
+      <div class="ob-hero">🎁 📅 🗺️ 🛒 🤝</div>
+      <div class="ob-sub">
+        Free stuff, local know-how, events, services, things for sale, fundraisers — a note for each, pinned to the place it belongs. Give away what you don't need, share what only locals know, and find what's around you, all on one map.
+      </div>
+      <button class="ob-btn-primary" onclick="goTo(1)">
+        Get started <span>→</span>
+      </button>
+      <div class="ob-footer">Already have an account? <a href="/login">Sign in</a></div>
+    </div>
+
+    <!-- ══ STEP 1 — FEATURES (single-screen summary) ════════════════════ -->
+    <div class="ob-step" id="stepFeatures">
+      <div class="ob-btn-back" style="margin-bottom:12px;display:inline-flex;" onclick="goTo(0)">← Back</div>
+      <div class="ob-step-title">What you can do here</div>
+      <div class="ob-step-sub" style="margin-bottom:18px;">A quick look, then let's get you set up.</div>
+
+      <div class="ob-feat-grid">
+        <div class="ob-feat-card">
+          <div class="ob-feat-icon" style="background:#f0fdf4;">🎁</div>
+          <div class="ob-feat-label">Give &amp; find free stuff</div>
+        </div>
+        <div class="ob-feat-card">
+          <div class="ob-feat-icon" style="background:#fdf2f8;">🗺️</div>
+          <div class="ob-feat-label">Save places to Favorites and lists</div>
+        </div>
+        <div class="ob-feat-card">
+          <div class="ob-feat-icon" style="background:#eff6ff;">📍</div>
+          <div class="ob-feat-label">Share what you know</div>
+        </div>
+        <div class="ob-feat-card">
+          <div class="ob-feat-icon" style="background:#fdf4ff;">✨</div>
+          <div class="ob-feat-label">Meet locals</div>
+        </div>
+        <div class="ob-feat-card">
+          <div class="ob-feat-icon" style="background:#fffbeb;">📅</div>
+          <div class="ob-feat-label">Find what's on nearby</div>
+        </div>
+        <div class="ob-feat-card">
+          <div class="ob-feat-icon" style="background:#f0f9ff;">🛠️</div>
+          <div class="ob-feat-label">Offer or book a service</div>
+        </div>
+        <div class="ob-feat-card">
+          <div class="ob-feat-icon" style="background:#fff7ed;">🎮</div>
+          <div class="ob-feat-label">Play local games</div>
+        </div>
+        <div class="ob-feat-card">
+          <div class="ob-feat-icon" style="background:#ecfdf5;">👥</div>
+          <div class="ob-feat-label">Your circle, your rules</div>
+        </div>
+      </div>
+
+      <button class="ob-btn-primary" onclick="goTo(2)">Next →</button>
+    </div>
+
+    <!-- ══ STEP 2 — THE BASIC HUMANITY CONTRACT ═════════════════════════ -->
+    <div class="ob-step" id="stepRules">
+      <div class="ob-btn-back" style="margin-bottom:12px;display:inline-flex;" onclick="goTo(1)">← Back</div>
+      <div class="ob-step-title">{{ humanity_contract.title }}</div>
+      <div class="ob-step-sub" style="margin-bottom:16px;">{{ humanity_contract.intro }}</div>
+
+      <!-- Rendered from HUMANITY_CONTRACT in leelamaps.py, which is also what
+           gets hashed and stored when someone agrees — so the thing shown here
+           and the thing on file are the same text by construction, and bumping
+           its rev re-asks everybody. -->
+      <div class="ob-rules-grid">
+        {% for c in humanity_contract.clauses %}
+        <div class="ob-rule-row">
+          <span class="ob-rule-icon">{{ c[0] }}</span>
+          <span class="ob-rule-label"><b>{{ c[1] }}</b> {{ c[2] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <label class="ob-terms-label" id="termsLabel" style="margin-top:16px;">
+        <input type="checkbox" id="termsCheck" onchange="onTermsChange()">
+        <span>{{ humanity_contract.consent }} Full <a href="/terms" target="_blank" rel="noopener">Terms</a>, <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>, and <a href="/guidelines" target="_blank" rel="noopener">Posting Guidelines</a> apply.</span>
+      </label>
+
+      <button class="ob-btn-primary" onclick="submitContract()">I agree — let's go →</button>
+    </div>
+
+    <!-- ══ STEP 3 — ACCOUNT ══════════════════════════════════════════════ -->
+    <div class="ob-step" id="stepAccount">
+      <div class="ob-btn-back" style="margin-bottom:18px;display:inline-flex;" onclick="goTo(2)">← Back</div>
+      <div class="ob-step-title">Create your account</div>
+      <div class="ob-step-sub">You're 30 seconds away from the map — and <strong style="color:#0d9488;">🔄 {{ signup_bonus }} free Loops</strong> land in your account when you confirm your email.</div>
+
+      <div class="ob-error-box" id="acctError"></div>
+
+      {% if invite and invite.inviter %}
+      <div class="ob-invite-slim">
+        <span class="ob-invite-av" style="width:24px;height:24px;font-size:12px;">{{ invite.inviter[0]|upper }}</span>
+        <span>{% if invite.suggested_username %}{{ invite.inviter }} suggested <strong>@{{ invite.suggested_username }}</strong> — yours to keep or change.{% else %}Joining on {{ invite.inviter }}’s invite.{% endif %}</span>
+      </div>
+      {% endif %}
+
+      <div class="ob-field">
+        <span class="f-icon"><i class="ll-i ll-i-user" aria-hidden="true"></i></span>
+        <input type="text" id="regUsername" placeholder="Username" autocomplete="username" autocapitalize="none"
+               oninput="onUsernameInput()" onblur="checkUsername()">
+        <span class="f-check" id="unCheck"></span>
+        <div class="ob-hint" id="unHint"></div>
+      </div>
+
+      <div class="ob-field">
+        <span class="f-icon"><i class="ll-i ll-i-lock" aria-hidden="true"></i></span>
+        <input type="password" id="regPassword" placeholder="Password (min 6 chars)" autocomplete="new-password"
+               oninput="onPasswordInput()" style="padding-right:44px;">
+        <button type="button" id="pwToggle" onclick="togglePwVisibility()"
+                style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:17px;color:#9ca3af;padding:4px;line-height:1;"
+                title="Show / hide password" aria-pressed="false"><i class="ll-i ll-i-eye" aria-hidden="true"></i></button>
+        <div class="ob-hint" id="pwHint"></div>
+      </div>
+
+      <div class="ob-field">
+        <span class="f-icon"><i class="ll-i ll-i-mail" aria-hidden="true"></i></span>
+        <input type="email" id="regEmail" placeholder="Email address" autocomplete="email"
+               oninput="onEmailInput()">
+        <div class="ob-hint" id="emailHint"></div>
+      </div>
+
+      <button class="ob-btn-primary" id="acctBtn" onclick="submitAccount()" style="margin-top:8px;">
+        <div class="ob-spinner" id="acctSpinner"></div>
+        <span id="acctBtnLabel">Create account →</span>
+      </button>
+      <div class="ob-footer">Already have an account? <a href="/login">Sign in</a></div>
+    </div>
+
+    <!-- ══ STEP 4 — PROFILE ══════════════════════════════════════════════ -->
+    <div class="ob-step" id="stepProfile">
+      <div class="ob-step-title">Set up your profile</div>
+      <div class="ob-step-sub" id="profileStepSub">Add a photo, pick your colour, write a bio. You can always update this later.</div>
+
+      <div class="ob-avatar-row">
+        <div>
+          <div class="ob-avatar-wrap" onclick="document.getElementById('avatarFileInput').click()" title="Upload photo">
+            <div class="ob-avatar-circle" id="profileAvatar">?</div>
+            <div class="ob-avatar-overlay"><span>📷</span></div>
+          </div>
+          <div class="ob-avatar-hint">Tap to add photo</div>
+          <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="onAvatarFileChange(this)">
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 18px;">
+        <span style="font-size:12px;font-weight:700;color:#6b7280;">🎨 Your colour</span>
+        <div id="regColorSwatches" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      </div>
+
+      <div class="ob-field">
+        <textarea id="profileBio" placeholder="A short bio — who are you, what do you explore…" maxlength="300"></textarea>
+        <div class="ob-hint" id="bioHint" style="text-align:right;">300</div>
+      </div>
+      <!-- What the mode that invited you asks of your profile (10-03): its
+           object with its qualities, and any questions of its own. Empty
+           for anyone who did not arrive from a mode. -->
+      <div id="regProfileItems"></div>
+
+      <button class="ob-btn-primary" id="profileBtn" onclick="submitProfile()">
+        <div class="ob-spinner" id="profileSpinner"></div>
+        <span id="profileBtnLabel">Next →</span>
+      </button>
+      <div style="text-align:center;margin-top:12px;">
+        <button class="ob-btn-skip" onclick="skipProfile()">Skip for now</button>
+      </div>
+    </div>
+
+    <!-- ══ STEP 5 — INTERESTS ════════════════════════════════════════════ -->
+    <div class="ob-step" id="stepInterests">
+      <div class="ob-step-title">What are you into?</div>
+      <div class="ob-step-sub">Pick a few — we'll use them to introduce you to like-minded locals nearby.</div>
+
+      <div class="ob-tag-cloud" id="obTagCloud"></div>
+
+      <label class="ob-intros-row" for="obOpenToIntros">
+        <input type="checkbox" id="obOpenToIntros" checked
+               style="width:17px;height:17px;flex-shrink:0;margin-top:2px;accent-color:#22c55e;cursor:pointer;">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#166534;">✨ Introduce me to locals with matching interests</div>
+          <div style="font-size:11px;color:#6b7280;margin-top:2px;">We'll suggest nearby people who share what you picked — no swiping, just real local connections.</div>
+        </div>
+      </label>
+
+      <button class="ob-btn-primary" id="interestsBtn" onclick="submitInterests()">
+        <div class="ob-spinner" id="interestsSpinner"></div>
+        <span id="interestsBtnLabel">Save &amp; explore →</span>
+      </button>
+      <div style="text-align:center;margin-top:12px;">
+        <button class="ob-btn-skip" onclick="skipInterests()">Skip for now</button>
+      </div>
+    </div>
+
+    <!-- ══ STEP 6 — DONE ═════════════════════════════════════════════════ -->
+    <div class="ob-step" id="stepDone">
+      <div class="ob-done-icon">🎉</div>
+      <div class="ob-done-title" id="doneTitle">You're on the map!</div>
+      <div class="ob-done-sub" id="doneSub">Everything's ready. Give something away, support a neighbour, or drop your first pin anywhere you like.</div>
+      <div class="ob-done-perks">
+        <div class="ob-done-perk"><span>🎁</span> Give &amp; find</div>
+        <div class="ob-done-perk"><span>💝</span> Support</div>
+        <div class="ob-done-perk"><span>🎮</span> Play games</div>
+        <div class="ob-done-perk"><span>📍</span> Pin moments</div>
+      </div>
+      <div class="ob-progress-bar"><div class="ob-progress-fill" id="doneProgress"></div></div>
+      <button class="ob-btn-primary" id="doneBtn" onclick="location.href = window._regNext || '/'">
+        Start exploring →
+      </button>
+    </div>
+
+  </div><!-- /ob-slides -->
+  </div><!-- /ob-viewport -->
+
+  <!-- Progress dots (steps 0-5) -->
+  <div class="ob-dots" id="obDots">
+    <div class="ob-dot active" id="dot0"></div>
+    <div class="ob-dot"        id="dot1"></div>
+    <div class="ob-dot"        id="dot2"></div>
+    <div class="ob-dot"        id="dot3"></div>
+    <div class="ob-dot"        id="dot4"></div>
+    <div class="ob-dot"        id="dot5"></div>
+  </div>
+
+</div><!-- /ob-card -->
+</div><!-- /ob-wrap -->
+
+<!-- The profile's questions (10-03): the quality control the map uses, and the
+     small renderer that lays a mode's items out on this page (no library form here). -->
+<script src="{{ static_url('quality-input.js') }}"></script>
+<script src="{{ static_url('profile-setup.js') }}"></script>
+<script>
+'use strict';
+
+// ── Personal invite: prefill what the inviter already knows ──────────────────
+var REG_INVITE = {{ invite|tojson if invite else 'null' }};
+(function () {
+    if (!REG_INVITE) return;
+    var un = document.getElementById('regUsername');
+    var em = document.getElementById('regEmail');
+    if (un && REG_INVITE.suggested_username) {
+        un.value = REG_INVITE.suggested_username;
+        // Confirm it is still free — it was checked when the invite was sent,
+        // and someone may have taken it since.
+        setTimeout(function () { try { checkUsername(); } catch (e) {} }, 0);
+    }
+    if (em && REG_INVITE.email) em.value = REG_INVITE.email;
+}());
+
+// ── Background floating pins ──────────────────────────────────────────────────
+(function () {
+    var pins = ['📍','✨','🎮','📡','🤝','🗺️','🏙️','🌳','🎭','🍜','⭐','🎵','🏔️','💬'];
+    var c = document.getElementById('bgPins');
+    for (var i = 0; i < 14; i++) {
+        var el = document.createElement('div');
+        el.className = 'bg-pin';
+        el.textContent = pins[i % pins.length];
+        el.style.left  = (Math.random() * 100) + '%';
+        el.style.top   = (40 + Math.random() * 50) + '%';
+        el.style.animationDelay = (Math.random() * 10) + 's';
+        el.style.animationDuration = (9 + Math.random() * 8) + 's';
+        c.appendChild(el);
+    }
+}());
+
+// ── Step navigation ───────────────────────────────────────────────────────────
+var _step = 0;
+// Steps 0-5 show dots; step 6 (done) hides them
+// 0:Welcome 1:Features 2:Rules 3:Account 4:Profile 5:Interests 6:Done
+
+function goTo(n) {
+    document.getElementById('obSlides').style.transform = 'translateX(-' + (n * 100) + '%)';
+    _step = n;
+    var dotsEl = document.getElementById('obDots');
+    dotsEl.style.visibility = n < 6 ? 'visible' : 'hidden';
+    for (var i = 0; i < 6; i++) {
+        document.getElementById('dot' + i).className = 'ob-dot' + (i === n ? ' active' : '');
+    }
+    // Build the tag cloud when the interests step first becomes visible
+    if (n === 5 && !_tagsBuilt) _buildTagCloud();
+    // Build the colour swatches when the profile step first becomes visible
+    if (n === 4 && !_colorSwatchesBuilt) _buildColorSwatches();
+    if (n === 4 && !_profileItemsBuilt) _buildProfileItems();
+}
+
+// ── The profile's questions (10-03): what the mode that invited you asks ─────
+var _profileItemsBuilt = false, _profileSetup = null;
+function _buildProfileItems() {
+    _profileItemsBuilt = true;
+    var host  = document.getElementById('regProfileItems');
+    var modes = (REG_INVITE && REG_INVITE.profile_modes) || [];
+    if (!host || !modes.length || !window.llProfileSetup) return;
+    _profileSetup = window.llProfileSetup(host, modes);
+    var sub = document.getElementById('profileStepSub');
+    if (sub) sub.textContent = 'Add a photo, pick your colour, write a bio. And since you were invited from '
+        + modes.map(function (m) { return (m.emoji ? m.emoji + ' ' : '') + m.label; }).join(' and ')
+        + ', tell us about yours — optional, and yours to change later.';
+}
+
+// ── Profile colour (same palette as the in-app Live Profile editor) ──────────
+var REG_COLORS = ['#667eea','#7c3aed','#ec4899','#ef4444','#f59e0b','#10b981','#0ea5e9','#0f766e','#64748b','#111827'];
+var _selectedColor = REG_COLORS[0];
+var _colorSwatchesBuilt = false;
+function _buildColorSwatches() {
+    var wrap = document.getElementById('regColorSwatches');
+    if (!wrap) return;
+    wrap.innerHTML = REG_COLORS.map(function(c) {
+        return '<button type="button" class="reg-color-swatch' + (c === _selectedColor ? ' sel' : '') + '" style="background:' + c + ';" data-color="' + c + '" onclick="_pickColor(\'' + c + '\')"></button>';
+    }).join('');
+    // The circle above starts on the pre-selected swatch rather than on
+    // whatever the stylesheet happened to default to.
+    _paintAvatar(_selectedColor);
+    _colorSwatchesBuilt = true;
+}
+// The picker's whole point is the circle sitting right above it, so the
+// choice lands there immediately. 73 is ~45% alpha, the glow's old opacity.
+function _paintAvatar(c) {
+    var circle = document.getElementById('profileAvatar');
+    if (!circle) return;
+    circle.style.setProperty('--ob-avatar-color', c);
+    circle.style.setProperty('--ob-avatar-glow', c + '73');
+}
+function _pickColor(c) {
+    _selectedColor = c;
+    document.querySelectorAll('.reg-color-swatch').forEach(function(sw) {
+        sw.classList.toggle('sel', sw.dataset.color === c);
+    });
+    _paintAvatar(c);
+}
+
+// ── Username availability check ───────────────────────────────────────────────
+var _unTimer = null;
+var _unOk = false;
+
+function onUsernameInput() {
+    clearTimeout(_unTimer);
+    var el    = document.getElementById('regUsername');
+    var hint  = document.getElementById('unHint');
+    var check = document.getElementById('unCheck');
+    var v     = el.value.trim();
+    el.className = '';
+    check.style.display = 'none';
+    _unOk = false;
+    if (!v) { hint.textContent = ''; hint.className = 'ob-hint'; return; }
+    if (v.length < 3) {
+        hint.textContent = 'At least 3 characters';
+        hint.className = 'ob-hint err';
+        return;
+    }
+    hint.textContent = 'Checking…';
+    hint.className = 'ob-hint';
+    _unTimer = setTimeout(checkUsername, 500);
+}
+
+async function checkUsername() {
+    var el    = document.getElementById('regUsername');
+    var hint  = document.getElementById('unHint');
+    var check = document.getElementById('unCheck');
+    var v     = el.value.trim();
+    if (v.length < 3) return;
+    try {
+        var res  = await fetch('/api/username_available?username=' + encodeURIComponent(v));
+        var data = await res.json();
+        if (data.available) {
+            el.className = 'ok';
+            check.textContent = '✓'; check.style.color = '#10b981'; check.style.display = 'block';
+            hint.textContent = 'Looks good!'; hint.className = 'ob-hint ok';
+            _unOk = true;
+        } else {
+            el.className = 'err';
+            check.textContent = '✕'; check.style.color = '#ef4444'; check.style.display = 'block';
+            var _msg = 'Username already taken';
+            if (data.reason === 'invalid_chars') {
+                _msg = 'Only letters, numbers, dots, hyphens, and underscores — no spaces or @ symbols';
+                // If they typed an email, suggest the local part as a username
+                if (v.indexOf('@') !== -1) {
+                    var _sug = v.split('@')[0].replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 30);
+                    if (_sug.length >= 3) _msg += '. Try "' + _sug + '" instead?';
+                }
+            } else if (data.reason === 'too_short') {
+                _msg = 'Username must be at least 3 characters';
+            } else if (data.reason === 'too_long') {
+                _msg = 'Username must be 30 characters or less';
+            }
+            hint.textContent = _msg; hint.className = 'ob-hint err';
+            _unOk = false;
+        }
+    } catch (e) { hint.textContent = ''; }
+}
+
+function togglePwVisibility() {
+    var inp = document.getElementById('regPassword');
+    var btn = document.getElementById('pwToggle');
+    var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.title = show ? 'Hide password' : 'Show password';
+    btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    btn.innerHTML = '<i class="ll-i ll-i-eye" aria-hidden="true"></i>';
+    inp.focus();
+}
+
+function onPasswordInput() {
+    var v    = document.getElementById('regPassword').value;
+    var hint = document.getElementById('pwHint');
+    if (!v)       { hint.textContent = ''; hint.className = 'ob-hint'; return; }
+    if (v.length < 6) {
+        hint.textContent = 'At least 6 characters';
+        hint.className = 'ob-hint err';
+    } else {
+        hint.textContent = 'Strong enough ✓';
+        hint.className = 'ob-hint ok';
+    }
+}
+
+// ── Email validation ─────────────────────────────────────────────────────────
+function onEmailInput() {
+    var v    = document.getElementById('regEmail').value.trim();
+    var hint = document.getElementById('emailHint');
+    if (!v) { hint.textContent = ''; hint.className = 'ob-hint'; return; }
+    if (!isValidEmail(v)) {
+        hint.textContent = 'Enter a valid email address';
+        hint.className = 'ob-hint err';
+    } else {
+        hint.textContent = 'Used for notifications & account recovery';
+        hint.className = 'ob-hint ok';
+    }
+}
+function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+// ── Terms checkbox ───────────────────────────────────────────────────────────
+function onTermsChange() {
+    document.getElementById('termsLabel').classList.remove('terms-err');
+}
+
+// ── Basic Humanity Contract — the single consent checkpoint ──────────────────
+// This used to call goTo(3) and nothing else — the tick was never sent, never
+// stored, and the account was created as though the question had not been asked.
+var _humanityAccepted = false;
+
+function submitContract() {
+    if (!document.getElementById('termsCheck').checked) {
+        document.getElementById('termsLabel').classList.add('terms-err');
+        document.getElementById('termsLabel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+    }
+    _humanityAccepted = true;
+    goTo(3);
+}
+
+// ── Account submission ────────────────────────────────────────────────────────
+async function submitAccount() {
+    var username   = document.getElementById('regUsername').value.trim();
+    var password   = document.getElementById('regPassword').value.trim();
+    var email      = document.getElementById('regEmail').value.trim();
+    var errBox     = document.getElementById('acctError');
+    var btn        = document.getElementById('acctBtn');
+    var spinner    = document.getElementById('acctSpinner');
+    var label      = document.getElementById('acctBtnLabel');
+
+    errBox.style.display = 'none';
+
+    if (!username || !password || !email) {
+        showAcctError('Please fill in all fields.');
+        return;
+    }
+    if (username.length < 3) {
+        showAcctError('Username must be at least 3 characters.');
+        return;
+    }
+    if (password.length < 6) {
+        showAcctError('Password must be at least 6 characters.');
+        return;
+    }
+    if (!isValidEmail(email)) {
+        showAcctError('Please enter a valid email address.');
+        return;
+    }
+
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    label.textContent = 'Creating…';
+
+    try {
+        var res  = await fetch('/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: username, password: password, email: email,
+                                   humanity_accepted: _humanityAccepted,
+                                   humanity_rev: {{ humanity_contract.rev }} })
+        });
+        var data = await res.json();
+        if (data.success) {
+            window._regUsername = data.username;
+            // Where this person was headed before they signed up (a shared
+            // note, a game invite). The finish screen below lands them there
+            // instead of on the bare map.
+            window._regNext = data.redirect || null;
+            // Update avatar initials
+            var letter = data.username[0].toUpperCase();
+            document.getElementById('profileAvatar').textContent = letter;
+            goTo(4); // → profile step
+        } else {
+            showAcctError(data.error || 'Something went wrong. Please try again.');
+        }
+    } catch (e) {
+        showAcctError('Network error — please check your connection.');
+    } finally {
+        btn.disabled = false;
+        spinner.style.display = 'none';
+        label.textContent = 'Create account →';
+    }
+}
+
+function showAcctError(msg) {
+    var b = document.getElementById('acctError');
+    b.textContent = msg;
+    b.style.display = 'block';
+}
+
+// Enter key on account fields
+document.getElementById('regUsername').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('regPassword').focus(); } });
+document.getElementById('regPassword').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('regEmail').focus(); } });
+document.getElementById('regEmail').addEventListener('keydown',    function (e) { if (e.key === 'Enter') { e.preventDefault(); submitAccount(); } });
+
+// ── Bio character counter ─────────────────────────────────────────────────────
+document.getElementById('profileBio').addEventListener('input', function () {
+    document.getElementById('bioHint').textContent = (300 - this.value.length);
+});
+
+// ── Avatar photo handling ─────────────────────────────────────────────────────
+var _pendingAvatarFile = null;
+
+function onAvatarFileChange(input) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    _pendingAvatarFile = file;
+    // Show instant preview
+    var reader = new FileReader();
+    reader.onload = function (e) {
+        var circle = document.getElementById('profileAvatar');
+        circle.innerHTML = '<img src="' + e.target.result + '" alt="avatar">';
+    };
+    reader.readAsDataURL(file);
+    document.querySelector('.ob-avatar-hint').textContent = 'Tap to change photo';
+}
+
+// ── Profile submission ────────────────────────────────────────────────────────
+async function submitProfile() {
+    var bio     = document.getElementById('profileBio').value.trim();
+    var btn     = document.getElementById('profileBtn');
+    var spinner = document.getElementById('profileSpinner');
+    var label   = document.getElementById('profileBtnLabel');
+
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    label.textContent = 'Saving…';
+
+    try {
+        // Upload avatar if one was chosen
+        if (_pendingAvatarFile) {
+            var fd = new FormData();
+            fd.append('file', _pendingAvatarFile);
+            await fetch('/api/profile/avatar', { method: 'POST', body: fd });
+        }
+        // Save bio + chosen colour + the profile's answers together, onto the
+        // profile note's library (the bio becomes its Bio item).
+        var extra = _profileSetup ? _profileSetup.collect() : { fields: [], things: [], mode_ids: [] };
+        await fetch('/api/profile/setup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ bio: bio, profile_color: _selectedColor,
+                                   fields: extra.fields, things: extra.things, mode_ids: extra.mode_ids })
+        });
+    } catch (e) { /* non-critical — skip silently */ }
+
+    goTo(5); // → Interests step
+}
+
+function skipProfile() {
+    // Skipped, the profile still remembers which mode asked — its slots wait
+    // on the map's Edit profile.
+    try {
+        var extra = _profileSetup ? _profileSetup.collect() : { mode_ids: [] };
+        fetch('/api/profile/setup', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                      body: JSON.stringify({ mode_ids: extra.mode_ids || [] }) }).catch(function () {});
+    } catch (e) {}
+    goTo(5); // → Interests step
+}
+
+// ── Interests step ────────────────────────────────────────────────────────────
+var _selectedTags = new Set();
+var _tagsBuilt    = false;
+
+// Curated ~40 popular tags shown during onboarding (one from each theme area)
+var _ONBOARDING_TAGS = [
+    '🎵 Music','🎤 Singing','🎧 DJing','🎸 Guitar',
+    '🎨 Painting','📸 Photography','💃 Dance','🎭 Theater',
+    '🏃 Running','🚴 Cycling','🧘 Yoga','🏋️ Gym','🏊 Swimming',
+    '🥾 Hiking','🏕️ Camping','🌸 Gardening',
+    '🍕 Cooking','☕ Coffee','🍷 Wine','🍺 Craft Beer',
+    '📚 Reading','✍️ Writing',
+    '🎮 Video Games','🎲 Board Games','♟️ Chess',
+    '💻 Coding','🤖 AI','🔧 DIY',
+    '✈️ Travel','🏖️ Beach','🗺️ Road Trips',
+    '🧘 Meditation','🌱 Sustainability',
+    '🤝 Volunteering','🎉 Events','🤗 Networking',
+    '🐾 Dogs','🐱 Cats',
+    '💬 Deep Conversations','🧠 Philosophy',
+];
+
+function _buildTagCloud() {
+    _tagsBuilt = true;
+    var cloud = document.getElementById('obTagCloud');
+    if (!cloud) return;
+    cloud.innerHTML = '';
+    _ONBOARDING_TAGS.forEach(function(tag) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'ob-tag-chip';
+        chip.textContent = tag;
+        chip.addEventListener('click', function() {
+            if (_selectedTags.has(tag)) {
+                _selectedTags.delete(tag);
+                chip.classList.remove('sel');
+            } else {
+                _selectedTags.add(tag);
+                chip.classList.add('sel');
+            }
+        });
+        cloud.appendChild(chip);
+    });
+}
+
+async function submitInterests() {
+    var btn     = document.getElementById('interestsBtn');
+    var spinner = document.getElementById('interestsSpinner');
+    var label   = document.getElementById('interestsBtnLabel');
+    var openToIntros = document.getElementById('obOpenToIntros').checked;
+
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    label.textContent = 'Saving…';
+
+    try {
+        await fetch('/api/profile/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                interests:      Array.from(_selectedTags),
+                open_to_intros: openToIntros,
+            })
+        });
+    } catch (e) { /* non-critical — show done anyway */ }
+
+    btn.disabled = false;
+    spinner.style.display = 'none';
+    label.textContent = 'Save & explore →';
+    showDone();
+}
+
+function skipInterests() { showDone(); }
+
+// ── Done screen ───────────────────────────────────────────────────────────────
+function showDone() {
+    if (window._regUsername) {
+        document.getElementById('doneTitle').textContent =
+            'You\'re on the map, @' + window._regUsername + '!';
+    }
+    if (window._regNext) {
+        // They came here from a link. Say so, so the hand-off doesn't read as
+        // the app wandering off somewhere on its own.
+        document.getElementById('doneSub').textContent =
+            'Taking you to what you were sent — it\'s been waiting for you.';
+        document.getElementById('doneBtn').textContent = 'Take me there →';
+    }
+    goTo(6);
+    // Animate progress bar then redirect
+    requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+            document.getElementById('doneProgress').style.width = '100%';
+        });
+    });
+    setTimeout(function () { location.href = window._regNext || '/'; }, 3200);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="{{ ui_lang | default('en') }}" dir="{{ ui_dir | default('ltr') }}"><head>
+    <meta charset="UTF-8">
+    {% include '_i18n_head.html' %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0c0e14">
+    <title>Your booking — LeelaMaps</title>
+    <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .auth-container { min-height: 100vh; display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; }
+    .auth-card { background: white; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+        width: 100%; max-width: 420px; padding: 36px 28px; text-align: center; }
+    .icon { font-size: 48px; margin-bottom: 14px; line-height: 1; }
+    h1 { font-size: 1.5rem; color: #1a1a1a; font-weight: 700; margin-bottom: 10px; }
+    .sub { color: #555; font-size: 0.96rem; line-height: 1.6; margin-bottom: 20px; }
+    .sub strong { color: #374151; }
+    .btn { display: inline-block; border: 0; cursor: pointer; background: #b91c1c; color: white;
+        text-decoration: none; padding: 13px 28px; border-radius: 12px; font-weight: 600; font-size: 1rem; }
+    .btn[disabled] { opacity: .6; cursor: default; }
+    .link { display: block; margin-top: 18px; font-size: 0.9rem; color: #4f46e5; text-decoration: none; }
+    #msg { margin-top: 14px; font-size: .95rem; color: #374151; }
+    </style>
+</head>
+<body>
+<div class="auth-container">
+<div class="auth-card">
+{% if not vr %}
+    <div class="icon">⚠️</div>
+    <h1>This link doesn't open a booking</h1>
+    <p class="sub">It may have been copied incompletely. Use the link in your booking email.</p>
+    <a href="/" class="link">Go to LeelaMaps</a>
+{% else %}
+    <div class="icon">📅</div>
+    <h1>Your booking</h1>
+    <p class="sub"><strong>{{ place }}</strong><br>{{ vr.requested_date }} at {{ vr.requested_time }}
+       {% if vr.loc_label %}<br>Meet at {{ vr.loc_label }}{% endif %}</p>
+    {% if offer %}
+        <p class="sub"><strong>The host's offer</strong><br>{{ offer }}</p>
+        <button class="btn" id="acceptBtn" type="button" style="background:#0f766e">{% if offer_paid %}Pay &amp; confirm{% else %}Accept{% endif %}</button>
+        <button class="btn" id="declineBtn" type="button" style="background:transparent;color:#374151;border:1.5px solid #d1d5db;margin-top:8px">Decline</button>
+        <div id="msg" role="status"></div>
+    {% elif vr.status in ('pending', 'approved') %}
+        {% if too_late %}
+        <p class="sub">It starts in less than {{ hours }} hours, so only the host can cancel it now.
+           Reply to your booking email or message them.</p>
+        {% else %}
+        <p class="sub">{% if vr.status == 'approved' and vr.payment_status == 'paid' and vr.deposit_cents %}You're
+           confirmed. Cancelling keeps the deposit you paid — it was for holding the time — and the host can
+           refund it if they choose. Nothing further will be charged.{% elif vr.status == 'approved' and vr.payment_status == 'paid' %}You're
+           confirmed. Cancelling refunds your payment to your card.{% elif vr.payment_status == 'pending' %}The host
+           hasn't confirmed yet. Cancelling releases the hold on your card.{% else %}You can cancel it here.{% endif %}</p>
+        <button class="btn" id="cancelBtn" type="button">Cancel this booking</button>
+        <div id="msg" role="status"></div>
+        {% endif %}
+    {% else %}
+        <p class="sub">This booking is <strong>{{ vr.status }}</strong>.</p>
+    {% endif %}
+    <a href="/?open_note={{ vr.note_id }}" class="link">Back to the map</a>
+{% endif %}
+</div>
+</div>
+{% if vr and token %}
+<script>
+(function () {
+  var m = document.getElementById('msg'), tok = {{ token | tojson }};
+  function post(path, done) {
+    m.textContent = 'One moment…';
+    fetch('/api/visit-request/{{ vr.id }}/' + path, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({token: tok})
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.checkout_url) { location.href = d.checkout_url; return; }
+      if (d && d.success) { done(); return; }
+      m.textContent = (d && d.error) || 'That didn\u2019t work — try again.';
+    }).catch(function () { m.textContent = 'That didn\u2019t work — try again.'; });
+  }
+  var ab = document.getElementById('acceptBtn'), db = document.getElementById('declineBtn');
+  if (ab) ab.addEventListener('click', function () {
+    post('offer/accept', function () { location.reload(); });
+  });
+  if (db) db.addEventListener('click', function () {
+    post('offer/decline', function () { ab.remove(); db.remove(); m.textContent = 'Declined. The host has been told.'; });
+  });
+  var b = document.getElementById('cancelBtn');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    b.disabled = true; m.textContent = 'Cancelling…';
+    fetch('/api/visit-request/{{ vr.id }}/cancel', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({token: {{ token | tojson }}})
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.success) { b.remove(); m.textContent = 'Cancelled. We’ve emailed you a confirmation.'; }
+      else { b.disabled = false; m.textContent = (d && d.error) || 'That didn’t work — try again.'; }
+    }).catch(function () { b.disabled = false; m.textContent = 'That didn’t work — try again.'; });
+  });
+})();
+</script>
+{% endif %}
+</body></html>

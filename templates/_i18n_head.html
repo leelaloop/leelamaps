@@ -1,0 +1,9 @@
+{#- Interface language (10-15, docs/i18n.md). The catalog has to be on the
+    page before the body parses, so English never paints first: a blocking
+    script, versioned so it can be cached for a year. English loads none.
+    i18n.js always loads — llT() and _llSetLang() are called from everywhere. -#}
+{%- if ui_lang and ui_lang != 'en' %}
+    <script src="/i18n/{{ ui_lang }}.js?v={{ i18n_ver }}"></script>
+{%- endif %}
+    <script>window.LL_LANGS = {{ ui_langs | default({}) | tojson }};</script>
+    <script src="{{ static_url('i18n.js') }}"></script>

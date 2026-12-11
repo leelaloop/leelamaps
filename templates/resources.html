@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0c0e14">
+  <meta name="description" content="Find public restrooms, drinking water, AEDs, emergency services, free food, and emergency shelters near you — community-mapped on LeelaMaps.">
+  <title>Public Resources Map · LeelaMaps</title>
+  <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css">
+  <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+  <link rel="stylesheet" href="{{ static_url('hud/hud-icon-sets.css') }}">
+  <link rel="stylesheet" href="{{ static_url('hud/hud.css') }}">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; width: 100%; overflow: hidden; font-family: var(--ll-font, DM Sans, system-ui, sans-serif); background: var(--ll-slate, #0c0e14); }
+
+    /* ── Map ─────────────────────────────────────────────────────────────── */
+    #map { position: fixed; inset: 0; }
+
+    /* ── Top bar ─────────────────────────────────────────────────────────── */
+    #topBar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      background: var(--ll-slate, #0c0e14);
+      border-bottom: 1px solid var(--ll-panel-border, rgba(253,158,2,0.22));
+      box-shadow: 0 2px 20px rgba(0,0,0,0.35);
+      padding: env(safe-area-inset-top, 0) 0 0;
+    }
+    #topBarInner {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px;
+    }
+    #brandLink {
+      display: flex; align-items: center; gap: 7px;
+      text-decoration: none; flex-shrink: 0;
+    }
+    #brandLogo { font-size: 1.5rem; line-height: 1; }
+    #brandName { color: var(--ll-brass, #fd9e02); font-size: 1rem; font-weight: 700; letter-spacing: -.3px; white-space: nowrap; font-family: var(--ll-font-display, Cinzel, serif); }
+
+    #searchWrap {
+      flex: 1; position: relative; max-width: 380px;
+    }
+    #searchBox {
+      width: 100%; padding: 9px 36px 9px 12px;
+      border: none; border-radius: 10px;
+      background: rgba(255,255,255,0.18); color: white;
+      font-size: 0.9rem; outline: none;
+      backdrop-filter: blur(6px);
+    }
+    #searchBox::placeholder { color: rgba(255,255,255,0.65); }
+    #searchBox:focus { background: rgba(255,255,255,0.28); }
+    #searchClear {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      color: rgba(255,255,255,0.7); cursor: pointer; font-size: 1rem;
+      display: none; background: none; border: none; padding: 0;
+      width: 22px; height: 22px; align-items: center; justify-content: center;
+    }
+    #searchClear .ll-i { width: 14px; height: 14px; }
+
+    #nearMeBtn {
+      background: rgba(255,255,255,0.18); border: none; border-radius: 10px;
+      color: white; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      padding: 9px 14px; white-space: nowrap; flex-shrink: 0;
+      backdrop-filter: blur(6px); transition: background .2s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    #nearMeBtn:hover { background: rgba(255,255,255,0.28); }
+
+    /* ── Category filters ────────────────────────────────────────────────── */
+    #filterBar {
+      display: flex; gap: 6px; overflow-x: auto; padding: 0 14px 10px;
+      scrollbar-width: none;
+    }
+    #filterBar::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 20px; border: 2px solid transparent;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      background: rgba(255,255,255,0.15); color: white;
+      white-space: nowrap; transition: all .2s; flex-shrink: 0;
+      backdrop-filter: blur(6px);
+    }
+    .filter-chip.active { background: var(--ll-brass, #fd9e02); color: var(--ll-slate, #0c0e14); }
+    .filter-chip:hover:not(.active) { background: rgba(255,255,255,0.25); }
+
+    /* ── Map controls ────────────────────────────────────────────────────── */
+    .mapboxgl-ctrl-group { box-shadow: 0 2px 12px rgba(0,0,0,0.25) !important; border-radius: 10px !important; overflow: hidden; }
+    .mapboxgl-ctrl-top-right { top: calc(env(safe-area-inset-top, 0px) + 100px) !important; right: 12px !important; }
+
+    /* ── Resource markers ────────────────────────────────────────────────── */
+    .res-marker {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; cursor: pointer;
+      box-shadow: 0 0 0 3px white, 0 3px 12px rgba(0,0,0,0.35);
+      transition: transform .15s;
+    }
+    .res-marker:hover { transform: scale(1.2); }
+    .res-marker.dimmed { opacity: 0.25; }
+
+    /* ── Popup ───────────────────────────────────────────────────────────── */
+    .mapboxgl-popup-content {
+      border-radius: 16px !important; padding: 0 !important;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3) !important; overflow: hidden;
+      min-width: 240px; max-width: 300px;
+    }
+    .mapboxgl-popup-close-button { color: #6b7280; font-size: 1.1rem; right: 8px; top: 8px; z-index: 2; }
+    .popup-header {
+      padding: 14px 36px 10px 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .popup-cat-badge {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px; flex-shrink: 0;
+    }
+    .popup-cat-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .65; }
+    .popup-body { padding: 0 14px 14px; }
+    .popup-text {
+      font-size: 0.82rem; color: #374151; line-height: 1.55;
+      white-space: pre-line; word-break: break-word;
+      max-height: 160px; overflow-y: auto;
+    }
+    .popup-meta { font-size: 0.72rem; color: #9ca3af; margin-top: 8px; display: flex; justify-content: space-between; }
+    .popup-cta {
+      display: block; margin: 10px 14px 14px;
+      background: var(--ll-brass, #fd9e02);
+      color: var(--ll-slate, #0c0e14); text-decoration: none;
+      border-radius: 10px; padding: 9px 14px;
+      font-size: 0.82rem; font-weight: 600; text-align: center;
+    }
+    .popup-cta:hover { opacity: 0.9; }
+
+    /* ── Bottom CTA bar ──────────────────────────────────────────────────── */
+    #bottomBar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
+      background: var(--ll-panel, #16181f);
+      border-top: 1px solid var(--ll-panel-border, rgba(253,158,2,0.22));
+      padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+      box-shadow: 0 -2px 20px rgba(0,0,0,0.15);
+      display: flex; align-items: center; gap: 12px;
+    }
+    #bottomBarText { flex: 1; }
+    #bottomBarText strong { display: block; font-size: 0.9rem; color: var(--ll-paper, #e8e6e3); }
+    #bottomBarText span { font-size: 0.78rem; color: var(--ll-paper-dim, #9ca3af); }
+    #addResourceBtn {
+      background: var(--ll-brass, #fd9e02);
+      color: var(--ll-slate, #0c0e14); text-decoration: none;
+      border-radius: 12px; padding: 10px 18px;
+      font-size: 0.85rem; font-weight: 700; white-space: nowrap;
+      box-shadow: var(--ll-glow-brass, 0 4px 14px rgba(253,158,2,0.35));
+    }
+    #addResourceBtn:hover { opacity: 0.9; }
+
+    /* ── Stats pill ──────────────────────────────────────────────────────── */
+    #statsPill {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      z-index: 10; background: rgba(15,23,42,0.75);
+      backdrop-filter: blur(8px); color: white;
+      border-radius: 20px; padding: 6px 16px;
+      font-size: 0.8rem; font-weight: 600;
+      transition: opacity .3s; pointer-events: none;
+    }
+
+    /* ── Loading overlay ─────────────────────────────────────────────────── */
+    #loadOverlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: var(--ll-slate, #0c0e14); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px;
+      transition: opacity .4s;
+    }
+    #loadOverlay.hidden { opacity: 0; pointer-events: none; }
+    #loadLogo { font-size: 3rem; animation: pulse 1.5s ease-in-out infinite; }
+    #loadText { color: rgba(255,255,255,0.8); font-size: 1rem; font-weight: 600; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+    /* ── Legend (desktop only) ───────────────────────────────────────────── */
+    #legend {
+      position: fixed; bottom: 80px; right: 14px; z-index: 10;
+      background: var(--ll-panel, #16181f); border-radius: 14px;
+      border: 1px solid var(--ll-panel-border, rgba(253,158,2,0.22));
+      box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+      padding: 12px 14px; min-width: 160px;
+      color: var(--ll-paper, #e8e6e3);
+    }
+    #legend h3 { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #9ca3af; margin-bottom: 8px; }
+    .legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.8rem; color: var(--ll-paper, #e8e6e3); font-weight: 500; }
+    .legend-dot { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+    @media (max-width: 640px) { #legend { display: none; } #statsPill { bottom: 90px; } }
+    @media (max-width: 480px) { #brandName { display: none; } }
+  </style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div id="loadOverlay">
+  <div id="loadLogo"><i class="ll-i ll-i-xl ll-i-map" aria-hidden="true"></i></div>
+  <div id="loadText">Loading public resources…</div>
+</div>
+
+<!-- Top bar -->
+<div id="topBar">
+  <div id="topBarInner">
+    <a href="/" id="brandLink">
+      <span id="brandLogo"><i class="ll-i ll-i-map" aria-hidden="true"></i></span>
+      <span id="brandName" class="ll-wordmark">LeelaMaps</span>
+    </a>
+    <div id="searchWrap">
+      <input id="searchBox" type="text" placeholder="Search by city or address…" autocomplete="off">
+      <button id="searchClear" type="button" title="Clear search" aria-label="Clear search"><i class="ll-i ll-i-close" aria-hidden="true"></i></button>
+    </div>
+    <button type="button" id="nearMeBtn"><i class="ll-i ll-i-find" aria-hidden="true"></i> Near Me</button>
+  </div>
+  <div id="filterBar">
+    <div class="filter-chip active" data-cat="" onclick="setFilter(this,'')"><i class="ll-i ll-i-layers" aria-hidden="true"></i> All</div>
+    <div class="filter-chip" data-cat="Restroom"           onclick="setFilter(this,'Restroom')">🚻 Restrooms</div>
+    <div class="filter-chip" data-cat="Drinking Water"     onclick="setFilter(this,'Drinking Water')">💧 Water</div>
+    <div class="filter-chip" data-cat="Emergency Services" onclick="setFilter(this,'Emergency Services')">🏥 Emergency</div>
+    <div class="filter-chip" data-cat="AED"                onclick="setFilter(this,'AED')">⚡ AED</div>
+    <div class="filter-chip" data-cat="Free Food"          onclick="setFilter(this,'Free Food')">🍞 Free Food</div>
+    <div class="filter-chip" data-cat="Emergency Shelter"  onclick="setFilter(this,'Emergency Shelter')">🏠 Shelter</div>
+  </div>
+</div>
+
+<!-- Map -->
+<div id="map"></div>
+
+<!-- Legend (desktop) -->
+<div id="legend">
+  <h3>Resource Types</h3>
+  <div class="legend-row"><div class="legend-dot" style="background:#3b82f6">🚻</div> Restroom</div>
+  <div class="legend-row"><div class="legend-dot" style="background:#06b6d4">💧</div> Water</div>
+  <div class="legend-row"><div class="legend-dot" style="background:#ef4444">🏥</div> Emergency</div>
+  <div class="legend-row"><div class="legend-dot" style="background:#dc2626">⚡</div> AED</div>
+  <div class="legend-row"><div class="legend-dot" style="background:#84cc16">🍞</div> Free Food</div>
+  <div class="legend-row"><div class="legend-dot" style="background:#8b5cf6">🏠</div> Shelter</div>
+</div>
+
+<!-- Stats pill -->
+<div id="statsPill">Loading…</div>
+
+<!-- Bottom CTA -->
+<div id="bottomBar">
+  <div id="bottomBarText">
+    <strong>See something missing?</strong>
+    <span>Join LeelaMaps and add it to the map.</span>
+  </div>
+  <a href="/register" id="addResourceBtn">+ Add Resource</a>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+// ── Config ───────────────────────────────────────────────────────────────────
+const MAPBOX_TOKEN = 'pk.eyJ1IjoibGVlbGFtYXBzIiwiYSI6ImNsejBydXFoaDEyemMybXB2NndrODd2OGQifQ.kR8nV7vqbEZJiz4Yow8LhQ';
+
+const CAT_META = {
+  'Restroom':           { emoji: '🚻', color: '#3b82f6', label: 'Restroom' },
+  'Drinking Water':     { emoji: '💧', color: '#06b6d4', label: 'Drinking Water' },
+  'Emergency Services': { emoji: '🏥', color: '#ef4444', label: 'Emergency Services' },
+  'AED':                { emoji: '⚡', color: '#dc2626', label: 'AED / Defibrillator' },
+  'Free Food':          { emoji: '🍞', color: '#84cc16', label: 'Free Food' },
+  'Emergency Shelter':  { emoji: '🏠', color: '#8b5cf6', label: 'Emergency Shelter' },
+};
+const DEFAULT_CAT = { emoji: '📍', color: '#fd9e02', label: 'Resource' };
+
+// ── State ────────────────────────────────────────────────────────────────────
+let activeFilter  = '';
+let allNotes      = [];
+let activeMarkers = [];
+let activePopup   = null;
+let fetchTimer    = null;
+let lastFetchBbox = null;
+
+// ── Map init ─────────────────────────────────────────────────────────────────
+mapboxgl.accessToken = MAPBOX_TOKEN;
+const map = new mapboxgl.Map({
+  container: 'map',
+  style:     'mapbox://styles/mapbox/light-v11',
+  center:    [0, 20],
+  zoom:      2,
+  attributionControl: false,
+});
+map.addControl(new mapboxgl.NavigationControl(), 'top-right');
+map.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-left');
+
+map.on('load', function () {
+  document.getElementById('loadOverlay').classList.add('hidden');
+  fetchNearby();
+});
+
+map.on('moveend', function () {
+  scheduleFetch();
+});
+
+// ── Fetch notes ───────────────────────────────────────────────────────────────
+function scheduleFetch() {
+  clearTimeout(fetchTimer);
+  fetchTimer = setTimeout(fetchNearby, 400);
+}
+
+function fetchNearby() {
+  const b = map.getBounds();
+  const bbox = [b.getSouth(), b.getNorth(), b.getWest(), b.getEast()].map(v => v.toFixed(4)).join(',');
+  if (bbox === lastFetchBbox) return;
+  lastFetchBbox = bbox;
+
+  const url = '/api/resources/notes'
+    + '?minLat=' + b.getSouth()
+    + '&maxLat=' + b.getNorth()
+    + '&minLng=' + b.getWest()
+    + '&maxLng=' + b.getEast();
+
+  fetch(url)
+    .then(r => r.json())
+    .then(data => {
+      allNotes = data;
+      renderMarkers();
+    })
+    .catch(function () {});
+}
+
+// ── Markers ───────────────────────────────────────────────────────────────────
+function renderMarkers() {
+  // Remove old markers
+  activeMarkers.forEach(m => m.remove());
+  activeMarkers = [];
+
+  const filtered = activeFilter
+    ? allNotes.filter(n => n.category === activeFilter)
+    : allNotes;
+
+  filtered.forEach(function (note) {
+    const cat = CAT_META[note.category] || DEFAULT_CAT;
+    const el  = document.createElement('div');
+    el.className = 'res-marker';
+    el.style.background = cat.color;
+    el.textContent = cat.emoji;
+    el.title = cat.label;
+
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      openPopup(note);
+    });
+
+    const m = new mapboxgl.Marker({ element: el, anchor: 'center' })
+      .setLngLat([note.lng, note.lat])
+      .addTo(map);
+    m._noteId = note.id;
+    activeMarkers.push(m);
+  });
+
+  const total = filtered.length;
+  const pill  = document.getElementById('statsPill');
+  if (total === 0) {
+    pill.textContent = 'No resources in this area yet — be the first!';
+  } else {
+    pill.textContent = total + ' resource' + (total === 1 ? '' : 's') + ' found';
+  }
+}
+
+// ── Popup ─────────────────────────────────────────────────────────────────────
+function openPopup(note) {
+  if (activePopup) { activePopup.remove(); activePopup = null; }
+
+  const cat  = CAT_META[note.category] || DEFAULT_CAT;
+  const text = (note.text || '').trim();
+  const safe = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  const html = `
+    <div class="popup-header">
+      <div class="popup-cat-badge" style="background:${cat.color}20;border:2px solid ${cat.color}40">${cat.emoji}</div>
+      <div>
+        <div class="popup-cat-label">${cat.label}</div>
+      </div>
+    </div>
+    <div class="popup-body">
+      ${safe ? `<div class="popup-text">${safe}</div>` : '<div class="popup-text" style="color:#9ca3af;font-style:italic">No details added yet.</div>'}
+      <div class="popup-meta">
+        <span>📌 by @${note.author || 'community'}</span>
+        <span>${note.created || ''}</span>
+      </div>
+    </div>
+    <a class="popup-cta" href="/login">Sign in to update or add resources →</a>
+  `;
+
+  activePopup = new mapboxgl.Popup({ closeButton: true, maxWidth: '300px' })
+    .setLngLat([note.lng, note.lat])
+    .setHTML(html)
+    .addTo(map);
+}
+
+// ── Filter chips ─────────────────────────────────────────────────────────────
+window.setFilter = function (chipEl, cat) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  chipEl.classList.add('active');
+  activeFilter = cat;
+  if (activePopup) { activePopup.remove(); activePopup = null; }
+  renderMarkers();
+};
+
+// ── Near Me ──────────────────────────────────────────────────────────────────
+document.getElementById('nearMeBtn').addEventListener('click', function () {
+  const _nearLabel = '<i class="ll-i ll-i-find" aria-hidden="true"></i> Near Me';
+  this.innerHTML = '…';
+  this.disabled = true;
+  const btn = this;
+  navigator.geolocation.getCurrentPosition(
+    function (pos) {
+      map.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 15, speed: 1.4 });
+      btn.innerHTML = _nearLabel;
+      btn.disabled = false;
+    },
+    function () {
+      btn.innerHTML = _nearLabel;
+      btn.disabled = false;
+      alert('Location access denied. Please enable it in your browser settings.');
+    },
+    { timeout: 8000 }
+  );
+});
+
+// ── Search ────────────────────────────────────────────────────────────────────
+var _searchTimer = null;
+var _searchClear = document.getElementById('searchClear');
+document.getElementById('searchBox').addEventListener('input', function () {
+  _searchClear.style.display = this.value ? 'block' : 'none';
+  clearTimeout(_searchTimer);
+  if (!this.value.trim()) return;
+  const q = this.value.trim();
+  _searchTimer = setTimeout(function () {
+    fetch('https://api.mapbox.com/geocoding/v5/mapbox.places/' + encodeURIComponent(q) + '.json?access_token=' + MAPBOX_TOKEN + '&limit=1')
+      .then(r => r.json())
+      .then(data => {
+        if (data.features && data.features[0]) {
+          const [lng, lat] = data.features[0].center;
+          map.flyTo({ center: [lng, lat], zoom: 13, speed: 1.4 });
+        }
+      })
+      .catch(function () {});
+  }, 600);
+});
+_searchClear.addEventListener('click', function () {
+  document.getElementById('searchBox').value = '';
+  this.style.display = 'none';
+});
+
+// ── Map click — close popup ───────────────────────────────────────────────────
+map.on('click', function () {
+  if (activePopup) { activePopup.remove(); activePopup = null; }
+});
+
+// ── Try to start near the user ────────────────────────────────────────────────
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    if (map.getZoom() < 5) {
+      map.jumpTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 12 });
+    }
+  }, function () {}, { timeout: 4000 });
+}
+
+})();
+</script>
+</body>
+</html>

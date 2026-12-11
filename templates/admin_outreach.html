@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outreach &amp; tax sales admin</title>
+{% raw %}
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1c1c1a;--mut:#6b6b66;--line:#dcdcd6;--acc:#7c3aed;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121214;--card:#1c1c20;--ink:#ececea;--mut:#9a9a94;--line:#34343a;--acc:#a78bfa;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:2}
+h1{font-size:1.1rem;margin:0 0 8px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{font:inherit;padding:6px 12px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:980px;margin:0 auto;padding:16px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+h2{font-size:1rem;margin:0 0 10px}
+label{display:block;font-size:.85rem;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+button.act{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;margin:10px 6px 0 0}
+button.act.sec{background:transparent;color:var(--acc)}
+button.act.dng{background:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.5;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+th{color:var(--mut);font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.78rem;border:1px solid var(--line)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;margin:8px 0 0}
+#msg{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);max-width:92vw;padding:9px 14px;border-radius:10px;background:var(--ink);color:var(--bg);display:none;z-index:5}
+.scroll{overflow-x:auto}
+</style>
+{% endraw %}
+</head>
+<body>
+{% raw %}
+<header>
+  <h1>Outreach &amp; tax sales</h1>
+  <nav role="tablist" id="tabs">
+    <button role="tab" data-t="overview">Overview</button>
+    <button role="tab" data-t="contacts">Contacts</button>
+    <button role="tab" data-t="campaigns">Campaigns</button>
+    <button role="tab" data-t="senders">Senders</button>
+    <button role="tab" data-t="taxsales">Tax sales</button>
+  </nav>
+</header>
+<main>
+
+<section id="overview">
+  <div class="card"><h2>Sending readiness</h2><div id="ready" class="mut">Loading…</div></div>
+  <div class="card"><h2>Contacts</h2><div id="counts" class="mut"></div></div>
+</section>
+
+<section id="contacts">
+  <div class="card">
+    <h2>Import contacts (CSV)</h2>
+    <p class="mut">Columns: <code>email</code> (required), <code>name</code>, <code>organization</code>, <code>role</code>. Anyone who has unsubscribed or bounced stays that way.</p>
+    <div class="row">
+      <div><label for="c_source">Source (required)</label><input id="c_source" maxlength="120" placeholder="e.g. Alachua County officials, Nov 2026"></div>
+      <div><label for="c_basis">Why you may contact them (required)</label><input id="c_basis" maxlength="300" placeholder="e.g. public contact addresses listed on county websites"></div>
+    </div>
+    <label for="c_file">CSV file</label><input id="c_file" type="file" accept=".csv,text/csv">
+    <label for="c_text">…or paste CSV</label><textarea id="c_text" placeholder="email,name,organization,role"></textarea>
+    <button class="act" id="c_import">Import</button>
+    <pre id="c_result" hidden></pre>
+  </div>
+  <div class="card">
+    <h2>Contacts</h2>
+    <div class="row">
+      <div><label for="f_q">Search</label><input id="f_q" placeholder="email, name or organization"></div>
+      <div><label for="f_status">Status</label><select id="f_status"><option value="">Any</option><option>active</option><option>unsubscribed</option><option>bounced</option><option>complained</option></select></div>
+    </div>
+    <button class="act sec" id="f_go">Search</button>
+    <div class="scroll"><table><thead><tr><th>Email</th><th>Name / org</th><th>Source</th><th>Status</th><th></th></tr></thead><tbody id="c_rows"></tbody></table></div>
+    <p class="mut" id="c_note"></p>
+  </div>
+</section>
+
+<section id="campaigns">
+  <div class="card">
+    <h2 id="k_title">New campaign</h2>
+    <input type="hidden" id="k_id">
+    <div class="row">
+      <div><label for="k_name">Name (internal)</label><input id="k_name" maxlength="120"></div>
+      <div><label for="k_sender">Send from</label><select id="k_sender"></select></div>
+    </div>
+    <label for="k_subject">Subject</label><input id="k_subject" maxlength="200">
+    <label for="k_body">Body — placeholders: {name} {first_name} {organization} {invite_link}</label>
+    <textarea id="k_body"></textarea>
+    <label for="k_why">“You’re receiving this because…” (shown in the footer)</label>
+    <input id="k_why" maxlength="300" placeholder="you are listed as a public contact for Alachua County">
+    <button class="act" id="k_save">Save draft</button>
+    <button class="act sec" id="k_clear">New</button>
+  </div>
+  <div class="card"><h2>Campaigns</h2><div id="k_list" class="mut">Loading…</div></div>
+  <div class="card" id="k_detail" hidden></div>
+</section>
+
+<section id="senders">
+  <div class="card"><h2>Senders</h2><div id="s_list" class="mut">Loading…</div>
+    <p class="mut">Passwords are never entered here. A sender names an env prefix, and the server reads <code>PREFIX</code>HOST, PORT, USER and PASS from <code>.env</code>. A Gmail login is held to 30 an hour and 100 a day.</p></div>
+  <div class="card"><h2>Add or update a sender</h2>
+    <div class="row">
+      <div><label for="s_label">Label</label><input id="s_label" maxlength="60"></div>
+      <div><label for="s_name">From name</label><input id="s_name" maxlength="80" value="LeelaMaps"></div>
+      <div><label for="s_from">From address (blank = from .env)</label><input id="s_from" type="email"></div>
+      <div><label for="s_reply">Reply-to (optional)</label><input id="s_reply" type="email"></div>
+      <div><label for="s_prefix">Env prefix</label><input id="s_prefix" value="SMTP_" placeholder="SMTP_ or OUTREACH_LM_"></div>
+      <div><label for="s_hour">Per hour</label><input id="s_hour" type="number" min="1" max="500" value="30"></div>
+      <div><label for="s_day">Per day</label><input id="s_day" type="number" min="1" max="5000" value="100"></div>
+    </div>
+    <button class="act" id="s_save">Save sender</button>
+  </div>
+</section>
+
+<section id="taxsales">
+  <div class="card"><h2>Counties</h2><div id="t_sources" class="mut">Loading…</div></div>
+  <div class="card"><h2>Email alerts (opt-in subscribers)</h2><div id="t_alerts" class="mut">Loading…</div></div>
+  <div class="card" id="t_panel" hidden>
+    <h2 id="t_title"></h2>
+    <p class="mut">CSV columns: parcel_id, sale_id, address, lat, lng, sale_type (deed or certificate), opening_bid, assessed_value, taxes_owed, other_liens, owner_of_record, legal_description, auction_start, auction_end, registration_deadline, platform_url, deposit_rules, payment_deadline, redemption_note, status, source_url, notes. Times are read as the county’s local time.</p>
+    <input id="t_file" type="file" accept=".csv,text/csv"><textarea id="t_text" placeholder="…or paste CSV"></textarea>
+    <button class="act" id="t_import">Import listings</button>
+    <pre id="t_result" hidden></pre>
+    <h2 style="margin-top:16px">Listings</h2>
+    <div class="scroll"><table><thead><tr><th>Parcel</th><th>Address</th><th>Type</th><th>Status</th><th>Sale</th><th></th></tr></thead><tbody id="t_rows"></tbody></table></div>
+  </div>
+</section>
+</main>
+<div id="msg" role="status"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;
+function toast(t, bad){ const m=$('msg'); m.textContent=t; m.style.background=bad?'var(--bad)':''; m.style.display='block'; clearTimeout(toastT); toastT=setTimeout(()=>m.style.display='none', 5000); }
+async function api(path, method, body){
+  const o = { method: method||'GET', credentials:'same-origin', headers:{} };
+  if (body instanceof FormData) o.body = body;
+  else if (body !== undefined){ o.headers['Content-Type']='application/json'; o.body = JSON.stringify(body); }
+  const r = await fetch(path, o); let j = null;
+  try { j = await r.json(); } catch(e){}
+  if (!r.ok) throw new Error((j && j.error) || ('Request failed (' + r.status + ')'));
+  return j;
+}
+const run = (fn) => async (...a) => { try { await fn(...a); } catch(e){ toast(e.message, true); } };
+
+/* tabs */
+function show(t){
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === t));
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  try { history.replaceState(null,'','#'+t); } catch(e){}
+  ({overview:loadOverview, contacts:loadContacts, campaigns:loadCampaigns, senders:loadSenders, taxsales:loadTax})[t]();
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.t); });
+
+/* overview */
+let STATUS = null;
+const loadOverview = run(async () => {
+  STATUS = await api('/api/admin/outreach/status');
+  const ok = (v, y, n) => `<div>${v ? '<span class="ok">✔</span>' : '<span class="bad">✘</span>'} ${v ? y : n}</div>`;
+  $('ready').innerHTML =
+    ok(STATUS.postal_address_set, 'Postal address is set (footer)', 'OUTREACH_MAIL_ADDRESS is not set in .env — nothing can send') +
+    ok(STATUS.sending_enabled, 'Sending is switched on (OUTREACH_ENABLED=1)', 'Sending is off (set OUTREACH_ENABLED=1 in .env and reload)') +
+    (STATUS.senders.length ? STATUS.senders.map(s =>
+      ok(s.enabled && s.configured, `Sender “${esc(s.label)}” ready — ${s.per_hour}/hour, ${s.daily_cap}/day`,
+         `Sender “${esc(s.label)}” is ${s.enabled ? 'missing its SMTP settings in .env' : 'disabled'}`)).join('')
+      : ok(false, '', 'No sender yet — add one on the Senders tab, or run seed-outreach'));
+  const c = STATUS.contacts;
+  $('counts').innerHTML = Object.keys(c).map(k => `<span class="pill">${esc(k)}: ${c[k]}</span> `).join('');
+});
+
+/* contacts */
+$('c_import').onclick = run(async () => {
+  const f = $('c_file').files[0];
+  const csv = f ? await f.text() : $('c_text').value;
+  const r = await api('/api/admin/outreach/contacts/import','POST',{csv, source:$('c_source').value, basis:$('c_basis').value});
+  const out = $('c_result'); out.hidden = false;
+  out.textContent = `Added ${r.created}, already known ${r.already_known} (${r.kept_suppressed} stay suppressed), duplicates in file ${r.duplicates_in_file}.` + (r.errors.length ? '\nProblems:\n' + r.errors.join('\n') : '');
+  loadContacts();
+});
+const loadContacts = run(async () => {
+  const q = new URLSearchParams(); if ($('f_q').value) q.set('q',$('f_q').value); if ($('f_status').value) q.set('status',$('f_status').value);
+  const rows = await api('/api/admin/outreach/contacts?' + q);
+  $('c_rows').innerHTML = rows.map(c => `<tr><td>${esc(c.email)}</td><td>${esc(c.name||'')}${c.organization?`<div class="mut">${esc(c.organization)}</div>`:''}</td><td class="mut">${esc(c.source)}</td><td><span class="pill ${c.status==='active'?'ok':'warn'}">${esc(c.status)}</span></td><td>${c.status==='active'?`<button class="act sec" data-sup="${c.id}">Remove</button>`:''}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">No contacts.</td></tr>';
+  $('c_note').textContent = rows.length >= 500 ? 'Showing the newest 500.' : '';
+});
+$('f_go').onclick = loadContacts;
+$('c_rows').addEventListener('click', run(async e => {
+  const b = e.target.closest('[data-sup]'); if (!b) return;
+  if (!confirm('Take this person off the list? This cannot be undone from here.')) return;
+  await api(`/api/admin/outreach/contacts/${b.dataset.sup}/suppress`,'POST',{status:'unsubscribed'}); toast('Removed'); loadContacts();
+}));
+
+/* senders */
+const loadSenders = run(async () => {
+  STATUS = await api('/api/admin/outreach/status');
+  $('s_list').innerHTML = STATUS.senders.map(s => `<div><b>${esc(s.label)}</b> — ${esc(s.from_name)} &lt;${esc(s.from_email||'not set')}&gt; · prefix ${esc(s.env_prefix)} · ${s.per_hour}/hour, ${s.daily_cap}/day · ${s.enabled?'enabled':'disabled'} · ${s.configured?'<span class="ok">configured</span>':'<span class="bad">not configured</span>'}</div>`).join('') || 'None yet.';
+});
+$('s_save').onclick = run(async () => {
+  await api('/api/admin/outreach/senders','POST',{label:$('s_label').value,from_name:$('s_name').value,from_email:$('s_from').value,reply_to:$('s_reply').value,env_prefix:$('s_prefix').value,per_hour:$('s_hour').value,daily_cap:$('s_day').value});
+  toast('Sender saved'); loadSenders();
+});
+
+/* campaigns */
+let CAMPS = [];
+const loadCampaigns = run(async () => {
+  STATUS = await api('/api/admin/outreach/status');
+  $('k_sender').innerHTML = STATUS.senders.map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join('');
+  CAMPS = await api('/api/admin/outreach/campaigns');
+  $('k_list').innerHTML = CAMPS.length ? `<table><thead><tr><th>Name</th><th>Status</th><th>Sent</th><th>Queued</th><th>Failed / skipped</th><th></th></tr></thead><tbody>` +
+    CAMPS.map(c => `<tr><td>${esc(c.name)}</td><td><span class="pill">${esc(c.status)}</span></td><td>${c.counts.sent}</td><td>${c.counts.queued}</td><td>${c.counts.failed} / ${c.counts.skipped}</td><td><button class="act sec" data-open="${c.id}">Open</button></td></tr>`).join('') + '</tbody></table>' : 'No campaigns yet.';
+});
+function fillForm(c){ $('k_id').value=c?c.id:''; $('k_title').textContent=c?`Edit “${c.name}”`:'New campaign'; $('k_name').value=c?c.name:''; $('k_subject').value=c?c.subject:''; $('k_body').value=c?c.body:''; $('k_why').value=c?c.why:''; if(c) $('k_sender').value=c.sender_id; }
+$('k_clear').onclick = () => { fillForm(null); $('k_detail').hidden = true; };
+$('k_save').onclick = run(async () => {
+  const c = await api('/api/admin/outreach/campaigns','POST',{id:$('k_id').value||undefined,name:$('k_name').value,subject:$('k_subject').value,body:$('k_body').value,why:$('k_why').value,sender_id:$('k_sender').value});
+  toast('Saved'); await loadCampaigns(); openCampaign(c.id);
+});
+$('k_list').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openCampaign(+b.dataset.open); });
+async function openCampaign(id){
+  const c = CAMPS.find(x => x.id === id); if (!c) return;
+  if (c.status === 'draft') fillForm(c);
+  const d = $('k_detail'); d.hidden = false;
+  d.innerHTML = `<h2>${esc(c.name)} <span class="pill">${esc(c.status)}</span></h2><div>Sent ${c.counts.sent} · queued ${c.counts.queued} · failed ${c.counts.failed} · skipped ${c.counts.skipped}</div>
+   <div id="k_actions"></div><div id="k_out"></div>`;
+  const a = $('k_actions'), btn = (label, cls, fn) => { const b=document.createElement('button'); b.className='act '+cls; b.textContent=label; b.onclick=run(fn); a.appendChild(b); };
+  btn('Preview','sec', async () => { const p = await api(`/api/admin/outreach/campaigns/${id}/preview`,'POST'); $('k_out').innerHTML = `<p class="mut">${p.active_recipients} active recipients${p.postal_address_set?'':' · <span class="bad">no postal address set, so the footer is missing in this preview</span>'}</p><b>${esc(p.subject)}</b><pre>${esc(p.body)}</pre>`; });
+  btn('Send a test to me','sec', async () => { await api(`/api/admin/outreach/campaigns/${id}/test`,'POST'); toast('Test sent to your account email'); });
+  if (c.status === 'draft' || c.status === 'paused') btn(c.status==='paused'?'Resume…':'Start sending…','', async () => {
+    const r = await api(`/api/admin/outreach/campaigns/${id}/start`,'POST',{});
+    $('k_out').innerHTML = `<p><b>This will email ${r.will_send} people</b> at up to ${r.per_hour} an hour and ${r.daily_cap} a day. Type ${r.will_send} to confirm.</p><input id="k_confirm" inputmode="numeric" style="max-width:8rem"> <button class="act dng" id="k_go">Send</button>`;
+    $('k_go').onclick = run(async () => { const n = +$('k_confirm').value; if (n !== r.will_send) { toast('That is not the number shown', true); return; } await api(`/api/admin/outreach/campaigns/${id}/start`,'POST',{confirm_count:n}); toast('Sending started'); await loadCampaigns(); openCampaign(id); });
+  });
+  if (c.status === 'sending') btn('Pause','sec', async () => { await api(`/api/admin/outreach/campaigns/${id}/pause`,'POST'); await loadCampaigns(); openCampaign(id); });
+}
+
+/* tax sales */
+let TAXSRC = [], TAXCUR = null;
+const loadTax = run(async () => {
+  TAXSRC = await api('/api/admin/taxsale/sources');
+  $('t_sources').innerHTML = TAXSRC.length ? TAXSRC.map(s => `<div><b>${esc(s.county)} County, ${esc(s.state)}</b> · ${s.listings} listing(s) · ${esc(s.last_result||'never imported')} <button class="act sec" data-src="${s.id}">Manage</button></div>`).join('') : 'No counties yet — run seed-taxsale.';
+  if (TAXCUR) openTax(TAXCUR);
+  const a = await api('/api/admin/taxsale/alerts');
+  const flag = (v, y, n) => `<div>${v ? '<span class="ok">✔</span> ' + y : '<span class="bad">✘</span> ' + n}</div>`;
+  $('t_alerts').innerHTML =
+    flag(a.alerts_enabled, 'Alerts are switched on', 'Alerts are off (set TAXSALE_ALERTS_ENABLED=1 in .env)') +
+    flag(a.postal_address_set, 'Footer postal address is set', 'OUTREACH_MAIL_ADDRESS is not set') +
+    flag(a.sender_ready, 'A sender with SMTP settings is available', 'No ready sender (see Senders)') +
+    flag(a.available, 'Public sign-up page is live at /taxsale/alerts', 'Public sign-up page is closed until the three checks above pass') +
+    Object.entries(a.by_county).map(([k, v]) => `<div><b>${esc(k)}</b>: ${v.confirmed} confirmed · ${v.pending} awaiting confirmation · ${v.unsubscribed} unsubscribed · ${v.bounced} bounced</div>`).join('');
+});
+$('t_sources').addEventListener('click', e => { const b = e.target.closest('[data-src]'); if (b) openTax(+b.dataset.src); });
+const openTax = run(async id => {
+  TAXCUR = id; const s = TAXSRC.find(x => x.id === id); $('t_panel').hidden = false; $('t_title').textContent = `${s.county} County, ${s.state}`;
+  const rows = await api(`/api/admin/taxsale/sources/${id}/listings`);
+  $('t_rows').innerHTML = rows.map(l => `<tr><td>${esc(l.parcel_id)}</td><td>${esc(l.address||'')}</td><td>${esc(l.sale_type)}</td><td><span class="pill ${l.archived?'warn':'ok'}">${esc(l.effective_status)}</span></td><td>${esc((l.auction_start||'').replace('T',' ').slice(0,16))} UTC</td><td>${l.archived?'':`<select data-lst="${l.id}"><option value="">Close…</option><option>sold</option><option>cancelled</option><option>redeemed</option><option>ended</option></select>`}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">No listings yet.</td></tr>';
+});
+$('t_import').onclick = run(async () => {
+  const f = $('t_file').files[0]; const csv = f ? await f.text() : $('t_text').value;
+  const r = await api(`/api/admin/taxsale/sources/${TAXCUR}/import`,'POST',{csv});
+  const out = $('t_result'); out.hidden = false;
+  out.textContent = `${r.created} new, ${r.updated} updated, ${r.unchanged} unchanged, ${r.unplaced} without a location.` + (r.errors.length ? '\nProblems:\n' + r.errors.join('\n') : '');
+  loadTax();
+});
+$('t_rows').addEventListener('change', run(async e => {
+  const s = e.target.closest('[data-lst]'); if (!s || !s.value) return;
+  if (!confirm(`Mark this listing ${s.value}? It leaves the map right away.`)) { s.value=''; return; }
+  await api(`/api/admin/taxsale/listings/${s.dataset.lst}/status`,'POST',{status:s.value}); toast('Updated'); openTax(TAXCUR);
+}));
+
+const _h = location.hash.slice(1);
+show(['overview','contacts','campaigns','senders','taxsales'].includes(_h) ? _h : 'overview');
+</script>
+{% endraw %}
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c0e14">
+<title>Add many places — LeelaMaps</title>
+<meta name="description" content="Put a whole list of places, events and photos on LeelaMaps at once: from a spreadsheet, or from your own system with the API.">
+<style>
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body {
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:#f8fafc; color:#1e293b; line-height:1.7;
+}
+.legal-header {
+    background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+    color:white; padding:40px 24px 32px; text-align:center;
+}
+.legal-header .logo { font-size:28px; margin-bottom:8px; }
+.legal-header h1 { font-size:clamp(1.6rem,5vw,2rem); font-weight:800; margin-bottom:6px; }
+.legal-header p { opacity:.85; font-size:14px; }
+.legal-nav {
+    background:white; border-bottom:1px solid #e2e8f0;
+    padding:12px 24px; display:flex; align-items:center; gap:16px;
+    position:sticky; top:0; z-index:10; flex-wrap:wrap;
+}
+.legal-nav a { color:#667eea; text-decoration:none; font-size:13px; font-weight:600; }
+.legal-nav .sep { color:#cbd5e1; font-size:11px; }
+.legal-body { max-width:780px; margin:0 auto; padding:40px 24px 80px; }
+.toc { background:white; border:1px solid #e2e8f0; border-radius:16px; padding:20px 24px; margin-bottom:40px; }
+.toc h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:#64748b; margin-bottom:12px; }
+.toc ol { padding-left:20px; }
+.toc li { margin-bottom:6px; }
+.toc a { color:#667eea; text-decoration:none; font-size:14px; }
+h2.sect { font-size:18px; font-weight:800; color:#0f172a; margin:40px 0 14px; padding-top:8px; border-top:2px solid #e2e8f0; }
+h3 { font-size:15px; font-weight:700; color:#1e293b; margin:24px 0 10px; }
+p { margin-bottom:14px; font-size:15px; color:#334155; }
+ul { padding-left:22px; margin-bottom:14px; }
+li { margin-bottom:6px; font-size:15px; color:#334155; }
+code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; background:#eef2ff; color:#3730a3; padding:1px 5px; border-radius:5px; }
+pre { background:#0f172a; color:#e2e8f0; border-radius:12px; padding:14px 16px; overflow-x:auto; margin:0 0 16px; font-size:12.5px; line-height:1.55; }
+pre code { background:none; color:inherit; padding:0; font-size:inherit; }
+table { width:100%; border-collapse:collapse; margin:0 0 18px; font-size:14px; background:white; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; }
+th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #e2e8f0; vertical-align:top; }
+th { background:#f1f5f9; font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:#64748b; }
+.ep { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; white-space:nowrap; }
+.m { display:inline-block; min-width:52px; font-weight:800; color:#7c3aed; }
+.highlight-box { background:#faf5ff; border-left:4px solid #764ba2; border-radius:0 12px 12px 0; padding:14px 18px; margin:16px 0; font-size:14px; color:#4c1d95; }
+footer.legal-footer { text-align:center; padding:24px; font-size:13px; color:#94a3b8; border-top:1px solid #e2e8f0; }
+footer.legal-footer a { color:#667eea; text-decoration:none; }
+@media (prefers-color-scheme: dark) {
+    body { background:#0c0e14; color:#e2e8f0; }
+    .legal-nav, .toc, table { background:#151925; border-color:#283042; }
+    th { background:#1b2131; color:#94a3b8; }
+    th, td { border-color:#283042; }
+    h2.sect { color:#f1f5f9; border-color:#283042; }
+    h3, strong { color:#f1f5f9; }
+    p, li { color:#cbd5e1; }
+    code { background:#1e2340; color:#c7d2fe; }
+    .highlight-box { background:#1d1530; color:#ddd6fe; }
+}
+.btn { display:inline-block; background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:white !important;
+       text-decoration:none; font-weight:700; font-size:14px; padding:10px 18px; border-radius:10px; margin:4px 8px 4px 0; }
+.btn.ghost { background:none; color:#667eea !important; border:1.5px solid #c7d2fe; }
+.ways { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:0 0 30px; }
+.way { background:white; border:1px solid #e2e8f0; border-radius:16px; padding:18px 20px; }
+.way h3 { margin:0 0 6px; }
+.way p { font-size:14px; margin-bottom:10px; }
+td .alts { font-size:12px; color:#64748b; }
+@media (prefers-color-scheme: dark) {
+    .way { background:#151925; border-color:#283042; }
+    .btn.ghost { border-color:#3b4466; color:#a5b4fc !important; }
+    td .alts { color:#94a3b8; }
+}
+</style>
+</head>
+<body>
+
+<div class="legal-header">
+    <div class="logo">📄</div>
+    <h1>Add many places at once</h1>
+    <p>From a spreadsheet, or from your own system</p>
+</div>
+
+<nav class="legal-nav">
+    <a href="/">← Back to map</a>
+    <span class="sep">|</span>
+    <a href="/developers">API docs</a>
+    <span class="sep">|</span>
+    <a href="/guidelines">Posting Guidelines</a>
+</nav>
+
+<div class="legal-body">
+
+<div class="ways">
+    <div class="way">
+        <h3>📄 A spreadsheet (no code)</h3>
+        <p>Make a sheet with a row per place, save it as CSV, and import it. Best for a one-off list or a monthly calendar.</p>
+        <a class="btn" href="/import/template.csv">Download the template</a>
+        <a class="btn ghost" href="/login?next=%2F%3Fopen_import%3D1">Open the importer</a>
+    </div>
+    <div class="way">
+        <h3>🛠️ From your own system (API)</h3>
+        <p>Your website or calendar posts and updates its notes itself. Best for something that changes every week.</p>
+        <a class="btn" href="/login?next=%2F%3Fopen_api_keys%3D1">Get an API key</a>
+        <a class="btn ghost" href="/developers">Read the API docs</a>
+    </div>
+</div>
+
+<div class="toc">
+    <h2>The spreadsheet route</h2>
+    <ol>
+        <li><a href="#steps">Step by step</a></li>
+        <li><a href="#columns">Columns it understands</a></li>
+        <li><a href="#placing">How places are found</a></li>
+        <li><a href="#limits">Limits and house rules</a></li>
+    </ol>
+</div>
+
+<h2 class="sect" id="steps">1. Step by step</h2>
+<ol style="padding-left:22px;margin-bottom:14px;">
+    <li><strong>Make the sheet.</strong> Start from <a href="/import/template.csv">the template</a> or your own: one row per place, column names in the first row. In Google Sheets or Excel, save it as <code>CSV</code>.</li>
+    <li><strong>Open the importer:</strong> on the map, <strong>Lists → 📄 Import</strong> (or <a href="/login?next=%2F%3Fopen_import%3D1">this link</a>). You need a LeelaMaps account; it's free. Then either:
+        <ul>
+            <li><strong>Choose the file</strong>;</li>
+            <li><strong>paste the CSV</strong> ("Or paste the CSV"): handy when the sheet is open somewhere else, or an assistant is doing it for you; or</li>
+            <li><strong>give a link</strong> ("Or from a link"): a <code>.csv</code> address, or a <strong>Google Sheet</strong> shared as "Anyone with the link". Each tab is its own link: open the tab and copy the address.</li>
+        </ul></li>
+    <li><strong>Check the columns.</strong> Each column's job is guessed from its name; change any guess that's wrong.</li>
+    <li><strong>Review.</strong> Each row shows where it will go and what it carries (📅 an event, 🖼️ photos, 🔗 a link, ⚠️ something similar already nearby). Untick any row to skip it.
+        <ul>
+            <li><strong>Where are these places?</strong> Type the town (e.g. <em>Gainesville, FL</em>) when your rows name venues rather than street addresses.</li>
+            <li><strong>Privacy:</strong> everyone, friends, or just you, for rows that don't say.</li>
+            <li><strong>Events:</strong> a row with a date becomes an event in the place's library, with its times and venue. Rows with the <em>same title at the same place</em> become <strong>one place with several dates</strong> (untick "Combine rows" to keep them apart). Tick <strong>Take RSVPs</strong> for events that don't say, and use <em>Repeats</em> (weekly, weekly: Tue, Thu, monthly) for a regular event instead of a row per date. A <em>Ticket price</em> ($15, $10-25 sliding scale, pay what you can, free) lets people request a ticket; you arrange payment, or turn on card payment for that event in the app.</li>
+            <li><strong>Timing:</strong> <em>Publish on</em> holds a place back until a date; <em>Archive after</em> takes it off the map after one (or <em>never</em>); <em>Reposts</em> brings it back weekly, monthly or yearly; <em>Season</em> (Mar 15 - Jun 30) dims it, or hides it, the rest of the year. <em>Status</em> puts a live status on the pin (🟢 Open now), for as long as <em>Status for</em> says.</li>
+            <li><strong>Readers can add to these:</strong> who else may add photos, links and words to each place (anyone, friends, people there, or no one), and whether it waits for your OK first. A row's own <em>Readers can add</em> / <em>Approve additions</em> wins.</li>
+            <li><strong>Pins for these:</strong> a colour and a style for every pin, unless a row has its own Pin colour / Pin style.</li>
+            <li><strong>Save as drafts</strong> to check them on the map before anyone else sees them; publish later.</li>
+            <li>A <strong>list description</strong>: everything lands in one list named after the file.</li>
+        </ul></li>
+    <li><strong>Import.</strong> A big sheet takes a few minutes; keep the window open. The report says what was made, which rows were skipped and why, and which places may already be on the map. <strong>Undo</strong> removes the whole import.</li>
+</ol>
+
+<h2 class="sect" id="columns">2. Columns it understands</h2>
+<p>Column names are matched loosely: case, spaces, <code>_</code> and <code>-</code> don't matter. Each place needs a <strong>where</strong>: Latitude + Longitude, an Address, or a Venue.</p>
+<table>
+<tr><th>Column</th><th>What it does</th></tr>
+{% for label, what, names in columns %}
+<tr><td><strong>{{ label }}</strong><br><span class="alts">{{ names | join(', ') }}</span></td><td>{{ what }}</td></tr>
+{% endfor %}
+</table>
+
+<h2 class="sect" id="placing">3. How places are found</h2>
+<ul>
+    <li><strong>Latitude and longitude</strong> are used exactly.</li>
+    <li>A <strong>full street address</strong> (<em>401 E University Ave, Gainesville, FL</em>) is found anywhere.</li>
+    <li>A <strong>venue name</strong> (<em>Bo Diddley Plaza</em>) is found when the cell also says the town, or when you fill in <em>Where are these places?</em>.</li>
+    <li><strong>We never guess.</strong> A row we can't place for sure is skipped and named in the report ("venue name only", "only matched a town", "too far from the area you gave"); fix it and import that row again.</li>
+</ul>
+<div class="highlight-box">Photos are <strong>copied</strong> into LeelaMaps when you import, so the link only has to work once. A photo that can't be copied is skipped; the place is still imported, and the report says which.</div>
+
+<h2 class="sect" id="limits">4. Limits and house rules</h2>
+<ul>
+    <li>Up to {{ max_rows }} rows a file, {{ per_hour }} imports an hour, and {{ "{:,}".format(per_day) }} rows a day.</li>
+    <li>Imported places earn no Loops and send no notifications; they're on the map for whoever looks.</li>
+    <li>Everything follows the <a href="/guidelines">Posting Guidelines</a>.</li>
+    <li>For something that changes every week, the <a href="/developers">API</a> can update the same notes again and again instead of making new ones.</li>
+</ul>
+<div class="highlight-box">Stuck, or need more than these limits? Send feedback from the map's menu and say it's about importing.</div>
+
+</div>
+
+<footer class="legal-footer">
+    <p><a href="/">📍 LeelaMaps</a> &nbsp;·&nbsp; <a href="/developers">Developers</a> &nbsp;·&nbsp; <a href="/guidelines">Posting Guidelines</a> &nbsp;·&nbsp; <a href="/terms">Terms of Service</a> &nbsp;·&nbsp; <a href="/privacy">Privacy Policy</a></p>
+</footer>
+</body>
+</html>

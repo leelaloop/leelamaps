@@ -1,0 +1,32 @@
+# Runtime data — never commit
+*.db
+*.db-wal
+*.db-shm
+*.db.gz
+*.sock
+*.lock
+.*.lock
+backups/
+media_cache/
+__pycache__/
+venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+fcm-service-account.json
+vapid_keys.json
+
+# Caches / generated
+geocode_cache.json
+nws_zones_cache.json
+publish_progress.json
+.payout_recon_last
+static/_gen/
+docs/events_feed_catalog.json
+docs/trybe/
+
+# Logs and stray files
+*.log
+*.bak*

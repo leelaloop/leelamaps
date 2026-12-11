@@ -1,0 +1,942 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   The note form as a media library.
+
+   A note is a library of items. The form opens with one item open, the strip
+   above it is the index, and the + button adds another. Everything here is
+   scoped under body.nm-lib, so the legacy three-page form is exactly what it
+   was the moment that class comes off.
+
+   Nothing in this file restyles a control. The fields are the same DOM the
+   three-page form used — same ids, same handlers — moved and resized. That is
+   deliberate: a field that is rebuilt is a field whose readers have to be
+   found again.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── The strip shows the items as readers will see them (10-24) ─────────────
+   It was an index of 88px thumbs (owner, 10-24: "the media library cards in
+   edit view should be closer to full size"): a passage showed two clipped
+   lines, a poll none of its options, a recording a 68px player. Each item is
+   now a card as wide as the open card beside the pinned ＋ — ≈246px on a 390
+   phone, 340 at most — at the reader's ≈318×219 proportion, and the row
+   swipes a card at a time.
+
+   --nf-plus is ＋'s own size: it used to be the tile's, so growing the tiles
+   would have grown the button and broken every "room left of ＋" sum below.
+   The composer is at most 600px wide with 20px of body padding each side;
+   the tile takes what ＋ (plus its 16px of padding and gap) leaves.        */
+body.nm-lib {
+    --nf-plus: 56px;   /* 88 until 10-24 ("the + can be smaller") */
+    --mpi-w: clamp(220px, calc(min(100vw, 600px) - 40px - var(--nf-plus) - 16px), 340px);
+    --mpi-h: calc(var(--mpi-w) * 0.68);
+    --mpi-bar: 36px;
+}
+/* On its side the composer is min(520px, 58vw) wide (body.nm-land), and a
+   phone on its side is ~390 tall: the card keeps its width and gives up some
+   height, so it and its footer stay on screen under the composer's head. */
+body.nm-lib.nm-land {
+    --mpi-w: clamp(200px, calc(min(520px, 58vw) - 40px - var(--nf-plus) - 16px), 340px);
+    --mpi-h: min(calc(var(--mpi-w) * 0.68), calc(100vh - 200px));
+}
+
+body.nm-lib #nmPageTabs,
+body.nm-lib #nmMediaToggle,
+body.nm-lib #nmSecMedia > .nm-sec-panel-hdr,
+body.nm-lib #nmSecContent > .nm-sec-panel-hdr,
+body.nm-lib #nmPageNextWrap { display: none !important; }
+
+/* The two panels the library form uses are a strip and an editor, not cards
+   with headers and folds. */
+body.nm-lib #nmSecMedia,
+body.nm-lib #nmSecContent {
+    border: none !important; background: transparent !important;
+    box-shadow: none !important; margin: 0 !important; padding: 0 !important;
+}
+body.nm-lib #nmSecMediaBody,
+body.nm-lib #nmSecContentBody { padding: 0 !important; display: block !important; }
+
+body.nm-lib #mediaPreviewStrip { display: flex !important; padding-bottom: 2px; }
+
+/* The tile footer: three words per tile is a paragraph across six tiles. The
+   same buttons, as icons.
+
+   --mpi-bar is the bar's height and it is load-bearing: the pending card and
+   the uploader's ⏳ size themselves from it so all three boxes in the strip
+   are the same, and the row does not jump as an upload resolves. Measured, the
+   bar was 41px — .mpi-lg .mpi-bar is 36, my first pass added 4px of vertical
+   padding on top of it, and the grip inside is 22px of ink with 9px of padding
+   either side, so 40px of grip was stretching a 36px bar from the inside.
+   border-box pins the height; the grip's padding is trimmed to exactly fill it
+   (22 + 7 + 7 = 36), which keeps its full touch target — the reason it has one
+   is that HTML5 drag never fires from a finger. */
+body.nm-lib .mpi-lg .mpi-bar {
+    height: var(--mpi-bar); box-sizing: border-box;
+    padding: 0 4px; gap: 2px; overflow: hidden;
+}
+body.nm-lib .mpi-lg .mpi-drag { padding: 7px 5px; }
+/* A card is wide enough for the buttons' own words again ("✏️ Edit",
+   "🗑 Delete"), as in the old form. */
+body.nm-lib .mpi-bar .mpi-tag,
+body.nm-lib .mpi-bar .mpi-rm { padding: 4px 8px; line-height: 1; font-size: 12px; }
+
+/* ── The open item ─────────────────────────────────────────────────────────
+   One editor visible at a time, under the strip, filling what is left of the
+   sheet. Each is existing markup (#nmSecContent for a passage, #mediaPollRow
+   for a poll, …) so nothing about how they load or save changes.            */
+.nf-open {
+    border: 1px solid var(--ll-field-border, #e5e7eb);
+    border-radius: 14px;
+    background: var(--ll-field, #fff);
+    margin-top: 8px;
+    display: flex; flex-direction: column; min-height: 0;
+}
+.nf-open-hd {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 2px 5px; border-bottom: 1px solid var(--ll-field-border, #eef1f5);
+    flex-shrink: 0; margin: 4px 0 2px;
+}
+.nf-open-kind {
+    font-size: 12px; font-weight: 800; letter-spacing: .02em;
+    color: var(--ll-paper, #374151); display: flex; align-items: center; gap: 5px;
+}
+.nf-open-hd .nf-spacer { flex: 1; }
+.nf-open-hd button {
+    background: none; border: none; cursor: pointer; padding: 3px 7px;
+    border-radius: 8px; font-size: 11.5px; font-weight: 700;
+    color: var(--ll-paper, #4b5563);
+}
+.nf-open-hd button:hover { background: rgba(127,127,127,.12); }
+/* An item's cover picture (11-29): a thumb, the picker, and ✕. */
+.nf-cover { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.nf-cover img { width: 26px; height: 26px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+.nf-cover-btn {
+    position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 3px;
+    padding: 3px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    color: var(--ll-paper, #4b5563); border: 1px dashed rgba(127,127,127,.45); white-space: nowrap;
+}
+.nf-cover-btn > input.nf-cover-input {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0;
+    opacity: 0; cursor: pointer; font-size: 16px; -webkit-appearance: none; appearance: none;
+}
+/* A strip tile's own cover thumb, under its words (isolation keeps it there). */
+/* Booking and event tiles too: without them the picture sat in the tile
+   unstyled, at full size, and hid its words. */
+.media-preview-item.nf-has-cover, .nf-bk-tile.nf-has-cover, .nf-evt-tile.nf-has-cover { isolation: isolate; }
+.media-preview-item.nf-has-cover > img.nf-tile-cover,
+.nf-bk-tile.nf-has-cover > img.nf-tile-cover, .nf-evt-tile.nf-has-cover > img.nf-tile-cover {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    z-index: -1; filter: brightness(.55); pointer-events: none;
+}
+.media-preview-item.nf-has-cover, .media-preview-item.nf-has-cover *,
+.nf-bk-tile.nf-has-cover, .nf-bk-tile.nf-has-cover *,
+.nf-evt-tile.nf-has-cover, .nf-evt-tile.nf-has-cover * { color: #fff !important; }
+/* A booking's cover (owner 12-03) stays in colour, its words at the lower
+   left on a shade at the foot (::before, a layer above the picture). */
+.nf-bk-tile.nf-has-cover { justify-content: flex-end; align-items: flex-start; text-align: left; }
+.nf-bk-tile.nf-has-cover > img.nf-tile-cover { filter: none; z-index: -2; }
+.nf-bk-tile.nf-has-cover::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(rgba(0,0,0,0) 40%, rgba(0,0,0,.72));
+}
+.nf-bk-tile.nf-has-cover .nf-evt-ic { display: none; }
+.nf-bk-tile.nf-has-cover .nf-evt-name { order: -1; -webkit-line-clamp: 2; }
+.nf-bk-tile.nf-has-cover .nf-evt-when, .nf-bk-tile.nf-has-cover .nf-evt-name { text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.nf-bk-tile.nf-has-cover .nf-evt-x { text-shadow: 0 1px 3px rgba(0,0,0,.8); opacity: .9; }
+/* The same for a passage, a poll and audio (owner 12-03). Their faces were
+   opaque, so the cover sat unseen behind them. */
+.media-preview-item.nf-has-cover:has(.mpi-face-text, .mpi-face-poll, .mpi-face-question, .mpi-face-survey, .mpi-face-audio, .mpi-face-link, .mpi-face-obj, .mpi-block-object) > img.nf-tile-cover { filter: none; z-index: -2; }
+.media-preview-item.nf-has-cover:has(.mpi-face-text, .mpi-face-poll, .mpi-face-question, .mpi-face-survey, .mpi-face-audio, .mpi-face-link, .mpi-face-obj, .mpi-block-object)::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(rgba(0,0,0,0) 40%, rgba(0,0,0,.72));
+}
+.media-preview-item.nf-has-cover .mpi-face:not(.mpi-face-audio) { background: transparent; justify-content: flex-end; }
+.media-preview-item.nf-has-cover .mpi-face-k,
+.media-preview-item.nf-has-cover .mpi-face-opt,
+.media-preview-item.nf-has-cover .mpi-face-more,
+.media-preview-item.nf-has-cover .mpi-face-ans { display: none; }
+.media-preview-item.nf-has-cover .mpi-face-h { padding-right: 0; }
+.media-preview-item.nf-has-cover .mpi-face-body {
+    flex: 0 1 auto; max-height: calc(1.4em * 3); padding-right: 0;
+    -webkit-mask-image: none; mask-image: none;
+}
+.media-preview-item.nf-has-cover .mpi-face-foot { margin-top: 0; }
+.media-preview-item.nf-has-cover .mpi-face * { text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+/* Audio's name and words are the tile's own (.mpi-words); the picture
+   stands in for its waveform. */
+.media-preview-item.nf-has-cover .mpi-face-audio,
+.media-preview-item.nf-has-cover .mpi-face-audio .llmk-audio { background: transparent; }
+.media-preview-item.nf-has-cover .mpi-face-audio .llmk-wave,
+.media-preview-item.nf-has-cover .mpi-face-audio .llmk-audio-ic { display: none; }
+/* A link and an object too (owner 12-03): the cover stands in for the
+   page's own picture or the object's emoji; the words sit at the foot. */
+.media-preview-item.nf-has-cover .mpi-face-link .mpi-link-img { display: none; }
+.media-preview-item.nf-has-cover .mpi-face-link .mpi-link-txt { padding: 6px 8px 7px; }
+.media-preview-item.nf-has-cover .mpi-face-obj .llo { background: transparent; border: 0; }
+.media-preview-item.nf-has-cover .mpi-face-obj .llo-emo,
+.media-preview-item.nf-has-cover .mpi-face-obj .llo-cimg { display: none; }
+.media-preview-item.nf-has-cover .mpi-block-object {
+    background: transparent; justify-content: flex-end; align-items: flex-start; text-align: left;
+}
+.media-preview-item.nf-has-cover .mpi-block-object .mpi-block-icon { display: none; }
+.media-preview-item.nf-has-cover .mpi-block-object .mpi-block-cap { text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.nf-open-body { padding: 8px 10px 10px; overflow-y: auto; min-height: 0; }
+
+/* The passage editor fills what is LEFT of the card, which is not a fraction
+   of the viewport: the card is 62dvh in composer mode and resizable by the
+   grip, and above the editor sit a strip, a header and a heading field whose
+   heights are all conditional. 34vh measured 287px inside a 400px body and
+   put the last 220px of the textarea below the fold. _nfFitEditor() measures
+   and sets the height; these are the floor and the fallback if it cannot. */
+body.nm-lib #noteText {
+    min-height: 96px !important; height: 22vh; resize: none !important;
+}
+body.nm-lib #nmTextTitle { display: block; }
+#nmTextTitle {
+    width: 100%; box-sizing: border-box; padding: 9px 12px;
+    border: 1.5px solid var(--ll-field-border, #e5e7eb); border-radius: 10px;
+    font-size: 13px; font-weight: 600; margin-bottom: 6px; display: none;
+    background: var(--ll-field, #fff); color: var(--ll-paper, #111827);
+    font-family: inherit;
+}
+
+/* ── The + button, and its wheel ───────────────────────────────────────────
+   The fourth user of the arc engine. The button is static markup so the
+   engine binds it on DOMContentLoaded; it carries no inline onclick, because
+   the engine's click-swallow eats one on every commit path, tap included.   */
+#nfAddBtn { touch-action: none; user-select: none; -webkit-user-select: none; }
+#nfAddBtn.llf-armed { transform: scale(.94); }
+
+/* Band. docs/z-index.md: the card sits at 4700 in composer mode and at 9000
+   outside it, so the wheel needs a number per band rather than one number
+   that is right in only one of them. 4750 stays under header.search-open
+   (4800); 9050 stays under the modals band (9997+).
+   Hidden by display, never opacity alone — tests_overlay_hiding_e2e greps
+   for exactly that. */
+#nfAddWheel { position: fixed; inset: 0; z-index: 9050; display: none; }
+/* The settings fan shares the ＋'s ground: same layer, same scrim, same rules
+   about being body-appended and built on open. */
+#nmSettingsWheel { position: fixed; inset: 0; z-index: 9050; display: none; }
+body.nm-composer #nmSettingsWheel { z-index: 4750; }
+#nmSettingsWheel.llf-on { display: block; background: rgba(2,3,6,.5); }
+body.nm-composer #nfAddWheel { z-index: 4750; }
+#nfAddWheel.llf-on { display: block; background: rgba(2,3,6,.5); }
+
+/* ── The way back ─────────────────────────────────────────────────────────── */
+.nf-legacy-link {
+    display: block; width: 100%; margin: 14px 0 4px; padding: 8px;
+    background: none; border: none; cursor: pointer;
+    font-size: 11.5px; color: var(--ll-paper-dim); text-decoration: underline;
+}
+
+/* ── The add row is one button now ─────────────────────────────────────────
+   Eight buttons asking "which kind?" before you have decided you want one is
+   the question the + button answers with a gesture. They stay in the DOM —
+   the + wheel triggers them by id, and the audio one becomes Stop while a
+   recording runs, which is the only time it has to be visible.             */
+body.nm-lib #mediaCameraBtn,
+body.nm-lib #mediaUploadLabel,
+body.nm-lib #mediaLinkBtn,
+body.nm-lib #mediaTextBtn,
+body.nm-lib #mediaPollBtn,
+body.nm-lib #mediaQuestionBtn,
+body.nm-lib #mediaFolderBtn { display: none !important; }
+body.nm-lib #recordAudioBtn { display: none !important; }
+body.nm-lib #recordAudioBtn.recording { display: inline-flex !important; }
+
+#nfAddBtn {
+    flex-shrink: 0; width: var(--nf-plus, var(--mpi-w, 88px)); height: var(--nf-plus, var(--mpi-h, 88px));
+    min-width: 44px; min-height: 44px;
+    border-radius: 10px; border: 1.5px dashed var(--ll-field-border, #d7dde6);
+    background: var(--ll-field, #fbfcfe); color: var(--ll-brass, #8b7355);
+    font-size: 24px; font-weight: 400; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .12s ease, border-color .12s ease;
+}
+#nfAddBtn:active { border-color: var(--ll-brass, #8b7355); }
+
+/* ── The settings tail ─────────────────────────────────────────────────────
+   Until the settings sheet lands (Stage 5) the note-level panels stay where
+   they are, below the library, folded. A rule, not a gap: the library is the
+   note and these are its configuration.                                    */
+body.nm-lib #nmSecOptions { margin-top: 14px !important; border-top: 1px solid var(--ll-field-border, #eceff3); padding-top: 10px !important; }
+
+/* ── The item being composed ───────────────────────────────────────────────
+   A tile in the strip, last, so it sits directly left of the ＋ that asked
+   for it — the library shows what the note will contain, including the part
+   still being written. Dashed because it stands for a row that does not exist
+   yet; for an upload it IS the picker. Tap-only: nothing in this app reads
+   dataTransfer.files, and a drop target you cannot drop on is worse than
+   none.                                                                     */
+#nfEmptyItem {
+    position: relative; display: none; flex-shrink: 0;
+    /* The real tile's box, exactly: --mpi-w of picture plus a --mpi-bar
+       footer, inside a 2px border each side. Three boxes from one set of
+       numbers, so the strip does not resize as the photo arrives. */
+    width:  calc(var(--mpi-w, 88px) + 4px);
+    height: calc(var(--mpi-h, 88px) + var(--mpi-bar, 36px) + 4px);
+    box-sizing: border-box;
+    flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    border: 1.5px dashed var(--ll-brass, #b9a074); border-radius: 12px;
+    background: var(--ll-field, #fbfcfe); color: var(--ll-paper, #6b7280);
+    cursor: pointer; text-align: center; user-select: none; -webkit-user-select: none;
+    transition: border-color .12s ease, background .12s ease;
+}
+#nfEmptyItem:active,
+#nfEmptyItem:focus-visible { background: rgba(185,160,116,.10); outline: none; }
+#nfEmptyIcon  { font-size: 26px; line-height: 1; }
+#nfEmptyLabel { font-size: 10.5px; font-weight: 700; letter-spacing: .01em; }
+/* Small, cornered and quiet: putting the item away is the rarer intent, and
+   the tile's whole face is the tap target for the common one. */
+#nfEmptyX {
+    position: absolute; top: 1px; right: 2px;
+    background: none; border: none; cursor: pointer;
+    font-size: 11px; line-height: 1; padding: 3px 4px;
+    color: var(--ll-paper, #9ca3af); opacity: .55;
+}
+#nfEmptyX:hover { opacity: 1; }
+
+/* ── The new-note button's wheel ───────────────────────────────────────────
+   Map-chrome band, beside the engine's own three (docs/z-index.md: the arc
+   layer sits at 4510, above #mapFabStack's 902 and the map furniture it fans
+   over). Hidden by display, never opacity alone — tests_overlay_hiding_e2e
+   greps for exactly that.                                                   */
+#nnAddWheel { position: fixed; inset: 0; z-index: 4510; display: none; }
+#nnAddWheel.llf-on { display: block; background: rgba(2,3,6,.5); }
+/* The ＋ button it fanned from is the bottom bar's Post slot now (10-31),
+   whose touch-action and user-select live with .llb-slot in hud.css; a hold
+   on the map is what still opens this wheel. */
+
+/* ── The item being entered is a CARD, not a thumb ─────────────────────────
+   The pending tile grows into a large card, in its own slot in the strip,
+   and the entry interface moves inside it: the editor for a passage, a poll,
+   a question or a link; the picker's face for a photo; the recorder's own
+   controls for audio. The thumbs stay 88px beside it and scroll with it.
+
+   The markup comment beside #mediaLinkRow records why this was NOT done
+   before: editors inside the strip were flex items in a horizontally
+   scrolling row, so opening one parked the field off to the right, half
+   visible. That is a scroll problem, not a layout one, and it is answered
+   here — the card is sized to fit the viewport (86vw, never wider than 340),
+   it carries scroll-snap-align, and _nfCardReveal scrolls it into view the
+   moment it opens. A card that cannot be fully seen is the defect; a card
+   that is scrolled to is the design.                                        */
+body.nm-lib #mediaPreviewStrip {
+    align-items: flex-start;              /* thumbs at the top beside a tall card */
+    scroll-snap-type: x proximity;
+    /* overflow-x:auto computes overflow-y to auto as well, so a card one pixel
+       taller than the row it is in would put a scrollbar INSIDE the strip and
+       scroll the library vertically. The card is sized from the same geometry
+       _nfFitEditor uses, so it fits by construction; this makes a rounding
+       error a clipped hairline rather than a second scroller. */
+    overflow-y: hidden;
+}
+/* The library keeps the open card's height when the card is closed (owner,
+   11-17): it was the card that held the row open, so putting it away (✕,
+   or an upload taking its place) collapsed the area to the tiles' height,
+   or to the bare ＋ when the library was empty, and everything below
+   jumped up. Same value as #nfEmptyItem[data-open]'s height below. Not in
+   landscape with the keyboard up, where the thumbs are put away to make
+   room, nor while dragging, when every card shrinks to a thumb. */
+body.nm-lib:not(.nm-land-kb):not(.nm-dragging) #mediaPreviewStrip,
+body.nm-lib:not(.nm-land-kb):not(.nm-dragging) #mediaPreviewStrip.strip-empty {
+    min-height: max(220px, calc(var(--mpi-h, 88px) + var(--mpi-bar, 36px) + 4px));
+}
+/* A swipe lands on a whole card: each snaps to the start of the row. */
+body.nm-lib .media-preview-item,
+body.nm-lib .nf-evt-tile, body.nm-lib .nf-bk-tile, body.nm-lib .nf-thing-slot,
+body.nm-lib .media-folder-tile { scroll-snap-align: start; }
+body.nm-lib #nfAddBtn { scroll-snap-align: end; }
+
+body.nm-lib #nfEmptyItem[data-open] {
+    /* The room the pinned ＋ leaves, not the whole scrollport. A card as wide
+       as the strip cannot be seen AND have ＋ beside it: revealing one hides
+       the other, which is how a 335px card came to sit 139px off its own left
+       edge. Sized to fit beside the button, both are always usable and the
+       card never has to be scrolled to at all. */
+    width: calc(100% - var(--nf-plus, 88px) - 16px);
+    min-width: 200px; max-width: 340px;
+    /* A FIXED height (11-05), the tiles' own: --mpi-h of face plus the
+       --mpi-bar footer. Owner: "the media cards in the edit screen are
+       sometimes stretching out the note form, please keep scrolling within a
+       fixed card size". It was height:auto over a floor, so a poll with six
+       options, an event's fields or a booking's grew the card, the strip's row
+       grew with it, and the whole form stretched — worst when ✏️ Edit seeded
+       an editor with an existing item. +4px is the 2px border each side the
+       tiles (and the closed card above) carry, so the row is one height. The
+       editor scrolls inside now (below);
+       the card never moves. --nf-card-h is set only by _fit on a phone on its
+       side, where the card fills the body (landscape audit L4). */
+    height: var(--nf-card-h, max(220px, calc(var(--mpi-h, 88px) + var(--mpi-bar, 36px) + 4px)));
+    max-height: var(--nf-card-h, max(220px, calc(var(--mpi-h, 88px) + var(--mpi-bar, 36px) + 4px)));
+    overflow: hidden;
+    /* A floor, so every open card reads as the same object. A link's editor
+       is one field and a button — left to its content it came out 137px, half
+       the photo card beside it, and the library stopped looking like one set
+       of cards. Two thumbs plus the head is the shape the rest settle at. */
+    /* (Two 88px thumbs plus the head was this floor while tiles were thumbs;
+       a tile is a card now, so the floor is its own 220 or a card's height.) */
+    min-height: var(--nf-card-h, max(220px, calc(var(--mpi-h, 88px) + var(--mpi-bar, 36px) + 4px)));
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    /* 20px sides: the gutter its drag edges (.nf-card-edge) sit in, clear of
+       the fields. */
+    padding: 2px 20px 8px;
+    text-align: left;
+    scroll-snap-align: end;
+    cursor: default;
+    border-style: solid;
+    border-color: var(--ll-field-border, #e5e7eb);
+    background: var(--ll-field, #fff);
+}
+/* The head is the card's own now: it names the kind and carries the way out,
+   for every kind rather than only the ones with an editor. */
+body.nm-lib #nfEmptyItem[data-open] > #nfOpenHead { margin: 0 0 2px; flex: 0 0 auto; }
+body.nm-lib #nfEmptyItem[data-open] > #nfEmptyX { display: none; }
+
+/* The tile's own icon and label named it when it was a thumb. With an editor
+   in the card the head already says "📝 Text" a line above, so leaving them
+   on printed the kind twice. They stay in the DOM — the next file kind moves
+   them into its face and writes them again. */
+body.nm-lib #nfEmptyItem[data-open="editor"] > #nfEmptyIcon,
+body.nm-lib #nfEmptyItem[data-open="editor"] > #nfEmptyLabel { display: none; }
+
+/* The editor, moved in. These rows were full-width blocks under the strip;
+   inside the card they are the card's body and own its width, not the
+   sheet's. Their own horizontal padding goes — the card has padding. */
+body.nm-lib #nfEmptyItem[data-open="editor"] > #nmSecContent,
+body.nm-lib #nfEmptyItem[data-open="editor"] > #mediaLinkRow,
+body.nm-lib #nfEmptyItem[data-open="editor"] > #mediaPollRow,
+body.nm-lib #nfEmptyItem[data-open="editor"] > #mediaQuestionRow,
+body.nm-lib #nfEmptyItem[data-open="editor"] > #noteEventFields,
+body.nm-lib #nfEmptyItem[data-open="editor"] > #mediaObjectRow,
+body.nm-lib #nfEmptyItem[data-open="editor"] > #bkItemMount {
+    width: 100% !important; box-sizing: border-box;
+    padding: 0 !important; margin: 0 !important;
+    /* The card is a fixed size (11-05), so whatever its editor holds — six
+       poll options, an event's fields, a service's — scrolls HERE, under the
+       pinned head, rather than growing the card and stretching the form.
+       flex-basis 0 is what makes it take the card's leftover height instead of
+       its content's; min-height 0 lets it shrink below that content. */
+    flex: 1 1 0; min-height: 0;
+    overflow-x: hidden; overflow-y: auto;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+}
+
+/* ── A file kind's entry interface ─────────────────────────────────────────
+   A photo's content is its file, so its "editor" is the picker. The face is
+   the tap target — the whole card, as the tile was — drawn large enough to
+   read as the thing being made rather than as a placeholder.               */
+body.nm-lib #nfEmptyItem[data-open="file"] { cursor: pointer; }
+body.nm-lib #nfEmptyItem[data-open="file"] > .nf-face {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px;
+    /* It fills the fixed card (11-05) rather than sizing it: the card is
+       the tiles' height, which is already the shape the picture will have. */
+    flex: 1 1 0; min-height: 0;
+    border: 1.5px dashed var(--ll-brass, #b9a074); border-radius: 10px;
+    background: rgba(185,160,116,.06);
+    /* It holds a real file input over its whole area (iPhone, 11-17,
+       _nfFaceInput): a tap anywhere on it opens the picker. The card's 20px
+       side padding keeps it clear of the drag edges. */
+    position: relative; cursor: pointer;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none; user-select: none;
+}
+body.nm-lib #nfEmptyItem[data-open="file"] #nfEmptyIcon  { font-size: 40px; }
+body.nm-lib #nfEmptyItem[data-open="file"] #nfEmptyLabel { font-size: 13px; }
+/* The face's own file input: invisible, on top, the size of the box. */
+#nfEmptyItem .nf-face > input.nf-face-input {
+    display: block !important; position: absolute; inset: 0; z-index: 2;
+    width: 100%; height: 100%; margin: 0; padding: 0; border: 0;
+    opacity: 0; cursor: pointer; font-size: 16px;
+    -webkit-appearance: none; appearance: none;
+}
+/* Only while the card is a file card (an editor never shows the face). */
+#nfEmptyItem:not([data-open="file"]) .nf-face > input.nf-face-input { display: none !important; }
+.nf-face-hint {
+    font-size: 11.5px; font-weight: 600; color: var(--ll-paper, #9ca3af);
+}
+/* The recorder's own controls, moved in while an audio item is open — the
+   same button and the same timer the recorder already drives by id, because
+   a control that is rebuilt is a control whose handlers have to be found
+   again. They are hidden in library mode everywhere else. */
+body.nm-lib #nfEmptyItem #recordAudioBtn { display: inline-flex !important; }
+body.nm-lib #nfEmptyItem #recordingStatus { display: flex !important; }
+body.nm-lib #nfEmptyItem .nf-rec {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+
+/* ── ＋ stays put ──────────────────────────────────────────────────────────
+   The card is 86vw inside a ~350px scroller, so it pushes ＋ off the right
+   edge — and ＋ is not an item, it is the control that makes them. Measured
+   with a passage card open, the button sat at x 323–411 in a 390px viewport
+   with its right half past the strip's edge, which is also what broke its
+   wheel: the arc engine builds the fan from the anchor's rect and clamps
+   spokes to the viewport, so an anchor half off-screen stacked link and poll
+   on top of audio at x=353 and left two of the eight unhittable.
+
+   Sticky pins it to the scrollport's right edge: always visible, always in
+   the same place, so the fan is the same fan however far the library has
+   been scrolled. The cards slide under it, which is why it carries the
+   sheet's own background rather than sitting transparent over them.        */
+body.nm-lib #mediaAddBtns {
+    position: sticky; right: 0; z-index: 2;
+    /* The sheet's own colour, so a card sliding under ＋ disappears into the
+       form rather than behind a white block — #noteModal paints --ll-panel,
+       and in HUD mode that sits over a textured sheet, which a flat white
+       would have cut a hole in. Plain dark mode overrides it below, the way
+       it overrides the modal itself. */
+    background: var(--ll-panel, #fff);
+    box-shadow: -10px 0 12px -6px rgba(0,0,0,.10);
+    padding-left: 6px; margin-left: 2px;
+    align-self: stretch; display: flex; align-items: flex-start;
+}
+/* …and at the right edge in EVERY state, not only once the row overflows
+   (owner, 11-17). Sticky pins it only when there is something to scroll;
+   an empty library centred ＋ (index.html's .strip-empty) and a short one
+   left it just after the last tile — and its wheel, built to fan left from
+   the right edge, came out crammed into the left half. margin-left:auto
+   takes up the slack, so the fan always opens from the same place. */
+body.nm-lib #mediaAddBtns { margin-left: auto; }
+body.nm-lib #mediaPreviewStrip.strip-empty { justify-content: flex-start; padding-right: 0; }
+body.dark.nm-lib #mediaAddBtns { background: var(--ll-slate); }   /* what body.dark #noteModal paints */
+/* ── Suggested kinds, under ＋ (owner, 10-31) ──────────────────────────────
+   ＋'s column stacks: the button on top, then up to three kinds the note
+   looks like it wants (note-form.js _nfSuggestKinds). Same width as ＋, so
+   the open card's calc(100% - --nf-plus - 16px) is untouched. A short row
+   (landscape) drops chips from the bottom: they wrap into a second column
+   that the column's own width hides, so none is ever half-drawn.           */
+body.nm-lib #mediaAddBtns { flex-direction: column; flex-wrap: nowrap; gap: 6px; }
+body.nm-lib #nfSuggest {
+    display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start;
+    gap: 6px; width: var(--nf-plus, 56px); flex: 1 1 0; min-height: 0; overflow: hidden;
+}
+body.nm-lib #nfSuggest:empty { display: none; }
+/* Tap-only inside the form (11-04, owner on an iPhone: "often insensitive").
+   Without this a quick second tap — what a finger does after a first that
+   showed nothing — is Safari's double-tap-to-zoom, not a click. */
+body.nm-lib #noteModal, body.nm-lib .nf-sug { touch-action: manipulation; }
+body.nm-lib .nf-sug {
+    width: var(--nf-plus, 56px); min-height: 44px; flex-shrink: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 4px 2px; box-sizing: border-box; cursor: pointer;
+    border-radius: 10px; border: 1px solid var(--ll-panel-border, #e5e7eb);
+    background: var(--ll-field, #fbfcfe); color: var(--ll-paper, #374151);
+    font-family: inherit; touch-action: manipulation;
+    transition: transform .12s ease, border-color .12s ease;
+}
+body.nm-lib .nf-sug:active { transform: scale(.94); border-color: var(--ll-brass, #8b7355); }
+body.nm-lib .nf-sug:hover { border-color: var(--ll-brass, #8b7355); }
+body.nm-lib .nf-sug-i { font-size: 18px; line-height: 1; }
+body.nm-lib .nf-sug-w {
+    font-size: 9.5px; font-weight: 700; line-height: 1.1; letter-spacing: .01em;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* Dragging shrinks the library to thumbs; the suggestions step aside. */
+body.nm-lib.nm-dragging #nfSuggest { display: none; }
+/* …and revealing the card must not park it UNDER that button. */
+body.nm-lib #nfEmptyItem[data-open] { scroll-margin-right: calc(var(--nf-plus, 88px) + 8px); }
+
+
+/* ── One screen (owner, 09-29) ───────────────────────────────────────────────
+   The form keeps what you write: header, item card, a row of summary chips,
+   the place row. Every setting is a panel over the card (#nfPanelHost), opened
+   from ⚙'s menu (each row saying what it is set to) or from its chip. */
+body.nm-lib.nm-composer #nmSecOptions:not(.nf-in-panel),
+body.nm-lib.nm-composer #nmSecDetails:not(.nf-in-panel),
+body.nm-lib.nm-composer #nmSecTime:not(.nf-in-panel),
+body.nm-lib.nm-composer #nmSecComments:not(.nf-in-panel),
+body.nm-lib.nm-composer #nmSecSelling:not(.nf-in-panel),
+body.nm-lib.nm-composer #nmSecContract:not(.nf-in-panel),
+body.nm-lib.nm-composer #nmDraftsBar:not(.nf-in-panel),
+body.nm-lib.nm-composer #nmLineChip:not(.nf-in-panel),
+body.nm-lib.nm-composer #nmTplIntro,
+body.nm-lib.nm-composer #nfLegacyLink { display: none !important; }
+/* Tighter chips under the library (owner 12-04): less height for the card. */
+body.nm-lib.nm-composer #nfSummary { padding: 4px 0 0; gap: 5px; }
+body.nm-lib.nm-composer #nfSummary .nf-chip { padding: 4px 10px; }
+body.nm-lib.nm-composer #nfSummary .nf-chip-aud { padding: 0 5px 0 9px; }
+body.nm-lib.nm-composer #nfSummary .nf-aud-sel { padding-top: 4px; padding-bottom: 4px; }
+/* The 40px of padding under the last row was scroll room for a form that no
+   longer scrolls. */
+body.nm-lib.nm-composer #noteModal .nm-body { padding-bottom: 6px; }
+
+body.nm-lib #nfSummary {
+    order: 3; flex-shrink: 0; display: flex; gap: 6px; align-items: center;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+    padding: 6px 0 2px; margin: 0;
+}
+body.nm-lib #nfSummary::-webkit-scrollbar { display: none; }
+body.nm-lib #nfSummary .nf-chip {
+    flex-shrink: 0; max-width: 72vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    border: 1px solid rgba(127,127,127,.38); border-radius: 17px; background: transparent; color: inherit;
+    padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+body.nm-lib #nfSummary .nf-chip-aud { border-color: rgba(124,58,237,.55); }
+/* An unset setting: its name, dim and dashed, one tap from its panel. */
+body.nm-lib #nfSummary .nf-chip-unset { opacity: .6; font-weight: 600; border-style: dashed; }
+
+body.nm-lib #nfPanelHost {
+    position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column;
+    background: var(--ll-panel, #fff); color: inherit; border-radius: inherit;
+}
+body.nm-lib #nfPanelHost[hidden] { display: none; }
+body.dark.nm-lib #nfPanelHost { background: var(--ll-slate); }
+body.nm-lib #nfPanelHost .nf-panel-hdr {
+    flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    border-bottom: 1px solid rgba(127,127,127,.25);
+}
+body.nm-lib #nfPanelHost .nf-panel-title { flex: 1; min-width: 0; text-align: center; font-weight: 800; font-size: 15px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.nm-lib #nfPanelHost .nf-panel-back,
+body.nm-lib #nfPanelHost .nf-panel-done {
+    border: none; background: none; color: inherit; font-weight: 700; font-size: 14px; cursor: pointer; padding: 6px 8px;
+}
+body.nm-lib #nfPanelHost .nf-panel-done { color: #0d9488; }
+/* Item mode (11-29): the open item's editor in the sheet. Its own header's ✕
+   is the sheet's ✕ now; the card-only furniture stays out of it. */
+body.nm-lib #nfPanelHost.nf-item-mode .nf-panel-back { font-size: 18px; line-height: 1; }
+body.nm-lib #nfPanelHost.nf-item-mode #nfOpenClose { display: none; }
+body.nm-lib #nfPanelHost.nf-item-mode .nf-open-hd { border-bottom: none; margin: 2px 0 6px; }
+body.nm-lib #nfPanelHost.nf-item-mode .nf-open-kind { display: none; }
+body.nm-lib #nfPanelHost.nf-item-mode #bkItemMount,
+body.nm-lib #nfPanelHost.nf-item-mode #noteEventFields,
+body.nm-lib #nfPanelHost.nf-item-mode #mediaPollRow,
+body.nm-lib #nfPanelHost.nf-item-mode #mediaQuestionRow,
+body.nm-lib #nfPanelHost.nf-item-mode #mediaObjectRow { max-height: none !important; overflow: visible !important; }
+body.nm-lib #nfPanelHost .nf-panel-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 14px 14px; }
+body.nm-lib #nfPanelHost .nf-set-row {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: none; background: none;
+    color: inherit; padding: 10px 4px; border-bottom: 1px solid rgba(127,127,127,.18); cursor: pointer;
+}
+body.nm-lib #nfPanelHost .nf-set-ic { font-size: 20px; width: 28px; text-align: center; flex-shrink: 0; }
+body.nm-lib #nfPanelHost .nf-set-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+body.nm-lib #nfPanelHost .nf-set-lbl { font-weight: 800; font-size: 14px; }
+body.nm-lib #nfPanelHost .nf-set-sum { font-size: 12px; opacity: .6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.nm-lib #nfPanelHost .nf-set-on .nf-set-sum { opacity: 1; color: #0d9488; font-weight: 700; }
+body.nm-lib #nfPanelHost .nf-set-chev { opacity: .45; font-size: 18px; }
+/* A section in a panel is the panel's content: its own fold header goes, its
+   body shows, and it sits flush. */
+body.nm-lib .nf-in-panel { display: block !important; border: none !important; margin: 0 !important; box-shadow: none !important; background: none !important; }
+body.nm-lib .nf-in-panel > .nm-sec-panel-hdr { display: none !important; }
+body.nm-lib .nf-in-panel > .nm-sec-panel-body { display: block !important; padding-left: 0 !important; padding-right: 0 !important; }
+
+/* The sheet's colour is translucent by design (the card is glass over the
+   map), so a panel laid on the form would show the form through it. While a
+   panel is up, the form under it steps out of sight instead; the panel then
+   reads as the card itself. */
+body.nm-lib.nf-panel-up #noteModal > .nm-hdr,
+body.nm-lib.nf-panel-up #noteModal > .nm-body,
+body.nm-lib.nf-panel-up #noteModal > #nmPlaceRow,
+body.nm-lib.nf-panel-up #noteModal > #nmPlaceSearchWrap { visibility: hidden; }
+
+/* The audience chip is a real picker: the select wears the chip. */
+body.nm-lib #nfSummary .nf-chip-aud { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px 0 10px; }
+body.nm-lib #nfSummary .nf-aud-sel {
+    -webkit-appearance: none; appearance: none; border: none; background: transparent; color: inherit;
+    font: inherit; font-weight: 800; padding: 7px 18px 7px 2px; cursor: pointer; outline: none;
+    field-sizing: content;   /* as wide as the word chosen, not "Friends of friends" */
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 9px) 55%, calc(100% - 5px) 55%; background-size: 4px 4px; background-repeat: no-repeat;
+}
+body.nm-lib #nfSummary .nf-aud-sel:focus-visible { outline: 2px solid rgba(124,58,237,.6); border-radius: 8px; }
+body.nm-lib #nfSummary .nf-aud-sel option { color: #111827; background: #fff; }
+body.nm-lib #nfSummary .nf-chip-aud-more { opacity: .75; font-weight: 600; }
+body.nm-lib #nfSummary .nf-chip-aud-more.nf-chip-set { opacity: 1; font-weight: 700; color: var(--ll-brass); }
+/* Only here / No location: one-tap switches. Off reads as a dim option, on
+   as a set fact — the same two states the other chips already use. */
+body.nm-lib #nfSummary .nf-chip-tog { opacity: .7; font-weight: 600; }
+body.nm-lib #nfSummary .nf-chip-tog.nf-chip-on { opacity: 1; font-weight: 800; color: #0f766e; box-shadow: inset 0 0 0 1.5px currentColor; }
+
+/* The chips sit right under the library (owner, 09-30): the media section's
+   own bottom margin, padding and its empty folder rows were 56px of air
+   between the card and them. */
+body.nm-lib.nm-composer #nmSecMedia,
+body.nm-lib.nm-composer #nmSecMediaBody,
+body.nm-lib.nm-composer #nmSecMedia .nm-media-sec { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+body.nm-lib.nm-composer #nmSecMedia { border-bottom: 0 !important; }
+body.nm-lib.nm-composer #mediaFolders:empty,
+body.nm-lib.nm-composer #mediaFolderBar:empty { display: none !important; }
+
+/* …and the media section stretched to fill the body's spare height, which
+   is what put the chips 56px down. It takes its own height; any spare room
+   falls below the chips, not between the card and them. */
+body.nm-lib.nm-composer #nmSecMedia { flex: 0 0 auto !important; min-height: 0 !important; }
+
+/* ── An event is an item ───────────────────────────────────────────────────
+   Shown as one — a tile per event in the strip, a card to enter one in — and
+   stored where events have always been stored (NoteEvent, via the multi-event
+   editor). The card holds #noteEventFields, moved in, narrowed to the one
+   event it is about; the Time panel no longer offers events at all, because
+   the library is their door now. */
+body.nm-lib #noteEventSection { display: none !important; }
+/* #noteEventFields' size and scroll are the card's (the editor rule under
+   "The editor, moved in", with every other tenant). */
+body.nm-lib #nfEmptyItem #evtCardList > .evt-card.nf-evt-off,
+body.nm-lib #nfEmptyItem .evt-card-hdr,
+body.nm-lib #nfEmptyItem .evt-add-slot-btn { display: none !important; }
+/* The library card is already the card: the event's own border, tint and
+   fixed width would draw a second card inside it. */
+body.nm-lib #nfEmptyItem #evtCardList > .evt-card {
+    min-width: 0; max-width: none; border: none; background: none; padding: 0;
+}
+/* One screen, no scroll: the editor was laid out for a 280px card in a
+   panel of its own, where the date wrapped beside the photo button and the
+   two chips stacked — 360px of card in a 371px body. In here each row is one
+   line. The chips keep a 36px target: the global 44px floor is for buttons
+   standing alone, and it wins on specificity (its :not(#id) chain), hence
+   !important here. */
+body.nm-lib #nfEmptyItem .evt-card { gap: 6px; }
+body.nm-lib #nfEmptyItem .evt-card-desc { min-height: 0; height: 44px; }
+body.nm-lib #nfEmptyItem .evt-card-when { flex-wrap: nowrap; }
+body.nm-lib #nfEmptyItem .evt-card-when-btn {
+    min-width: 0; padding: 7px 10px; min-height: 36px !important;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body.nm-lib #nfEmptyItem .evt-card-photo,
+body.nm-lib #nfEmptyItem .evt-card-photo-thumb {
+    width: 36px; height: 36px; min-width: 36px !important; min-height: 36px !important;
+}
+body.nm-lib #nfEmptyItem .evt-card-chips { flex-wrap: nowrap; }
+body.nm-lib #nfEmptyItem .evt-card-chip {
+    flex: 1 1 0; min-width: 0 !important; min-height: 36px !important; justify-content: center; padding: 5px 8px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.nf-evt-tile, .nf-bk-tile {
+    position: relative; flex-shrink: 0; box-sizing: border-box;
+    /* The media tile's box, from the same numbers as #nfEmptyItem. */
+    width:  calc(var(--mpi-w, 88px) + 4px);
+    height: calc(var(--mpi-h, 88px) + var(--mpi-bar, 36px) + 4px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; padding: 6px 5px; overflow: hidden;
+    border: 2px solid #bbf7d0; border-radius: 10px; background: #f7fef9;
+    cursor: pointer; text-align: center; user-select: none; -webkit-user-select: none;
+    scroll-snap-align: end;
+}
+.nf-evt-tile:focus-visible, .nf-bk-tile:focus-visible { outline: 2px solid #16a34a; outline-offset: 1px; }
+.nf-evt-pic { width: 100%; height: calc(var(--mpi-h, 120px) * .55); object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+.nf-evt-ic { font-size: 34px; line-height: 1; }
+.nf-evt-when { font-size: 12px; font-weight: 800; color: #15803d; line-height: 1.2; }
+.nf-evt-name {
+    font-size: 14px; font-weight: 700; line-height: 1.25; color: var(--ll-paper, #374151);
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    word-break: break-word;
+}
+.nf-evt-x {
+    position: absolute; top: 1px; right: 2px; background: none; border: none; cursor: pointer;
+    font-size: 11px; line-height: 1; padding: 3px 4px; color: var(--ll-paper, #6b7280); opacity: .6;
+    min-width: 0; min-height: 0;
+}
+.nf-evt-x[data-arm] {
+    opacity: 1; color: #fff; background: #dc2626; border-radius: 6px; font-weight: 800; font-size: 10px;
+}
+body.dark .nf-evt-tile, body.dark .nf-bk-tile { background: #10231a; border-color: #1f5135; }
+body.dark .nf-evt-when { color: #4ade80; }
+body.dark .nf-evt-name { color: var(--ll-paper); }
+/* A service (10-19) borrows the event tile's box, in booking violet. */
+.nf-bk-tile { border-color: color-mix(in srgb, var(--ll-brass) 45%, transparent); background: #faf8ff; }
+.nf-bk-tile .nf-evt-when { color: var(--ll-brass); }
+body.dark .nf-bk-tile { background: #1e1b4b; border-color: var(--ll-brass); }
+body.dark .nf-bk-tile .nf-evt-when { color: var(--ll-brass); }
+
+/* ── An object a template asks about (10-02) ────────────────────────────────
+   A slot, not an item: dashed like the pending card, because nothing is saved
+   until it is answered. Same box as every tile in the strip. */
+.nf-thing-slot {
+    position: relative; flex-shrink: 0; box-sizing: border-box;
+    width:  calc(var(--mpi-w, 88px) + 4px);
+    height: calc(var(--mpi-h, 88px) + var(--mpi-bar, 36px) + 4px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; padding: 6px 5px; overflow: hidden;
+    border: 1.5px dashed var(--ll-brass, #b9a074); border-radius: 12px;
+    background: var(--ll-field, #fbfcfe); color: var(--ll-paper, #374151);
+    cursor: pointer; text-align: center; user-select: none; -webkit-user-select: none;
+    scroll-snap-align: end;
+}
+.nf-thing-slot:focus-visible { outline: 2px solid var(--ll-brass, #b9a074); outline-offset: 1px; }
+.nf-slot-ic { font-size: 34px; line-height: 1; }
+.nf-slot-name {
+    font-size: 11px; font-weight: 700; line-height: 1.25;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    word-break: break-word;
+}
+.nf-slot-hint { font-size: 10px; font-weight: 600; opacity: .65; }
+
+/* ── Drag from the edges; thumbs while dragging (10-24) ──────────────────────
+   Owner: "due to width of card + size of new button, it's hard to see where
+   cards are dragged … make them draggable from the edges of the card". Each
+   tile's side edges (and the open card's) pick it up; the footer ⠿ still
+   does. The middle of a card still swipes the strip. */
+body:not(.nm-lib) .mpi-edge,
+body.nm-lib #nfEmptyItem:not([data-open]) > .nf-card-edge { display: none; }
+body.nm-lib .media-preview-item > .mpi-edge,
+body.nm-lib #nfEmptyItem[data-open] > .nf-card-edge {
+    display: block; position: absolute; top: 0; bottom: var(--mpi-bar, 36px);
+    width: 18px; z-index: 5; cursor: grab;
+    /* pan-x (11-16): a swipe that starts on an edge scrolls the strip; holding
+       still for a moment grabs the tile (index.html, _EDGE_HOLD_MS). */
+    touch-action: pan-x; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+/* The card has no footer, and its head carries the ✕: its edges run between. */
+body.nm-lib #nfEmptyItem[data-open] > .nf-card-edge { top: 40px; bottom: 6px; }
+body.nm-lib .mpi-edge-l { left: 0; }
+body.nm-lib .mpi-edge-r { right: 0; }
+/* A pill of the grip's dots, on a light ground so it reads over a photo. */
+body.nm-lib .mpi-edge::before {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    width: 6px; height: 30px; transform: translate(-50%, -50%); border-radius: 3px;
+    background: radial-gradient(circle, var(--ll-brass, #8b7355) 1.1px, transparent 1.3px) center / 6px 6px repeat-y,
+                rgba(255, 255, 255, .72);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .06);
+    opacity: .7; transition: opacity .12s ease, height .12s ease;
+}
+body.dark.nm-lib .mpi-edge::before {
+    background: radial-gradient(circle, var(--ll-brass, #c8a96e) 1.1px, transparent 1.3px) center / 6px 6px repeat-y,
+                rgba(15, 23, 42, .7);
+}
+body.nm-lib .mpi-edge:hover::before, body.nm-lib .mpi-edge:active::before { opacity: 1; height: 44px; }
+body.nm-lib .mpi-edge.mpi-edge-ready::before { opacity: 1; height: 56px; width: 8px; }
+/* More items off to a side (11-16, _nfStripEdges): the strip fades there. The
+   right fade ends before the pinned ＋, which must stay fully visible. */
+body.nm-lib #mediaPreviewStrip.nf-more-l {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 32px);
+            mask-image: linear-gradient(to right, transparent 0, #000 32px);
+}
+body.nm-lib #mediaPreviewStrip.nf-more-r {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--nf-fade-at, 64px) - 48px), transparent calc(100% - var(--nf-fade-at, 64px) - 10px), #000 calc(100% - var(--nf-fade-at, 64px) - 10px));
+            mask-image: linear-gradient(to right, #000 calc(100% - var(--nf-fade-at, 64px) - 48px), transparent calc(100% - var(--nf-fade-at, 64px) - 10px), #000 calc(100% - var(--nf-fade-at, 64px) - 10px));
+}
+body.nm-lib #mediaPreviewStrip.nf-more-l.nf-more-r {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 calc(100% - var(--nf-fade-at, 64px) - 48px), transparent calc(100% - var(--nf-fade-at, 64px) - 10px), #000 calc(100% - var(--nf-fade-at, 64px) - 10px));
+            mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 calc(100% - var(--nf-fade-at, 64px) - 48px), transparent calc(100% - var(--nf-fade-at, 64px) - 10px), #000 calc(100% - var(--nf-fade-at, 64px) - 10px));
+}
+body.nm-lib.nm-dragging #mediaPreviewStrip { -webkit-mask-image: none; mask-image: none; }
+/* A recording's play button would sit under the left edge. */
+body.nm-lib .mpi-face-audio > audio { width: calc(100% - 40px); margin: 6px 20px; }
+
+/* While anything is dragged, every card is a thumb (the same variables every
+   tile, face and placeholder sizes from), so 3–4 are in view and the landing
+   spot can be seen. Snapping is off so the edge scroll is not fought. */
+body.nm-lib.nm-dragging,
+body.nm-lib.nm-land.nm-dragging { --mpi-w: 104px; --mpi-h: 78px; }
+body.nm-lib.nm-dragging #mediaPreviewStrip,
+body.nm-lib.nm-dragging .media-folder-items { scroll-snap-type: none !important; }
+body.nm-lib.nm-dragging .mpi-edge { display: none !important; }
+body.nm-lib.nm-dragging .mpi-face { padding: 6px 7px; gap: 3px; }
+body.nm-lib.nm-dragging .mpi-face-h { font-size: 11px; -webkit-line-clamp: 4; padding-right: 0; }
+body.nm-lib.nm-dragging .mpi-face-h ~ .mpi-face-body,
+body.nm-lib.nm-dragging .mpi-face-opt, body.nm-lib.nm-dragging .mpi-face-more,
+body.nm-lib.nm-dragging .mpi-face-ans, body.nm-lib.nm-dragging .mpi-face-foot,
+body.nm-lib.nm-dragging .mpi-face-k, body.nm-lib.nm-dragging .mpi-link-txt small,
+body.nm-lib.nm-dragging .mpi-face-audio > audio { display: none; }
+body.nm-lib.nm-dragging .mpi-face-body { font-size: 10px; }
+body.nm-lib.nm-dragging .mpi-link-txt { padding: 3px 5px; }
+body.nm-lib.nm-dragging .mpi-link-txt b { font-size: 10px; }
+body.nm-lib.nm-dragging .nf-evt-name { font-size: 10px; -webkit-line-clamp: 2; }
+body.nm-lib.nm-dragging .nf-evt-when { font-size: 9px; }
+body.nm-lib.nm-dragging .mpi-bar .mpi-tag,
+body.nm-lib.nm-dragging .mpi-bar .mpi-rm { font-size: 0; padding: 4px 6px; }
+body.nm-lib.nm-dragging .mpi-bar .mpi-tag::before { content: '✏️'; font-size: 12px; }
+body.nm-lib.nm-dragging .mpi-bar .mpi-rm::before  { content: '🗑'; font-size: 12px; }
+/* The card in hand is the insertion marker: the strip reorders live, so
+   where it sits is where it lands. Outlined inside its own box (the strip
+   clips anything drawn outside it). */
+body.nm-lib .media-preview-item.mpi-in-hand,
+body.nm-lib #nfEmptyItem.mpi-in-hand {
+    opacity: 1 !important;
+    outline: 2.5px dashed var(--ll-brass, #8b7355); outline-offset: -3px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .28);
+}
+/* The open card, while anything drags, is a thumb like the rest, named. */
+body.nm-lib.nm-dragging #nfEmptyItem[data-open] {
+    width: calc(var(--mpi-w) + 4px); min-width: 0; max-width: none;
+    height: calc(var(--mpi-h) + var(--mpi-bar, 36px) + 4px); min-height: 0;
+    padding: 0; overflow: hidden; position: relative;
+}
+body.nm-lib.nm-dragging #nfEmptyItem[data-open] > * { visibility: hidden; }
+body.nm-lib.nm-dragging #nfEmptyItem[data-open]::after {
+    content: attr(data-drag-label); position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    padding: 6px; font-size: 12px; font-weight: 700; color: var(--ll-paper, #374151);
+}
+
+/* ── A card's title and description, written on it (10-24) ─────────────────
+   Owner: "have that editable on the new large card and then the rest can be
+   edited with the current media edit form" — picked: a caption over the foot
+   of the picture. The fields are the item's own (index.html _llWireWords
+   saves them); ⚙ More opens the drawer for price, privacy, lock, download.
+   18px of side padding keeps the edge handles (.mpi-edge) clear of the text. */
+body:not(.nm-lib) .mpi-words { display: none; }
+body.nm-lib .mpi-worded .mpi-words {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+    display: flex; flex-direction: column; gap: 1px;
+    padding: 22px 20px 6px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, .62) 38%, rgba(0, 0, 0, .78));
+    cursor: text;
+}
+body.nm-lib .mpi-worded .mpi-words-t,
+body.nm-lib .mpi-worded .mpi-words-d {
+    display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 1px 2px;
+    border: 0; border-radius: 4px; background: transparent; color: #fff;
+    font-family: inherit; text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+    outline: none; -webkit-appearance: none; appearance: none;
+}
+body.nm-lib .mpi-worded .mpi-words-t { font-size: 14px; font-weight: 700; line-height: 1.3; }
+body.nm-lib .mpi-worded .mpi-words-d {
+    font-size: 13px; line-height: 1.35; resize: none; overflow-y: auto;
+    height: calc(2 * 1.35em + 2px); scrollbar-width: none;
+}
+/* The composer paints every field (#noteModal input:not(…) / textarea, with
+   !important and an id): a caption on a picture is not a form field, so it
+   answers with !important and two ids (:not(#_) is the second; it matches
+   everything). */
+body.nm-lib #noteModal .mpi-worded .mpi-words-t:not(#_),
+body.nm-lib #noteModal .mpi-worded .mpi-words-d:not(#_) {
+    background: transparent !important; color: #fff !important;
+    border: 0 !important; box-shadow: none !important; caret-color: #fff;
+}
+/* Phones set every textarea to 16px (index.html, mobile block) — the zoom
+   guard the viewport's maximum-scale=1 already gives; under a 14px title it
+   read as the bigger of the two. */
+body.nm-lib #noteModal .mpi-worded .mpi-words-d:not(#_) { font-size: 13px !important; }
+body.nm-lib #noteModal .mpi-worded .mpi-words-t:not(#_)::placeholder,
+body.nm-lib #noteModal .mpi-worded .mpi-words-d:not(#_)::placeholder { color: rgba(255, 255, 255, .74) !important; }
+body.nm-lib #noteModal .mpi-worded .mpi-words-t:not(#_):focus,
+body.nm-lib #noteModal .mpi-worded .mpi-words-d:not(#_):focus { background: rgba(255, 255, 255, .12) !important; }
+body.nm-lib .mpi-worded .mpi-words-t::placeholder,
+body.nm-lib .mpi-worded .mpi-words-d::placeholder { color: rgba(255, 255, 255, .72); font-weight: 400; }
+body.nm-lib .mpi-worded .mpi-words-t:focus,
+body.nm-lib .mpi-worded .mpi-words-d:focus { background: rgba(255, 255, 255, .12); }
+/* Room to write: the caption darkens and the description opens up. */
+body.nm-lib .mpi-worded .mpi-words:focus-within { background: rgba(0, 0, 0, .8); padding-top: 8px; }
+body.nm-lib .mpi-worded .mpi-words-d:focus { height: calc(6 * 1.35em + 2px); max-height: calc(var(--mpi-h) - 60px); }
+/* Saved: a check that shows for a moment. */
+body.nm-lib .mpi-worded .mpi-words-ok {
+    position: absolute; right: 22px; top: 6px; font-size: 12px; font-weight: 800;
+    color: #86efac; opacity: 0; pointer-events: none;
+}
+body.nm-lib .mpi-worded .mpi-words-ok.on { animation: nf-words-ok 1.6s ease forwards; }
+@keyframes nf-words-ok { 0% { opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+/* A recording's caption sits above its player. */
+body.nm-lib .media-preview-item.mpi-worded[data-media-type="audio"] .mpi-words { bottom: 44px; }
+/* The words are in the caption: the faces' own titles and the old chip step aside. */
+body.nm-lib .mpi-worded .thumb-title,
+body.nm-lib .mpi-worded .llmk-cap,
+body.nm-lib .mpi-worded .llmk-lp-cap,
+body.nm-lib .mpi-worded .mpi-link-txt b { display: none !important; }
+/* A plain link: its picture fills the card, its host a small chip at the top. */
+body.nm-lib .mpi-worded .mpi-link-txt {
+    position: absolute; top: 6px; left: 22px; max-width: 60%; z-index: 2;
+    padding: 2px 7px; border-radius: 5px; background: rgba(0, 0, 0, .55);
+}
+body.nm-lib .mpi-worded .mpi-link-txt small { color: #fff; }
+/* Price and food badges go to the top, clear of the caption. */
+body.nm-lib .mpi-worded .thumb-badge { top: 6px !important; bottom: auto !important; left: 22px !important; }
+body.nm-lib .mpi-worded .thumb-food  { top: 6px !important; bottom: auto !important; right: 44px !important; }
+body.nm-lib .mpi-worded[data-media-type="link"] .thumb-badge { top: 32px !important; }
+/* A thumb while dragging has no room for words. */
+body.nm-lib.nm-dragging .mpi-words { display: none !important; }

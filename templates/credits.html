@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c0e14">
+<title>Credits & Sources — LeelaMaps</title>
+<style>
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body {
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:#f8fafc; color:#1e293b; line-height:1.7;
+}
+.legal-header {
+    background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+    color:white; padding:40px 24px 32px;
+    text-align:center;
+}
+.legal-header .logo { font-size:28px; margin-bottom:8px; }
+.legal-header h1 { font-size:clamp(1.6rem,5vw,2rem); font-weight:800; margin-bottom:6px; }
+.legal-header p { opacity:.85; font-size:14px; }
+.legal-nav {
+    background:white; border-bottom:1px solid #e2e8f0;
+    padding:12px 24px; display:flex; align-items:center; gap:16px;
+    position:sticky; top:0; z-index:10;
+    flex-wrap:wrap;
+}
+.legal-nav a { color:#667eea; text-decoration:none; font-size:13px; font-weight:600; }
+.legal-nav a:hover { text-decoration:underline; }
+.legal-nav .sep { color:#cbd5e1; font-size:11px; }
+.legal-body {
+    max-width:740px; margin:0 auto; padding:40px 24px 80px;
+}
+.toc {
+    background:white; border:1px solid #e2e8f0; border-radius:16px;
+    padding:20px 24px; margin-bottom:40px;
+}
+.toc h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:#64748b; margin-bottom:12px; }
+.toc ol { padding-left:20px; }
+.toc li { margin-bottom:6px; }
+.toc a { color:#667eea; text-decoration:none; font-size:14px; }
+.toc a:hover { text-decoration:underline; }
+h2.sect {
+    font-size:18px; font-weight:800; color:#0f172a;
+    margin:40px 0 14px; padding-top:8px;
+    border-top:2px solid #e2e8f0;
+}
+h2.sect:first-of-type { border-top:none; margin-top:0; }
+h3 { font-size:15px; font-weight:700; color:#1e293b; margin:24px 0 10px; }
+p { margin-bottom:14px; font-size:15px; color:#334155; }
+ul, ol { padding-left:22px; margin-bottom:14px; }
+li { margin-bottom:6px; font-size:15px; color:#334155; }
+strong { color:#1e293b; }
+.highlight-box {
+    background:#faf5ff; border-left:4px solid #764ba2;
+    border-radius:0 12px 12px 0; padding:14px 18px; margin:16px 0;
+    font-size:14px; color:#4c1d95;
+}
+.back-link {
+    display:inline-flex; align-items:center; gap:6px;
+    color:#667eea; text-decoration:none; font-size:14px; font-weight:600;
+    margin-bottom:24px;
+}
+.back-link:hover { text-decoration:underline; }
+.source-entry {
+    background:white; border:1px solid #e2e8f0; border-radius:8px;
+    padding:16px 20px; margin-bottom:16px;
+}
+.source-entry h3 { margin-top:0; }
+.source-entry p { margin-bottom:8px; }
+.license { font-size:13px; color:#64748b; font-family:monospace; }
+footer.legal-footer {
+    text-align:center; padding:24px; font-size:13px; color:#94a3b8;
+    border-top:1px solid #e2e8f0;
+}
+footer.legal-footer a { color:#667eea; text-decoration:none; }
+</style>
+<link rel="stylesheet" href="{{ static_url('hud/hud-icon-sets.css') }}">
+<link rel="stylesheet" href="{{ static_url('hud/hud.css') }}">
+</head>
+<body>
+
+<div class="legal-header">
+    <div class="logo">🗺️</div>
+    <h1>Credits & Data Sources</h1>
+    <p>How we build LeelaMaps, and who we're grateful to</p>
+</div>
+
+<nav class="legal-nav">
+    <a href="/">← Back to map</a>
+    <span class="sep">|</span>
+    <a href="/terms">Terms of Service</a>
+    <span class="sep">|</span>
+    <a href="/privacy">Privacy Policy</a>
+    <span class="sep">|</span>
+    <a href="/guidelines">Posting Guidelines</a>
+    <span class="sep">|</span>
+    <a href="/delete-account">Delete Account</a>
+</nav>
+
+<div class="legal-body">
+
+<div class="toc">
+    <h2>Contents</h2>
+    <ol>
+        <li><a href="#mission">Our Mission</a></li>
+        <li><a href="#sources">Data Sources We Import</a></li>
+        <li><a href="#osm">OpenStreetMap</a></li>
+        <li><a href="#wikipedia">Wikipedia</a></li>
+        <li><a href="#fallingfruit">Falling Fruit</a></li>
+        <li><a href="#inaturalist">iNaturalist</a></li>
+        <li><a href="#calendars">Event Calendars</a></li>
+    </ol>
+</div>
+
+<h2 class="sect" id="mission">Our Mission</h2>
+
+<p>LeelaMaps is the free map for things near you — community notes, events, fundraisers, and local sharing. Every day, people use this platform to map food, libraries, safe spaces, handshake partners, skill swaps, and mutual aid. We believe that what people know about their own communities is valuable, and should stay in those communities.</p>
+
+<h3>How We Handle Money</h3>
+
+<p>LeelaMaps does not extract profit from our community. The small service fee on payments (currently 3%) covers the real costs of running the platform — servers, storage, payment processing, and the work of keeping the site reliable and safe. Any surplus is reinvested to support resource sharing and creation.</p>
+
+<p>We are committed to keeping LeelaMaps accessible and non-extractive. You can share notes and organize locally without paying. If you choose to use LeelaPay to receive money (for a fundraiser, ticket sale, or to sell something), you know the fee going to us upfront, and you know where it goes.</p>
+
+<h2 class="sect" id="sources">Data Sources We Import</h2>
+
+<p>LeelaMaps brings together information from the public, open communities listed below. Each of these projects shares their data under a license that allows us to use and re-share it — and we honour that by crediting them clearly and linking back to the original.</p>
+
+<div class="source-entry">
+    <h3 id="osm">🌍 OpenStreetMap</h3>
+    <p>The community-drawn map of the world. LeelaMaps imports fruit trees, historic sites, cultural landmarks, street art, and seed libraries from OpenStreetMap data — all places that matter to you and your neighbours.</p>
+    <p><strong>License:</strong> <span class="license">ODbL (Open Data Commons Open Database License)</span></p>
+    <p><strong>Attribution:</strong> Data © OpenStreetMap contributors</p>
+    <p><a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap copyright & license →</a></p>
+</div>
+
+<div class="source-entry">
+    <h3 id="wikipedia">📖 Wikipedia</h3>
+    <p>We import landmark and cultural site information from Wikipedia to enrich the map with descriptions and historical context.</p>
+    <p><strong>License:</strong> <span class="license">CC BY-SA 4.0 (Creative Commons Attribution-ShareAlike)</span></p>
+    <p><strong>Attribution:</strong> Text available under CC BY-SA 4.0; original contributors retain their attribution</p>
+    <p><a href="https://en.wikipedia.org/wiki/Wikipedia:Copyrights" target="_blank">Wikipedia copyright & license →</a></p>
+</div>
+
+<div class="source-entry">
+    <h3 id="fallingfruit">🍇 Falling Fruit</h3>
+    <p>A global map of foraging locations — fruit and nut trees, berry bushes, and edible plants on public land. Falling Fruit's community has mapped thousands of places where you can find real food growing freely near you.</p>
+    <p><strong>License:</strong> Sharealike (similar to OpenStreetMap's ODbL)</p>
+    <p><strong>Attribution:</strong> Each foraged location includes a link back to the original record on Falling Fruit's site</p>
+    <p><a href="https://www.fallingfruit.org/" target="_blank">Falling Fruit →</a></p>
+</div>
+
+<div class="source-entry">
+    <h3 id="inaturalist">🦋 iNaturalist</h3>
+    <p>A global community science project dedicated to documenting biodiversity. LeelaMaps imports wildlife observations — photos, species identifications, and location data contributed by citizen scientists worldwide — to show you the living things around you and help you participate in scientific observation.</p>
+    <p><strong>License:</strong> Per-photo CC licensing set by each observer (CC0, CC BY, CC BY-NC, CC BY-SA, and derivatives)</p>
+    <p><strong>Attribution:</strong> Each photo includes the observer's attribution and their chosen license, credited with the image</p>
+    <p><a href="https://www.inaturalist.org/" target="_blank">iNaturalist →</a></p>
+</div>
+
+<div class="source-entry">
+    <h3 id="calendars">📅 Community & Campus Event Calendars</h3>
+    <p>We import events from Visit Gainesville and the University of Florida's GatorConnect calendar so you can see what's happening in the community and on campus.</p>
+    <p><strong>License & Attribution:</strong> Imported with permission; each event links back to its original source</p>
+</div>
+
+<h2 class="sect">Thank You</h2>
+
+<p>LeelaMaps exists because of the generosity of the open communities listed above, and because of you — the people who use it to share what you know about your own neighbourhood. Every note, every event, every map update is an act of contribution to the place you live.</p>
+
+</div>
+
+<footer class="legal-footer">
+    <p><a href="/">📍 LeelaMaps</a> &nbsp;·&nbsp; <a href="/terms">Terms of Service</a> &nbsp;·&nbsp; <a href="/privacy">Privacy Policy</a> &nbsp;·&nbsp; <a href="/guidelines">Posting Guidelines</a> &nbsp;·&nbsp; <a href="/developers">Developers</a> &nbsp;·&nbsp; <a href="/import">Import places</a> &nbsp;·&nbsp; <a href="/delete-account">Delete Account</a></p>
+</footer>
+
+</body>
+</html>

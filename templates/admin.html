@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeelaMaps Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="{{ static_url('hud/hud-icon-sets.css') }}">
+<link rel="stylesheet" href="{{ static_url('hud/hud.css') }}">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f1f5f9; color: #1e293b; }
+
+/* ── Header ── */
+header { background: #0f172a; color: white; padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 8px rgba(0,0,0,0.3); }
+header h1 { margin: 0; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+header nav { display: flex; gap: 8px; align-items: center; }
+header nav a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 13px; padding: 5px 10px; border-radius: 6px; transition: background 0.15s; }
+header nav a:hover { background: rgba(255,255,255,0.1); color: white; }
+
+/* ── Layout ── */
+.container { max-width: 1280px; margin: 28px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 24px; }
+
+/* ── Stat cards ── */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+.stat-card { background: white; border-radius: 12px; padding: 18px 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+.stat-card .num { font-size: 32px; font-weight: 800; color: #0f172a; line-height: 1; }
+.stat-card .lbl { color: #94a3b8; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin-top: 4px; }
+.stat-card.red .num { color: #dc2626; }
+.stat-card.green .num { color: #16a34a; }
+
+/* ── Tabs: the page is five rooms, one open at a time ── */
+.atabs { position: sticky; top: 56px; z-index: 90; display: flex; gap: 4px; padding: 6px; margin: 0 -6px; background: #f1f5f9; overflow-x: auto; scrollbar-width: none; }
+.atabs::-webkit-scrollbar { display: none; }
+.atabs button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: none; border-radius: 9px; background: transparent; color: #475569; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.atabs button:hover { background: #e2e8f0; }
+.atabs button[aria-selected="true"] { background: white; color: #0f172a; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.atabs .tcount { min-width: 20px; padding: 1px 7px; border-radius: 10px; background: #dc2626; color: white; font-size: 11px; font-weight: 700; text-align: center; }
+.atabs .tcount:empty { display: none; }
+.section[data-tab]:not(.tab-on) { display: none; }
+
+/* ── Site switches, filed by topic ── */
+.fgroup { display: flex; flex-direction: column; gap: 8px; }
+.fgroup + .fgroup { margin-top: 14px; padding-top: 14px; border-top: 1px solid #f1f5f9; }
+.fgroup-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.fgroup-head h3 { margin: 0; font-size: 14px; color: #0f172a; }
+.fgroup-head .blurb { font-size: 12px; color: #64748b; flex: 1 1 240px; }
+.fgroup-head .sum { font-size: 11px; color: #94a3b8; font-weight: 600; white-space: nowrap; }
+
+/* ── Section card ── */
+.section { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); overflow: hidden; }
+.section-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid #f1f5f9; gap: 12px; flex-wrap: wrap; }
+.section-head h2 { margin: 0; font-size: 14px; font-weight: 700; color: #374151; }
+
+/* ── Search ── */
+.search-bar { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 320px; }
+.search-bar input { width: 100%; padding: 7px 12px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 13px; outline: none; background: #f8fafc; }
+.search-bar input:focus { border-color: var(--ll-brass, #fd9e02); background: white; }
+
+/* ── Bulk action bar ── */
+.bulk-bar { display: none; align-items: center; gap: 8px; padding: 10px 20px; background: #eff6ff; border-bottom: 1px solid #bfdbfe; flex-wrap: wrap; }
+.bulk-bar.visible { display: flex; }
+.bulk-count { font-size: 13px; font-weight: 600; color: #1d4ed8; }
+.bulk-btn { padding: 6px 14px; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+.bulk-btn:hover { opacity: 0.85; }
+.bulk-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.bulk-btn.danger  { background: #fee2e2; color: #dc2626; }
+.bulk-btn.warn    { background: #fef3c7; color: #b45309; }
+.bulk-btn.success { background: #dcfce7; color: #15803d; }
+.bulk-btn.cancel  { background: #f1f5f9; color: #64748b; }
+
+/* ── Table ── */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: #94a3b8; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 10px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+tr.selected td { background: #eff6ff; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafafa; }
+tr.selected:hover td { background: #dbeafe; }
+
+/* ── Checkbox ── */
+input[type=checkbox] { width: 15px; height: 15px; accent-color: var(--ll-brass, #fd9e02); cursor: pointer; }
+th.chk, td.chk { width: 36px; text-align: center; padding-right: 4px; }
+
+/* ── Badges ── */
+.badge { display: inline-block; padding: 2px 7px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-admin  { background: #e0e7ff; color: #4338ca; }
+.badge-banned { background: #fee2e2; color: #dc2626; }
+.badge-pro    { background: #fef3c7; color: #b45309; }
+
+/* ── Action buttons (per-row) ── */
+.act-btns { display: flex; gap: 5px; flex-wrap: nowrap; }
+.btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; border: none; cursor: pointer; white-space: nowrap; transition: opacity 0.15s; text-decoration: none; }
+.btn:hover { opacity: 0.8; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-danger  { background: #fee2e2; color: #dc2626; }
+.btn-warn    { background: #fef3c7; color: #b45309; }
+.btn-ok      { background: #dcfce7; color: #15803d; }
+.btn-neutral { background: #f1f5f9; color: #475569; }
+
+/* ── Truncate ── */
+.trunc { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mono { font-family: monospace; font-size: 12px; color: #64748b; }
+
+/* ── Toast ── */
+#adminToast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1e293b; color: white; padding: 10px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 4px 16px rgba(0,0,0,0.25); opacity: 0; transition: opacity 0.2s, transform 0.25s; z-index: 9999; white-space: nowrap; }
+#adminToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#adminToast.err { background: #dc2626; }
+
+/* ── Empty / loading ── */
+.empty { padding: 28px; text-align: center; color: #94a3b8; font-size: 13px; }
+
+/* ── Forms: a field is its caption over its input, so a wrap never splits them ── */
+.form-row { padding: 12px 20px; border-bottom: 1px solid #f1f5f9; display: flex; gap: 8px 10px; flex-wrap: wrap; align-items: flex-end; }
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.field > span { font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.field input, .field select { padding: 6px 10px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 13px; min-width: 0; width: 100%; background: white; }
+.field.grow { flex: 1 1 220px; }
+.field.n { width: 96px; }
+.field.xs { width: 64px; }
+.field.xs input { text-align: center; }
+.form-row .btn-primary { padding: 7px 14px; background: var(--ll-brass, #fd9e02); color: var(--ll-slate, #0c0e14); border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.form-row label.inline { font-size: 12px; color: #475569; display: flex; gap: 6px; align-items: center; padding-bottom: 7px; }
+td.mono, .coords { white-space: nowrap; }
+.url-cell { display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 2px; }
+.url-cell a { font-family: monospace; font-size: 12px; color: #475569; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 340px; display: inline-block; }
+.url-cell a:hover { text-decoration: underline; }
+
+/* ── Phones: one column of fields, tables scroll inside their card with the first column held ── */
+@media (max-width: 640px) {
+  header { padding: 0 14px; }
+  .container { padding: 0 10px; margin: 14px auto; gap: 14px; }
+  .section-head, .form-row, .bulk-bar { padding-left: 14px; padding-right: 14px; }
+  .section > div[style*="padding:12px 20px"], .section > div[style*="padding:10px 20px"], .section > div[style*="padding:16px 20px"], .section > div[style*="padding:8px 20px"] { padding-left: 14px !important; padding-right: 14px !important; }
+  .section [style*="min-width"] { min-width: 0 !important; }
+  .section [style*="display:flex"] { flex-wrap: wrap; }
+  .search-bar { max-width: none; }
+  .field { flex: 1 1 30%; width: auto !important; }
+  .field.grow { flex-basis: 100%; }
+  .form-row > .btn-primary { flex: 1 1 100%; }
+  .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat-card { padding: 14px 16px; }
+  .stat-card .num { font-size: 26px; }
+  th[style*="width"] { width: auto !important; }
+  .trunc, .url-cell a { max-width: min(58vw, 260px) !important; }
+  .tbl-wrap { -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  th:first-child, td:first-child { position: sticky; left: 0; z-index: 1; box-shadow: 4px 0 6px -4px rgba(15,23,42,0.12); }
+  th:first-child { background: #f8fafc; }
+  td:first-child { background: #fff; }
+  tr:hover td:first-child { background: #fafafa; }
+  tr.selected td:first-child { background: #eff6ff; }
+  #adminToast { white-space: normal; max-width: calc(100vw - 32px); text-align: center; }
+}
+/* hud.css (linked above) repaints white inline backgrounds and dark inline text for the
+   map's sheets. The admin's cards are light on purpose, so inside them those repaints
+   are undone at higher specificity. */
+.container :is([style*="background:white"], [style*="background: white"], [style*="background:#fff"], [style*="background: #fff"], [style*="background:#ffffff"], [style*="background:#fafafa"], [style*="background:#f9fafb"], [style*="background:#f0f4f8"], [style*="background:#f3f4f6"], [style*="background:#fafbfc"], [style*="background:#f8fafc"]) { background: #f8fafc !important; }
+.container :is([style*="color:#111827"], [style*="color:#1f2937"], [style*="color:#374151"], [style*="color:#1a1a2e"], [style*="color:#222"], [style*="color:#333"], [style*="color:#111"], [style*="color:#1a1a1a"]) { color: #1e293b !important; }
+header { background: var(--ll-slate, #0c0e14) !important; }
+header h1 { color: var(--ll-brass, #fd9e02) !important; }
+header nav a { color: var(--ll-paper, #e8e6e3) !important; }
+.badge-admin { background: rgba(253,158,2,0.18); color: var(--ll-brass, #b45309); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="ll-head"><i class="ll-i ll-i-admin" aria-hidden="true"></i> LeelaMaps Admin</h1>
+  <nav>
+    <a href="/admin/outreach">Outreach &amp; Tax Sales</a>
+    <a href="/">Back to Map</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card"><div class="num">{{ users|length }}</div><div class="lbl">Users loaded</div></div>
+    <div class="stat-card green"><div class="num">{{ note_counts.values()|sum }}</div><div class="lbl">Notes (loaded users)</div></div>
+    <div class="stat-card {% if reports|length > 0 %}red{% endif %}"><div class="num">{{ reports|length }}</div><div class="lbl">Open Reports</div></div>
+    <div class="stat-card red"><div class="num">{{ users|selectattr('is_banned')|list|length }}</div><div class="lbl">Banned</div></div>
+    <div class="stat-card"><div class="num">{{ notes|length }}</div><div class="lbl">Recent Notes</div></div>
+  </div>
+
+  <!-- ── Tabs: every .section names its tab in data-tab; tabsInit() does the rest ── -->
+  <nav class="atabs" id="adminTabs" role="tablist" aria-label="Admin sections">
+    <button type="button" role="tab" data-tab="inbox">📥 Inbox <span class="tcount" id="tc-inbox"></span></button>
+    <button type="button" role="tab" data-tab="people">👥 People</button>
+    <button type="button" role="tab" data-tab="content">📍 Content <span class="tcount" id="tc-content"></span></button>
+    <button type="button" role="tab" data-tab="money">💸 Money</button>
+    <button type="button" role="tab" data-tab="site">⚙️ Site <span class="tcount" id="tc-site"></span></button>
+  </nav>
+
+  <!-- ── Reports ── -->
+  {% if reports %}
+  <div class="section" id="reportsSection" data-tab="inbox">
+    <div class="section-head"><h2>🚩 Open Reports ({{ reports|length }})</h2></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>Type</th><th>What was reported</th><th>Reason</th><th>Reporter</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+        {% for r in reports %}
+        {% set p = report_previews.get(r.id) if report_previews else None %}
+        <tr id="report-row-{{ r.id }}">
+          <td class="mono">#{{ r.id }}</td>
+          <td><span class="badge badge-banned">{{ r.target_type }}</span>
+              {% if r.severity == 'high' %}<span class="badge badge-banned" title="High severity">🚩</span>{% endif %}</td>
+          {# A queue that says only "message #8123" cannot be acted on: the whole
+             point of a moderation tool is seeing what was flagged. #}
+          <td>
+            {% if p and p.gone %}
+              <span class="mono" style="opacity:.6">#{{ r.target_id }} — deleted already</span>
+            {% elif p and p.text %}
+              <div class="trunc" title="{{ p.text }}">{{ p.text }}</div>
+              <span class="mono" style="opacity:.6;font-size:11px;">
+                #{{ r.target_id }}{% if p.author %} · by @{{ p.author }}{% endif %}</span>
+            {% else %}
+              <span class="mono">#{{ r.target_id }}</span>
+            {% endif %}
+          </td>
+          <td class="trunc">{{ r.reason or '—' }}</td>
+          <td class="mono">{{ r.reporter_id }}</td>
+          <td>
+            <div class="act-btns">
+              <button class="btn btn-ok"     onclick="resolveReport({{ r.id }}, this)">✓ Resolve</button>
+              {% if r.target_type == 'note' %}
+              <button class="btn btn-danger" onclick="deleteNote({{ r.target_id }}, this)">🗑 Note</button>
+              {% elif r.target_type == 'message' and p and not p.gone %}
+              <button class="btn btn-danger" onclick="removeMessage({{ r.target_id }}, this)">🗑 Message</button>
+              {% endif %}
+              {% if p and p.author_id and r.target_type != 'user' %}
+              <a class="btn" href="#user-row-{{ p.author_id }}">👤 Author</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── Users ── -->
+  <div class="section" id="usersSection" data-tab="people">
+    <div class="section-head">
+      <h2>👤 Users</h2>
+      <div class="search-bar">
+        <input type="search" id="userSearch" placeholder="Filter by username or email…" oninput="filterUsers()">
+      </div>
+    </div>
+
+    <!-- Bulk bar -->
+    <div class="bulk-bar" id="userBulkBar">
+      <span class="bulk-count" id="userBulkCount">0 selected</span>
+      <button class="bulk-btn danger"  onclick="bulkUsers('delete')">🗑 Delete Selected</button>
+      <button class="bulk-btn warn"    onclick="bulkUsers('ban')">🔴 Ban Selected</button>
+      <button class="bulk-btn success" onclick="bulkUsers('unban')">✅ Unban Selected</button>
+      <button class="bulk-btn cancel"  onclick="clearUserSelection()">✕ Clear</button>
+    </div>
+
+    <div class="tbl-wrap">
+      <table id="usersTable">
+        <thead><tr>
+          <th class="chk"><input type="checkbox" id="selectAllUsers" onchange="toggleAllUsers(this)"></th>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Notes</th>
+          <th>Tier</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr></thead>
+        <tbody id="usersTbody">
+        {% for u in users %}
+        <tr id="user-row-{{ u.id }}"
+            data-username="{{ u.username|lower }}"
+            data-email="{{ (u.email or '')|lower }}">
+          <td class="chk">
+            {% if not u.is_admin %}
+            <input type="checkbox" class="user-chk" value="{{ u.id }}" onchange="updateUserBulkBar()">
+            {% endif %}
+          </td>
+          <td class="mono">#{{ u.id }}</td>
+          <td>
+            <span style="font-weight:600;">{{ u.username }}</span>
+            {% if u.is_admin  %}<span class="badge badge-admin">admin</span>{% endif %}
+            {% if u.is_banned %}<span class="badge badge-banned">banned</span>{% endif %}
+            {% if u.tier and u.tier != 'free' %}<span class="badge badge-pro">{{ u.tier }}</span>{% endif %}
+          </td>
+          <td class="mono trunc" style="max-width:180px;">{{ u.email or '—' }}</td>
+          <td>{{ note_counts.get(u.id, 0) }}</td>
+          <td>{{ u.tier or 'free' }}</td>
+          <td class="mono">{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else '—' }}</td>
+          <td>
+            <div class="act-btns">
+              {% if not u.is_banned %}
+              <button class="btn btn-warn" onclick="banUser({{ u.id }}, '{{ u.username }}', this)">🔴 Ban</button>
+              {% else %}
+              <button class="btn btn-ok"   onclick="unbanUser({{ u.id }}, '{{ u.username }}', this)">✅ Unban</button>
+              {% endif %}
+              {% if not u.is_admin %}
+              <button class="btn btn-neutral" onclick="makeAdmin({{ u.id }}, '{{ u.username }}', this)">⬆ Admin</button>
+              <button class="btn btn-danger"  onclick="deleteUser({{ u.id }}, '{{ u.username }}', this)">🗑 Delete</button>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Notes ── -->
+  <div class="section" id="notesSection" data-tab="content">
+    <div class="section-head">
+      <h2>📍 Recent Notes</h2>
+    </div>
+
+    <!-- Bulk bar -->
+    <div class="bulk-bar" id="noteBulkBar">
+      <span class="bulk-count" id="noteBulkCount">0 selected</span>
+      <button class="bulk-btn danger" onclick="bulkNotes('delete')">🗑 Delete Selected</button>
+      <button class="bulk-btn cancel" onclick="clearNoteSelection()">✕ Clear</button>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th class="chk"><input type="checkbox" id="selectAllNotes" onchange="toggleAllNotes(this)"></th>
+          <th>ID</th><th>User</th><th>Text</th><th>Privacy</th><th>Created</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="notesTbody">
+        {% for n in notes %}
+        <tr id="note-row-{{ n.id }}">
+          <td class="chk"><input type="checkbox" class="note-chk" value="{{ n.id }}" onchange="updateNoteBulkBar()"></td>
+          <td class="mono">#{{ n.id }}</td>
+          <td class="mono">{{ n.user_id }}</td>
+          <td class="trunc">{{ n.text[:100] if n.text else '—' }}</td>
+          <td>{{ n.privacy }}</td>
+          <td class="mono">{{ n.created_at.strftime('%Y-%m-%d') if n.created_at else '—' }}</td>
+          <td>
+            <div class="act-btns">
+              <button class="btn btn-danger" onclick="deleteNote({{ n.id }}, this)">🗑 Delete</button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Guest notes awaiting review ──────────────────────────────────────── -->
+  {% if guest_notes %}
+  <div class="section" id="guestReviewSection" data-tab="inbox">
+    <div class="section-head">
+      <h2>👤 Anonymous Notes ({{ guest_notes|length }})</h2>
+      <span style="font-size:12px;color:#9ca3af;margin-left:auto;">Posted logged-out — already live on the map</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>ID</th><th>Note text</th><th>Place</th><th>Date</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+        {% for n in guest_notes %}
+        <tr id="guest-note-row-{{ n.id }}">
+          <td class="mono">#{{ n.id }}</td>
+          <td class="trunc">{{ n.text }}</td>
+          <td class="trunc">{{ n.place_name or n.address or '—' }}</td>
+          <td class="mono">{{ n.created_at.strftime('%Y-%m-%d %H:%M') if n.created_at else '—' }}</td>
+          <td>
+            <div class="act-btns">
+              <button class="btn btn-ok"     onclick="reviewGuestNote({{ n.id }},'approve',this)">✓ Approve</button>
+              <button class="btn btn-danger" onclick="reviewGuestNote({{ n.id }},'delete',this)">🗑 Delete</button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── Mature Review ────────────────────────────────────────────────────── -->
+  <div class="section" id="matureReviewSection" data-tab="inbox">
+    <div class="section-head">
+      <h2>🔞 Mature Content Review</h2>
+      <button onclick="loadMatureReview()" style="padding:6px 14px;background:#667eea;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;margin-left:auto;">Refresh</button>
+    </div>
+    <div id="matureReviewEmpty" style="display:none;padding:20px;text-align:center;color:#9ca3af;font-size:13px;">No notes pending review.</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>ID</th><th>User</th><th>Note text</th><th>Date</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="matureReviewTbody">
+          <tr><td colspan="5" style="text-align:center;padding:24px;color:#9ca3af;">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Payouts ─────────────────────────────────────────────────────────── -->
+  <div class="section" id="payoutsSection" data-tab="money">
+    <div class="section-head" style="gap:12px;flex-wrap:wrap;">
+      <h2>💸 Seller Payouts</h2>
+      <div style="display:flex;gap:8px;align-items:center;margin-left:auto;">
+        <select id="payoutStatusFilter" onchange="loadPayouts()" style="padding:6px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;">
+          <option value="pending">Pending</option>
+          <option value="processing">Transferring</option>
+          <option value="failed">Failed</option>
+          <option value="paid">Paid</option>
+        </select>
+        <button onclick="runPayoutSweep()" style="padding:6px 14px;background:#0f766e;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">⟳ Run payout sweep</button>
+        <button onclick="loadPayouts()" style="padding:6px 14px;background:#667eea;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Refresh</button>
+        <button onclick="markAllPaid()" id="markAllBtn" style="padding:6px 14px;background:#16a34a;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:none;">✅ Mark All Paid</button>
+      </div>
+    </div>
+    <div id="payoutHealth" style="padding:10px 20px;border-bottom:1px solid #f1f5f9;font-size:13px;display:none;"></div>
+    <div id="payoutSummary" style="padding:12px 20px;background:#f8fafc;border-bottom:1px solid #f1f5f9;font-size:13px;color:#374151;display:none;"></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th><input type="checkbox" id="selectAllPayouts" onchange="toggleAllPayouts(this)"></th>
+          <th>ID</th><th>Seller</th><th>Paid by</th><th>Amount</th><th>Fee</th><th>Description</th><th>Clears</th><th>Action</th>
+        </tr></thead>
+        <tbody id="payoutsTbody">
+          <tr><td colspan="9" style="text-align:center;padding:24px;color:#9ca3af;">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Event sources (public listings import) ── -->
+  <div class="section" id="eventSourcesSection" data-tab="content">
+    <div class="section-head">
+      <h2>📡 Event Sources</h2>
+    </div>
+    <div class="form-row">
+      <label class="field" style="width:180px;"><span>Name</span><input id="esName" placeholder="e.g. Florida Theatre"></label>
+      <label class="field"><span>Adapter</span><select id="esAdapter" onchange="esAdapterHint()">
+        <option value="ics">iCalendar feed (.ics)</option>
+        <option value="jsonld">Web page (schema.org events)</option>
+        <option value="openagenda">OpenAgenda JSON (unkeyed events.json)</option>
+        <option value="overpass">OSM amenities (restrooms, water…)</option>
+        <option value="geojson">GeoJSON (city open data)</option>
+      </select></label>
+      <label class="field grow"><span>Feed / page URL</span><input id="esUrl" placeholder="https://…"></label>
+      <label class="field xs"><span>Pin</span><input id="esEmoji" placeholder="🎟️" maxlength="4"></label>
+      <label class="field n"><span>Fallback lat</span><input id="esLat" placeholder="lat"></label>
+      <label class="field n"><span>Fallback lng</span><input id="esLng" placeholder="lng"></label>
+      <button class="btn-primary" onclick="esAdd()">＋ Add source</button>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Source</th><th>Account</th><th>Imported</th><th>Last run</th><th style="width:330px;">Actions</th></tr></thead>
+        <tbody id="esTbody"><tr><td colspan="5" style="text-align:center;padding:20px;color:#9ca3af;">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <!-- Preview plan: filled per-source, above the fold so a bad feed is seen before it publishes -->
+    <div id="esPlanWrap" style="display:none;border-top:1px solid #f1f5f9;">
+      <div style="padding:10px 20px;font-size:13px;color:#374151;display:flex;gap:14px;align-items:center;">
+        <strong id="esPlanTitle"></strong><span id="esPlanCounts" style="color:#64748b;"></span>
+        <button onclick="esPublish()" id="esPlanPublishBtn" style="margin-left:auto;padding:6px 14px;background:#16a34a;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">✅ Publish this plan</button>
+        <button onclick="document.getElementById('esPlanWrap').style.display='none'" style="padding:6px 10px;background:#e5e7eb;border:none;border-radius:8px;font-size:13px;cursor:pointer;">Close</button>
+      </div>
+      <div class="tbl-wrap" style="max-height:320px;overflow:auto;">
+        <table>
+          <thead><tr><th></th><th>When</th><th>Title</th><th>Venue</th><th>Placed</th><th>Coords</th></tr></thead>
+          <tbody id="esPlanTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Coverage requests (users asking for data in their area) ── -->
+  <!-- ── Site flags: the switches that must flip without a deploy ── -->
+  <div class="section" id="flagsSection" data-tab="site">
+    <div class="section-head"><h2>⚙️ Site Switches</h2>
+      <span style="font-size:11px;color:#94a3b8;">takes effect immediately, no deploy</span></div>
+    <div id="flagsWrap" style="padding:12px 20px;display:flex;flex-direction:column;gap:10px;">
+      <div style="color:#9ca3af;font-size:13px;">Loading…</div>
+    </div>
+  </div>
+
+  <!-- ── Interface wording per language (10-15, docs/i18n.md) ── -->
+  <div class="section" id="i18nSection" data-tab="site">
+    <div class="section-head"><h2>🌐 Interface wording</h2>
+      <span style="font-size:11px;color:#94a3b8;">your wording wins over the committed translation, live within a minute · clear it to undo</span></div>
+    <div class="form-row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <select id="i18nLang" onchange="i18nLoad()" style="padding:6px 8px;border:1px solid #e5e7eb;border-radius:8px;"></select>
+      <input id="i18nQ" placeholder="Search English or translation…" oninput="clearTimeout(window._i18nT); window._i18nT = setTimeout(i18nLoad, 300)"
+             style="flex:1;min-width:180px;padding:6px 10px;border:1px solid #e5e7eb;border-radius:8px;">
+      <span id="i18nStat" style="font-size:12px;color:#64748b;"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th style="width:38%;">English</th><th>Translation</th><th style="width:90px;"></th></tr></thead>
+        <tbody id="i18nTbody"><tr><td colspan="3" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Feedback: what people actually said ── -->
+  <div class="section" id="feedbackSection" data-tab="inbox">
+    <div class="section-head"><h2>💬 Feedback</h2>
+      <span style="font-size:11px;color:#94a3b8;">
+        <select id="fbStatus" onchange="loadFeedback()" style="padding:4px 8px;border:1px solid #e5e7eb;border-radius:8px;font-size:12px;">
+          <option value="new">New</option><option value="triaged">Triaged</option>
+          <option value="done">Done</option><option value="all">All</option>
+        </select></span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th style="width:60px;">#</th><th style="width:110px;">Who</th><th style="width:90px;">Category</th><th>Message</th><th style="width:150px;">Where</th><th style="width:170px;">Actions</th></tr></thead>
+        <tbody id="fbTbody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Objects people defined, waiting to become map panels ── -->
+  <div class="section" id="objectsSection" data-tab="inbox">
+    <div class="section-head"><h2>🧩 Objects</h2>
+      <span style="font-size:12px;color:#9ca3af;margin-left:auto;">Public ones are everyone's at once; a default sits on every library's Defaults shelf and widens search</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th style="width:170px;">Object</th><th style="width:110px;">Made by</th><th>Asks</th><th style="width:70px;">Things</th><th style="width:100px;">Date</th><th style="width:150px;">Actions</th></tr></thead>
+        <tbody id="objTbody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Client errors, folded by signature ── -->
+  <div class="section" id="cErrSection" data-tab="site">
+    <div class="section-head"><h2>💥 Client Errors</h2>
+      <span style="font-size:11px;color:#94a3b8;">ranked by people affected · resolving is a guess until it stops coming back</span></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th style="width:70px;">Kind</th><th>What</th><th style="width:70px;">People</th><th style="width:70px;">Hits</th><th style="width:140px;">Last seen</th><th style="width:110px;">Actions</th></tr></thead>
+        <tbody id="ceTbody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section" id="coverageSection" data-tab="content">
+    <div class="section-head"><h2>🗺️ Coverage Requests</h2>
+      <span style="font-size:11px;color:#94a3b8;">paste an ICS or schema.org events URL first — Overpass toilets is secondary</span></div>
+    <div class="form-row">
+      <label class="field grow"><span>Feed URL</span><input id="covFeedUrl" placeholder="ICS / JSON-LD / OpenAgenda events.json URL"></label>
+      <label class="field" style="width:160px;"><span>Source name</span><input id="covFeedName" placeholder="Source name"></label>
+      <label class="field n"><span>Lat</span><input id="covFeedLat" placeholder="lat"></label>
+      <label class="field n"><span>Lng</span><input id="covFeedLng" placeholder="lng"></label>
+      <button type="button" class="btn-primary" onclick="covFeedPreview()">Preview</button>
+      <button type="button" class="btn-primary" onclick="covFeedAdd()">Add source</button>
+      <label class="inline"><input type="checkbox" id="covFeedCatalog"> also catalog</label>
+    </div>
+    <div id="covFeedPreview" style="display:none;padding:8px 20px 12px;font-size:13px;color:#374151;border-bottom:1px solid #f1f5f9;"></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Where</th><th>Topic</th><th>Who</th><th>When</th><th style="width:280px;">Actions</th></tr></thead>
+        <tbody id="covTbody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Invites (join links + venue claims) ── -->
+  <div class="section" id="invitesSection" data-tab="people">
+    <div class="section-head"><h2>✉️ Invites</h2></div>
+    <div class="form-row">
+      <label class="field grow"><span>Label</span><input id="invLabel" placeholder="e.g. flyer at the market"></label>
+      <label class="field n"><span>Uses · 0 = ∞</span><input id="invUses" type="number" min="0" value="1" title="0 = unlimited"></label>
+      <label class="field n"><span>Expires · days</span><input id="invDays" type="number" min="0" placeholder="never" title="expiry in days; blank = never"></label>
+      <button class="btn-primary" onclick="invCreate()">＋ Create invite</button>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Invite</th><th>Kind</th><th>Uses</th><th>Status</th><th style="width:90px;">Actions</th></tr></thead>
+        <tbody id="invTbody"><tr><td colspan="5" style="text-align:center;padding:20px;color:#9ca3af;">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if is_econ_admin %}
+  <!-- ── Loops Economy ── -->
+  <div class="section" id="loopsEconomySection" data-tab="money">
+    <div class="section-head">
+      <h2>💱 Loops Economy</h2>
+    </div>
+
+    <div class="stats" id="econStatCards" style="padding:16px 20px;">
+      <div class="stat-card"><div class="num" id="econSupply">—</div><div class="lbl">Total Supply</div></div>
+      <div class="stat-card green"><div class="num" id="econRevenue">—</div><div class="lbl">Revenue (cash)</div></div>
+      <div class="stat-card"><div class="num" id="econPurchased">—</div><div class="lbl">Loops Purchased</div></div>
+      <div class="stat-card"><div class="num" id="econEarned">—</div><div class="lbl">Loops Earned</div></div>
+      <div class="stat-card"><div class="num" id="econOverrides">—</div><div class="lbl">Users w/ Rate Override</div></div>
+    </div>
+
+    <div style="padding:0 20px 4px;">
+      <div style="background:#f8fafc;border-radius:12px;padding:16px;">
+        <h3 style="margin:0 0 4px;font-size:14px;">💰 Pricing</h3>
+        <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Every platform price, adjustable live. In-flight purchases keep the numbers they were quoted.</div>
+        <div id="econPricingWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+
+    <div style="padding:16px 20px;display:flex;gap:24px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:260px;background:#f8fafc;border-radius:12px;padding:16px;">
+        <h3 style="margin:0 0 10px;font-size:14px;">Global Exchange Rate (Loops per $1)</h3>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="number" id="econGlobalRateInput" min="0" step="0.01" style="padding:6px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;width:140px;">
+          <button onclick="saveGlobalRate()" style="padding:6px 14px;background:#667eea;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Save</button>
+        </div>
+        <label style="display:flex;align-items:flex-start;gap:7px;margin-top:9px;font-size:12px;color:#475569;cursor:pointer;">
+          <input type="checkbox" id="econRescaleLoops" style="margin-top:2px;accent-color:#667eea;">
+          <span><strong>Keep dollar values fixed</strong> — rescale the Loops-denominated
+          prices below (boost tiers, Loops-per-credit) by the same factor, so what
+          costs fifty cents today still costs fifty cents after the change.
+          Users' own Loops-priced listings are never touched.</span>
+        </label>
+        <div style="margin-top:6px;font-size:12px;color:#94a3b8;">Rate changes only affect future purchases — past purchases keep the rate frozen at the time of purchase.</div>
+      </div>
+
+      <div style="flex:1;min-width:260px;background:#f8fafc;border-radius:12px;padding:16px;">
+        <h3 style="margin:0 0 10px;font-size:14px;">Per-User Rate Override</h3>
+        <input type="search" id="econUserSearch" placeholder="Search username…" oninput="econSearchUsers()" style="padding:6px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;width:100%;box-sizing:border-box;">
+        <div id="econUserResults" style="margin-top:8px;max-height:160px;overflow:auto;"></div>
+        <div id="econUserEditor" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid #e5e7eb;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:6px;" id="econUserEditorName"></div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="number" id="econUserRateInput" min="0" step="0.01" placeholder="global rate" style="padding:6px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;width:120px;">
+            <button onclick="saveUserRate()" style="padding:6px 12px;background:#667eea;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Save</button>
+            <button onclick="clearUserRate()" style="padding:6px 12px;background:#e5e7eb;color:#1e293b;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Clear</button>
+          </div>
+          <div style="margin-top:8px;">
+            <button onclick="toggleEconAdmin(true)" style="padding:6px 12px;background:#16a34a;color:white;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">⬆ Make Econ Admin</button>
+            <button onclick="toggleEconAdmin(false)" style="padding:6px 12px;background:#dc2626;color:white;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">⬇ Remove Econ Admin</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:16px 20px;display:flex;gap:24px;flex-wrap:wrap;">
+      <div style="flex:2;min-width:320px;">
+        <h3 style="margin:0 0 10px;font-size:14px;">30-Day Timeline (Loops)</h3>
+        <canvas id="econTimelineChart" height="120"></canvas>
+      </div>
+      <div style="flex:1;min-width:260px;">
+        <h3 style="margin:0 0 10px;font-size:14px;">Top Holders</h3>
+        <canvas id="econHoldersChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div><!-- /container -->
+
+<div id="adminToast"></div>
+
+<script>
+// ── Tabs ─────────────────────────────────────────────────────────────────────
+// One room open at a time; the hash remembers it (#money), so a reload or a
+// shared link lands where it was. A hash naming a SECTION (#payoutsSection)
+// opens that section's tab and scrolls to it.
+const TABS = ['inbox', 'people', 'content', 'money', 'site'];
+function showTab(tab, keepHash) {
+    if (!TABS.includes(tab)) tab = 'inbox';
+    document.querySelectorAll('#adminTabs [data-tab]').forEach(b =>
+        b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    tabInView();
+    document.querySelectorAll('.section[data-tab]').forEach(sec =>
+        sec.classList.toggle('tab-on', sec.dataset.tab === tab));
+    if (!keepHash) history.replaceState(null, '', '#' + tab);
+}
+// On a phone the bar scrolls sideways; keep the open tab on screen
+// (scrollLeft, not scrollIntoView, so the page itself never jumps).
+function tabInView() {
+    const bar = document.getElementById('adminTabs');
+    const b = bar.querySelector('[aria-selected="true"]');
+    if (b && (b.offsetLeft + b.offsetWidth > bar.scrollLeft + bar.clientWidth || b.offsetLeft < bar.scrollLeft))
+        bar.scrollLeft = b.offsetLeft - 6;
+}
+function showSection(id) {
+    const sec = document.getElementById(id);
+    if (!sec) return;
+    showTab(sec.dataset.tab);
+    sec.scrollIntoView({behavior: 'smooth'});
+}
+function tabsInit() {
+    document.getElementById('adminTabs').addEventListener('click', e => {
+        const b = e.target.closest('[data-tab]');
+        if (b) { showTab(b.dataset.tab); window.scrollTo({top: 0}); }
+    });
+    const h = location.hash.slice(1);
+    const sec = h && !TABS.includes(h) && document.getElementById(h);
+    if (sec && sec.dataset.tab) { showTab(sec.dataset.tab, true); sec.scrollIntoView(); }
+    else showTab(h, !h);
+    // The labels widen when the web font arrives; measure again then.
+    if (document.fonts) document.fonts.ready.then(tabInView);
+}
+// What is waiting, per section; each tab's badge is the sum of its sections.
+const _waiting = {};
+function tabCount(sectionId, n) {
+    _waiting[sectionId] = n || 0;
+    TABS.forEach(t => {
+        const el = document.getElementById('tc-' + t);
+        if (!el) return;
+        let sum = 0;
+        document.querySelectorAll('.section[data-tab="' + t + '"]').forEach(sec => { sum += _waiting[sec.id] || 0; });
+        el.textContent = sum ? String(sum) : '';
+    });
+    tabInView();   // a badge arriving widens its tab
+}
+
+// ── Toast ────────────────────────────────────────────────────────────────────
+let _toastTimer;
+function toast(msg, isErr) {
+    const el = document.getElementById('adminToast');
+    el.textContent = msg;
+    el.className = 'show' + (isErr ? ' err' : '');
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => { el.className = ''; }, 3000);
+}
+
+// ── Filter users ─────────────────────────────────────────────────────────────
+function filterUsers() {
+    const q = document.getElementById('userSearch').value.toLowerCase().trim();
+    document.querySelectorAll('#usersTbody tr').forEach(row => {
+        const match = !q || row.dataset.username.includes(q) || row.dataset.email.includes(q);
+        row.style.display = match ? '' : 'none';
+    });
+}
+
+// ── Checkbox helpers ─────────────────────────────────────────────────────────
+function toggleAllUsers(master) {
+    document.querySelectorAll('.user-chk').forEach(cb => {
+        // Only check visible rows
+        if (cb.closest('tr').style.display !== 'none') cb.checked = master.checked;
+    });
+    updateUserBulkBar();
+}
+function toggleAllNotes(master) {
+    document.querySelectorAll('.note-chk').forEach(cb => { cb.checked = master.checked; });
+    updateNoteBulkBar();
+}
+function getCheckedIds(cls) {
+    return [...document.querySelectorAll('.' + cls + ':checked')].map(cb => +cb.value);
+}
+function updateUserBulkBar() {
+    const ids = getCheckedIds('user-chk');
+    const bar = document.getElementById('userBulkBar');
+    bar.classList.toggle('visible', ids.length > 0);
+    document.getElementById('userBulkCount').textContent = ids.length + ' selected';
+    // Highlight rows
+    document.querySelectorAll('.user-chk').forEach(cb => {
+        cb.closest('tr').classList.toggle('selected', cb.checked);
+    });
+}
+function updateNoteBulkBar() {
+    const ids = getCheckedIds('note-chk');
+    const bar = document.getElementById('noteBulkBar');
+    bar.classList.toggle('visible', ids.length > 0);
+    document.getElementById('noteBulkCount').textContent = ids.length + ' selected';
+    document.querySelectorAll('.note-chk').forEach(cb => {
+        cb.closest('tr').classList.toggle('selected', cb.checked);
+    });
+}
+function clearUserSelection() {
+    document.querySelectorAll('.user-chk').forEach(cb => { cb.checked = false; });
+    document.getElementById('selectAllUsers').checked = false;
+    updateUserBulkBar();
+}
+function clearNoteSelection() {
+    document.querySelectorAll('.note-chk').forEach(cb => { cb.checked = false; });
+    document.getElementById('selectAllNotes').checked = false;
+    updateNoteBulkBar();
+}
+
+// ── Per-row: single user actions ─────────────────────────────────────────────
+async function deleteUser(id, username, btn) {
+    if (!confirm('Permanently delete @' + username + ' and ALL their data? This cannot be undone.')) return;
+    if (!confirm('Second confirmation: delete @' + username + '?')) return;
+    btn.disabled = true; btn.textContent = '…';
+    const res = await fetch('/api/admin/user/' + id, { method: 'DELETE' });
+    const d   = await res.json().catch(() => ({}));
+    if (!res.ok || !d.success) {
+        toast('Error: ' + (d.error || res.status), true);
+        btn.disabled = false; btn.textContent = '🗑 Delete';
+        return;
+    }
+    document.getElementById('user-row-' + id)?.remove();
+    toast('🗑 @' + username + ' deleted');
+}
+
+async function banUser(id, username, btn) {
+    btn.disabled = true;
+    const res = await fetch('/admin/ban_user/' + id, { method: 'POST' });
+    if (res.ok || res.redirected) {
+        const row = document.getElementById('user-row-' + id);
+        if (row) {
+            // Swap ban button for unban
+            btn.className = 'btn btn-ok';
+            btn.textContent = '✅ Unban';
+            btn.onclick = () => unbanUser(id, username, btn);
+            btn.disabled = false;
+            // Add banned badge
+            const nameCell = row.querySelector('td:nth-child(3)');
+            if (nameCell && !nameCell.querySelector('.badge-banned')) {
+                nameCell.insertAdjacentHTML('beforeend', '<span class="badge badge-banned">banned</span>');
+            }
+        }
+        toast('@' + username + ' banned');
+    } else {
+        toast('Ban failed', true); btn.disabled = false;
+    }
+}
+
+async function unbanUser(id, username, btn) {
+    btn.disabled = true;
+    // Use ban endpoint but we need an unban route — fall back to page reload for now
+    const res = await fetch('/api/admin/users/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'unban', ids: [id] })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (d.success) {
+        btn.className = 'btn btn-warn';
+        btn.textContent = '🔴 Ban';
+        btn.onclick = () => banUser(id, username, btn);
+        btn.disabled = false;
+        const row = document.getElementById('user-row-' + id);
+        row?.querySelector('.badge-banned')?.remove();
+        toast('@' + username + ' unbanned');
+    } else {
+        toast('Unban failed: ' + (d.error || '?'), true); btn.disabled = false;
+    }
+}
+
+async function makeAdmin(id, username, btn) {
+    if (!confirm('Grant admin privileges to @' + username + '?')) return;
+    btn.disabled = true;
+    const res = await fetch('/admin/make_admin/' + id, { method: 'POST' });
+    if (res.ok || res.redirected) {
+        btn.remove();
+        // Also remove delete button since admins can't be deleted
+        document.getElementById('user-row-' + id)
+            ?.querySelector('.btn-danger')?.remove();
+        const nameCell = document.getElementById('user-row-' + id)
+            ?.querySelector('td:nth-child(3)');
+        if (nameCell) nameCell.insertAdjacentHTML('beforeend', '<span class="badge badge-admin">admin</span>');
+        toast('@' + username + ' is now admin');
+    } else {
+        toast('Failed', true); btn.disabled = false;
+    }
+}
+
+// ── Per-row: note actions ─────────────────────────────────────────────────────
+async function deleteNote(id, btn) {
+    if (!confirm('Delete note #' + id + '?')) return;
+    btn.disabled = true; btn.textContent = '…';
+    const res = await fetch('/api/admin/notes/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', ids: [id] })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.success) {
+        toast('Error: ' + (d.error || res.status), true);
+        btn.disabled = false; btn.textContent = '🗑 Delete';
+        return;
+    }
+    document.getElementById('note-row-' + id)?.remove();
+    // Also remove from report row if there is one
+    document.getElementById('report-row-' + id)?.remove();
+    toast('🗑 Note #' + id + ' deleted');
+}
+
+// Take a reported chat message down for everyone. The server emits the same
+// event a sender's own delete does, so it disappears from any open thread.
+async function removeMessage(id, btn) {
+    if (!confirm('Remove this message for everyone? The sender is not notified.')) return;
+    btn.disabled = true;
+    try {
+        const res = await fetch('/api/admin/message/' + id + '/remove', { method: 'POST' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        btn.textContent = '✓ Removed';
+    } catch (e) {
+        btn.disabled = false;
+        alert('Could not remove that message — ' + e.message);
+    }
+}
+
+// ── Per-row: report actions ───────────────────────────────────────────────────
+async function resolveReport(id, btn) {
+    btn.disabled = true;
+    const res = await fetch('/admin/resolve_report/' + id, { method: 'POST' });
+    if (res.ok || res.redirected) {
+        document.getElementById('report-row-' + id)?.remove();
+        toast('✓ Report #' + id + ' resolved');
+    } else {
+        toast('Failed', true); btn.disabled = false;
+    }
+}
+
+// ── Anonymous (logged-out) notes ─────────────────────────────────────────────
+async function reviewGuestNote(id, action, btn) {
+    if (action === 'delete' && !confirm('Delete anonymous note #' + id + '?')) return;
+    btn.disabled = true;
+    const res = await fetch('/api/admin/guest-note/' + id + '/review', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action })
+    });
+    if (res.ok) {
+        document.getElementById('guest-note-row-' + id)?.remove();
+        toast(action === 'approve' ? '✓ Note #' + id + ' approved' : '🗑 Note #' + id + ' deleted');
+    } else {
+        toast('Failed', true); btn.disabled = false;
+    }
+}
+
+// ── Bulk: users ───────────────────────────────────────────────────────────────
+async function bulkUsers(action) {
+    const ids = getCheckedIds('user-chk');
+    if (!ids.length) return;
+    const labels = { delete: 'DELETE ' + ids.length + ' user account(s) and all their data', ban: 'ban ' + ids.length + ' user(s)', unban: 'unban ' + ids.length + ' user(s)' };
+    if (action === 'delete' && !confirm('Permanently ' + labels[action] + '?\n\nThis cannot be undone.')) return;
+    if (action !== 'delete' && !confirm(labels[action] + '?')) return;
+
+    // Disable bulk buttons during request
+    document.querySelectorAll('#userBulkBar .bulk-btn').forEach(b => { b.disabled = true; });
+
+    const res = await fetch('/api/admin/users/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ids })
+    });
+    const d = await res.json().catch(() => ({}));
+
+    document.querySelectorAll('#userBulkBar .bulk-btn').forEach(b => { b.disabled = false; });
+
+    if (!res.ok || !d.success) {
+        toast('Error: ' + (d.error || res.status), true);
+        return;
+    }
+    if (action === 'delete') {
+        ids.forEach(id => document.getElementById('user-row-' + id)?.remove());
+        toast('🗑 ' + d.affected + ' user(s) deleted');
+    } else if (action === 'ban') {
+        ids.forEach(id => {
+            const row = document.getElementById('user-row-' + id);
+            if (!row) return;
+            const nameCell = row.querySelector('td:nth-child(3)');
+            if (nameCell && !nameCell.querySelector('.badge-banned'))
+                nameCell.insertAdjacentHTML('beforeend', '<span class="badge badge-banned">banned</span>');
+        });
+        toast('🔴 ' + d.affected + ' user(s) banned');
+    } else if (action === 'unban') {
+        ids.forEach(id => {
+            document.getElementById('user-row-' + id)?.querySelector('.badge-banned')?.remove();
+        });
+        toast('✅ ' + d.affected + ' user(s) unbanned');
+    }
+    clearUserSelection();
+}
+
+// ── Mature Content Review ─────────────────────────────────────────────────────
+async function loadMatureReview() {
+    const tbody = document.getElementById('matureReviewTbody');
+    const empty = document.getElementById('matureReviewEmpty');
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#9ca3af;">Loading…</td></tr>';
+    const res = await fetch('/api/admin/mature_review');
+    const d   = await res.json().catch(() => ({}));
+    const rows = d.notes || [];
+    tabCount('matureReviewSection', rows.length);
+    if (!rows.length) {
+        tbody.innerHTML = '';
+        if (empty) empty.style.display = 'block';
+        return;
+    }
+    if (empty) empty.style.display = 'none';
+    tbody.innerHTML = rows.map(n => `
+        <tr id="mature-row-${n.id}">
+            <td class="mono">#${n.id}</td>
+            <td class="mono">${n.username}</td>
+            <td style="max-width:340px;">${n.text}</td>
+            <td class="mono">${(n.created_at||'').slice(0,10)}</td>
+            <td>
+                <div class="act-btns">
+                    <button class="btn" style="background:#16a34a;color:white;" onclick="matureApprove(${n.id},this)">✅ Allow removal</button>
+                    <button class="btn btn-danger" onclick="matureReject(${n.id},this)">🔞 Keep mature</button>
+                </div>
+            </td>
+        </tr>`).join('');
+}
+
+async function matureApprove(id, btn) {
+    btn.disabled = true;
+    await fetch('/api/admin/note/' + id + '/mature_approve', {method:'POST'});
+    document.getElementById('mature-row-' + id)?.remove();
+    toast('✅ Mature flag removed from note #' + id);
+}
+async function matureReject(id, btn) {
+    btn.disabled = true;
+    await fetch('/api/admin/note/' + id + '/mature_reject', {method:'POST'});
+    document.getElementById('mature-row-' + id)?.remove();
+    toast('🔞 Note #' + id + ' kept as mature');
+}
+
+document.addEventListener('DOMContentLoaded', loadMatureReview);
+
+// ── Payouts ───────────────────────────────────────────────────────────────────
+let _payouts = [];
+
+async function loadPayouts() {
+    const status = document.getElementById('payoutStatusFilter').value;
+    const tbody  = document.getElementById('payoutsTbody');
+    const summary = document.getElementById('payoutSummary');
+    const markAllBtn = document.getElementById('markAllBtn');
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:#9ca3af;">Loading…</td></tr>';
+    summary.style.display = 'none';
+    markAllBtn.style.display = 'none';
+
+    const res = await fetch('/api/admin/payouts?status=' + status);
+    const d   = await res.json().catch(() => ({}));
+    _payouts  = d.payouts || [];
+
+    if (!_payouts.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:#9ca3af;">No ' + status + ' payouts.</td></tr>';
+        return;
+    }
+
+    if (status === 'pending') {
+        const totalCents = _payouts.reduce((s, p) => s + p.amount_cents, 0);
+        summary.textContent = _payouts.length + ' pending payout(s) · Total owed: $' + (totalCents / 100).toFixed(2);
+        summary.style.display = 'block';
+        markAllBtn.style.display = '';
+    }
+
+    tbody.innerHTML = _payouts.map(p => `
+        <tr id="payout-row-${p.id}">
+            <td><input type="checkbox" class="payout-chk" value="${p.id}"></td>
+            <td class="mono">#${p.id}</td>
+            <td class="mono">${p.seller || p.seller_id}</td>
+            <td>
+                ${p.connect_ready
+                    ? `<span style="color:#0f766e;font-weight:600;">Stripe (automatic)</span>`
+                      + (p.stripe_transfer_id ? `<div class="mono" style="font-size:11px;color:#6b7280;">${p.stripe_transfer_id}</div>` : '')
+                    : p.paypal_email
+                    ? `<a href="https://www.paypal.com/myaccount/transfer/homepage/pay" target="_blank"
+                          style="color:#003087;font-weight:600;">${p.paypal_email}</a>`
+                      + (p.connect ? '<div style="font-size:11px;color:#b45309;">Stripe onboarding unfinished</div>' : '')
+                    : '<span style="color:#dc2626;font-weight:600;">⚠ No Stripe, no PayPal</span>'}
+                ${p.last_error ? `<div style="font-size:11px;color:#dc2626;" title="${p.last_error}">⚠ ${p.attempts}× refused</div>` : ''}
+                ${p.reversed_cents ? `<div style="font-size:11px;color:#b45309;">−$${(p.reversed_cents/100).toFixed(2)} clawed back</div>` : ''}
+            </td>
+            <td style="font-weight:700;color:#16a34a;">$${(p.amount_cents / 100).toFixed(2)}</td>
+            <td style="color:#6b7280;">$${(p.fee_cents / 100).toFixed(2)}</td>
+            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${p.description || ''}">${p.description || '—'}</td>
+            <td class="mono">${(p.available_at || p.created_at || '').slice(0, 10)}</td>
+            <td>
+                ${(p.status === 'pending' || p.status === 'failed')
+                    ? `<button class="btn" style="background:#16a34a;color:white;" onclick="markPaid(${p.id}, this)">✅ Mark Paid</button>`
+                    : `<span style="color:#16a34a;font-weight:600;">✓ Paid ${(p.paid_at || '').slice(0,10)}</span>`}
+            </td>
+        </tr>`).join('');
+}
+
+async function markPaid(id, btn) {
+    btn.disabled = true; btn.textContent = '…';
+    const res = await fetch('/api/admin/payouts/' + id + '/mark_paid', { method: 'POST' });
+    if (res.ok) {
+        document.getElementById('payout-row-' + id)?.remove();
+        toast('✅ Payout #' + id + ' marked paid');
+        loadPayouts();
+    } else {
+        btn.disabled = false; btn.textContent = '✅ Mark Paid';
+        toast('Error marking payout', true);
+    }
+}
+
+async function markAllPaid() {
+    const checked = Array.from(document.querySelectorAll('.payout-chk:checked')).map(c => +c.value);
+    const ids = checked.length ? checked : _payouts.map(p => p.id);
+    if (!ids.length) return;
+    if (!confirm('Mark ' + ids.length + ' payout(s) as paid?')) return;
+    for (const id of ids) {
+        await fetch('/api/admin/payouts/' + id + '/mark_paid', { method: 'POST' });
+    }
+    toast('✅ ' + ids.length + ' payout(s) marked paid');
+    loadPayouts();
+}
+
+function toggleAllPayouts(cb) {
+    document.querySelectorAll('.payout-chk').forEach(c => { c.checked = cb.checked; });
+}
+
+// What needs a person: stuck transfers, failures, overdue money, and (with
+// ?stripe=1) whether recent transfers match Stripe. Loaded with the list.
+async function loadPayoutHealth() {
+    const box = document.getElementById('payoutHealth');
+    try {
+        const d = await (await fetch('/api/admin/payouts/health?stripe=1')).json();
+        const probs = d.problems || [];
+        box.style.display = '';
+        box.style.background = probs.length ? '#fef2f2' : '#f0fdf4';
+        box.style.color = probs.length ? '#991b1b' : '#166534';
+        box.innerHTML = (probs.length
+            ? '<b>⚠ Payouts need attention</b><ul style="margin:6px 0 0 18px;padding:0;">'
+              + probs.map(x => '<li>' + String(x).replace(/</g, '&lt;') + '</li>').join('') + '</ul>'
+            : '✓ Payouts healthy')
+            + `<div style="font-size:11px;opacity:.75;margin-top:4px;">Hold ${d.hold_hours}h · `
+            + (d.sweep_here ? 'this server sends payouts every 30 min' : 'another server sends payouts') + '</div>'
+            + platformLine(d.platform);
+    } catch (e) { box.style.display = 'none'; }
+}
+// The platform account beside what it holds for others (10-15): Stripe pays
+// the owner only the surplus, once a day, when its payouts are set to Manual.
+function platformLine(p) {
+    if (!p) return '';
+    const $ = c => c == null ? '?' : '$' + (c / 100).toFixed(2);
+    const o = p.owed || {};
+    const last = p.last ? ` · last daily payout ${p.last.day}: ${p.last.status}`
+        + (p.last.amount_cents ? ' ' + $(p.last.amount_cents) : '') : '';
+    return '<div style="font-size:11px;opacity:.85;margin-top:6px;">'
+        + (p.error ? 'Platform account: ' + String(p.error).replace(/</g, '&lt;')
+           : `Platform account: payouts <b>${p.schedule || '?'}</b> · available ${$(p.available_cents)}, `
+             + `pending ${$(p.pending_cents)} · held for others ${$(p.owed_cents)} `
+             + `(sellers ${$(o.seller_payouts)}, treasuries ${$(o.treasuries)}, pools ${$(o.pools)}, reserve ${$(o.reserve)})`
+             + (p.surplus_cents != null ? ` · yours to pay out ${$(p.surplus_cents)}` : '') + last)
+        + '</div>';
+}
+async function runPayoutSweep() {
+    const res = await fetch('/api/admin/payouts/sweep', { method: 'POST' });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) { toast(d.error || 'Sweep failed', true); return; }
+    toast('Sweep done — ' + (d.transferred || 0) + ' payout(s) sent');
+    loadPayouts(); loadPayoutHealth();
+}
+setTimeout(loadPayoutHealth, 400);
+
+// Load payouts on page load
+document.addEventListener('DOMContentLoaded', loadPayouts);
+
+// ── Bulk: notes ───────────────────────────────────────────────────────────────
+async function bulkNotes(action) {
+    const ids = getCheckedIds('note-chk');
+    if (!ids.length) return;
+    if (!confirm('Permanently delete ' + ids.length + ' note(s)? This cannot be undone.')) return;
+
+    document.querySelectorAll('#noteBulkBar .bulk-btn').forEach(b => { b.disabled = true; });
+
+    const res = await fetch('/api/admin/notes/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ids })
+    });
+    const d = await res.json().catch(() => ({}));
+
+    document.querySelectorAll('#noteBulkBar .bulk-btn').forEach(b => { b.disabled = false; });
+
+    if (!res.ok || !d.success) {
+        toast('Error: ' + (d.error || res.status), true);
+        return;
+    }
+    ids.forEach(id => document.getElementById('note-row-' + id)?.remove());
+    toast('🗑 ' + d.affected + ' note(s) deleted');
+    clearNoteSelection();
+}
+
+// ── Loops Economy ─────────────────────────────────────────────────────────────
+let _econSelectedUserId = null;
+let _econTimelineChart = null;
+let _econHoldersChart = null;
+
+async function initLoopsEconomy() {
+    if (!document.getElementById('loopsEconomySection')) return;
+    try {
+        const r = await fetch('/api/admin/econ/rate');
+        const d = await r.json();
+        if (r.ok) document.getElementById('econGlobalRateInput').value = d.global_rate;
+    } catch (e) {}
+    econPricingLoad();
+    loadEconStats();
+}
+
+async function saveGlobalRate() {
+    const rate = parseFloat(document.getElementById('econGlobalRateInput').value);
+    if (!(rate > 0)) { toast('Enter a valid rate', true); return; }
+    const rescale = !!document.getElementById('econRescaleLoops')?.checked;
+    const res = await fetch('/api/admin/econ/rate', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ global_rate: rate, rescale_loops: rescale })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.success) { toast('Error: ' + (d.error || res.status), true); return; }
+    const n = Object.keys(d.rescaled || {}).length;
+    toast('Global rate saved: ' + d.global_rate + ' Loops/$1'
+          + (n ? ' · ' + n + ' Loops price' + (n > 1 ? 's' : '') + ' rescaled with it' : ''));
+    econPricingLoad();
+}
+
+// ── Pricing: the prices group (SITE_FLAG_GROUPS), gathered beside the rate ───
+async function econPricingLoad() {
+    const w = document.getElementById('econPricingWrap');
+    if (!w) return;
+    try {
+        const d = await (await fetch('/api/admin/flags')).json();
+        const rows = (d.flags || []).filter(f => f.group === 'prices');
+        w.innerHTML = rows.length ? rows.map(f => {
+            const changed = f.value !== f.default;
+            return `<div style="display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid ${changed ? '#c7d2fe' : '#e5e7eb'};background:${changed ? '#eef2ff' : '#fff'};border-radius:10px;">
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:700;font-size:13px;">${esc(f.label)} ${changed ? `<span style=\"color:#4f46e5;font-size:11px;\">(default ${esc(f.default)})</span>` : ''}</div>
+                  <div style="font-size:11.5px;color:#64748b;">${esc(f.effect)} <span style="color:#9ca3af;">Range ${f.min}–${f.max}.</span></div>
+                </div>
+                <input id="flagNum-${f.key}" type="number" min="${f.min}" max="${f.max}" step="1" value="${esc(f.value)}"
+                       style="width:74px;padding:6px 8px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:13px;text-align:center;">
+                <button class="btn" onclick="flagSetNum('${f.key}', this).then(()=>econPricingLoad())">Save</button>
+            </div>`;
+        }).join('') : '<div style="color:#9ca3af;font-size:13px;">No prices defined.</div>';
+    } catch (e) { w.innerHTML = '<div style="color:#dc2626;font-size:13px;">Could not load prices.</div>'; }
+}
+
+let _econSearchTimer;
+function econSearchUsers() {
+    clearTimeout(_econSearchTimer);
+    const q = document.getElementById('econUserSearch').value.trim();
+    if (!q) { document.getElementById('econUserResults').innerHTML = ''; return; }
+    _econSearchTimer = setTimeout(async () => {
+        const res = await fetch('/api/admin/users?q=' + encodeURIComponent(q) + '&limit=10');
+        const rows = await res.json().catch(() => []);
+        const box = document.getElementById('econUserResults');
+        box.innerHTML = (rows || []).map(u =>
+            `<div style="padding:6px 8px;cursor:pointer;border-radius:6px;font-size:13px;" onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background=''" onclick="econSelectUser(${u.id}, '${u.username}')">@${u.username} <span style="color:#94a3b8;">(${u.loops || 0} Loops)</span></div>`
+        ).join('') || '<div style="padding:6px 8px;color:#94a3b8;font-size:13px;">No matches</div>';
+    }, 250);
+}
+
+async function econSelectUser(id, username) {
+    _econSelectedUserId = id;
+    const res = await fetch('/api/admin/econ/user_rate/' + id);
+    const d = await res.json().catch(() => ({}));
+    document.getElementById('econUserEditor').style.display = '';
+    document.getElementById('econUserEditorName').textContent = '@' + username;
+    document.getElementById('econUserRateInput').value = (d.override_rate ?? '');
+}
+
+async function saveUserRate() {
+    if (!_econSelectedUserId) return;
+    const raw = document.getElementById('econUserRateInput').value;
+    const override_rate = raw === '' ? null : parseFloat(raw);
+    const res = await fetch('/api/admin/econ/user_rate/' + _econSelectedUserId, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ override_rate })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.success) { toast('Error: ' + (d.error || res.status), true); return; }
+    toast('Rate override saved');
+}
+
+function clearUserRate() {
+    document.getElementById('econUserRateInput').value = '';
+    saveUserRate();
+}
+
+async function toggleEconAdmin(makeAdmin) {
+    if (!_econSelectedUserId) return;
+    const path = makeAdmin ? 'promote' : 'demote';
+    const res = await fetch('/admin/econ/' + path + '/' + _econSelectedUserId, { method: 'POST' });
+    if (res.ok || res.redirected) {
+        toast(makeAdmin ? 'Granted econ admin' : 'Removed econ admin');
+    } else {
+        toast('Failed', true);
+    }
+}
+
+async function loadEconStats() {
+    const res = await fetch('/api/admin/econ/stats');
+    const d = await res.json().catch(() => null);
+    if (!res.ok || !d) return;
+    document.getElementById('econSupply').textContent = d.supply_total.toLocaleString();
+    document.getElementById('econRevenue').textContent = '$' + (d.revenue_cents_total / 100).toFixed(2);
+    document.getElementById('econPurchased').textContent = d.purchased_total_loops.toLocaleString();
+    document.getElementById('econEarned').textContent = d.earned_total_loops.toLocaleString();
+    document.getElementById('econOverrides').textContent = d.override_count;
+
+    const tlCtx = document.getElementById('econTimelineChart');
+    if (tlCtx && window.Chart) {
+        if (_econTimelineChart) _econTimelineChart.destroy();
+        _econTimelineChart = new Chart(tlCtx, {
+            type: 'line',
+            data: {
+                labels: d.timeline.map(t => t.day),
+                datasets: [
+                    { label: 'Earned', data: d.timeline.map(t => t.earned), borderColor: '#16a34a', tension: 0.2 },
+                    { label: 'Purchased', data: d.timeline.map(t => t.purchased), borderColor: '#667eea', tension: 0.2 },
+                    { label: 'Spent', data: d.timeline.map(t => t.spent), borderColor: '#dc2626', tension: 0.2 },
+                ]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+
+    const holdersCtx = document.getElementById('econHoldersChart');
+    if (holdersCtx && window.Chart) {
+        if (_econHoldersChart) _econHoldersChart.destroy();
+        _econHoldersChart = new Chart(holdersCtx, {
+            type: 'bar',
+            data: {
+                labels: d.top_holders.map(h => '@' + h.username),
+                datasets: [{ label: 'Loops', data: d.top_holders.map(h => h.loops), backgroundColor: '#667eea' }]
+            },
+            options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } } }
+        });
+    }
+}
+
+initLoopsEconomy();
+
+// ── Event sources ────────────────────────────────────────────────────────────
+let _esPlanSid = null, _esPlanName = '';
+
+async function esLoad() {
+    const tb = document.getElementById('esTbody');
+    try {
+        const r = await fetch('/api/admin/event-sources');
+        const d = await r.json();
+        if (!d.sources.length) {
+            tb.innerHTML = '<tr><td colspan="5" class="empty">No sources yet — add a venue\'s .ics feed or events page above. Facebook has no public events API; feeds and schema.org pages are the free, legal routes.</td></tr>';
+            return;
+        }
+        tb.innerHTML = d.sources.map(s => {
+            const acct = s.account
+                ? `@${s.account}` : '<span style="color:#94a3b8;">created on first publish</span>';
+            const last = s.last_run_at
+                ? `${new Date(s.last_run_at + 'Z').toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}<br><span class="mono">${esc(s.last_result || '')}</span>`
+                : '<span style="color:#94a3b8;">never</span>';
+            return `<tr>
+                <td><strong>${esc(s.emoji || '🎟️')} ${esc(s.name)}</strong><br>
+                    <span class="mono trunc" style="display:inline-block;max-width:300px;">${esc(s.adapter)} · ${esc(s.url || '(params)')}</span></td>
+                <td class="mono">${acct}</td>
+                <td class="mono">${s.imported}</td>
+                <td style="font-size:12px;">${last}</td>
+                <td><div class="act-btns">
+                    <button class="btn btn-neutral" onclick="esPreview(${s.id}, ${JSON.stringify(s.name).replace(/"/g,'&quot;')})">👁 Preview</button>
+                    <button class="btn btn-ok" onclick="esClaimLink(${s.id}, this)">🔑 Claim link</button>
+                    <button class="btn btn-danger" onclick="esDelete(${s.id}, false, this)">🗑</button>
+                    <button class="btn btn-danger" title="Delete source AND every note it created" onclick="esDelete(${s.id}, true, this)">🗑+notes</button>
+                </div></td>
+            </tr>`;
+        }).join('');
+    } catch (e) {
+        tb.innerHTML = '<tr><td colspan="5" class="empty">Could not load sources</td></tr>';
+    }
+}
+
+function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g,
+        c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function esAdd() {
+    const body = {
+        name: document.getElementById('esName').value.trim(),
+        adapter: document.getElementById('esAdapter').value,
+        url: document.getElementById('esUrl').value.trim() || null,
+        emoji: document.getElementById('esEmoji').value.trim() || '🎟️',
+        default_lat: parseFloat(document.getElementById('esLat').value) || null,
+        default_lng: parseFloat(document.getElementById('esLng').value) || null,
+    };
+    if (!body.name) { toast('Give the source a name', true); return; }
+    const r = await fetch('/api/admin/event-sources', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    const d = await r.json();
+    if (!r.ok || !d.success) { toast(d.error || 'Could not add source', true); return; }
+    ['esName','esUrl','esEmoji','esLat','esLng'].forEach(id => document.getElementById(id).value = '');
+    toast('Source added — preview it before publishing');
+    esLoad();
+}
+
+async function esPreview(sid, name) {
+    _esPlanSid = sid; _esPlanName = name;
+    const wrap = document.getElementById('esPlanWrap');
+    const tb = document.getElementById('esPlanTbody');
+    wrap.style.display = '';
+    document.getElementById('esPlanTitle').textContent = `Plan — ${name}`;
+    document.getElementById('esPlanCounts').textContent = 'fetching…';
+    tb.innerHTML = '<tr><td colspan="6" class="empty">Fetching feed…</td></tr>';
+    const r = await fetch(`/api/admin/event-sources/${sid}/preview`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
+    const d = await r.json();
+    if (!r.ok) {
+        document.getElementById('esPlanCounts').textContent = '';
+        tb.innerHTML = `<tr><td colspan="6" class="empty" style="color:#dc2626;">${esc(d.error)}</td></tr>`;
+        return;
+    }
+    const c = d.counts;
+    document.getElementById('esPlanCounts').textContent =
+        `${c.new} new · ${c.changed} changed · ${c.unchanged} unchanged · ${c.unplaceable} unplaceable`;
+    document.getElementById('esPlanPublishBtn').style.display =
+        (c.new + c.changed) ? '' : 'none';
+    // Unplaceable rows are the ones to eyeball: they will be skipped, and if
+    // there are many of them the source needs a fallback lat/lng.
+    tb.innerHTML = d.rows.map(row => {
+        const badge = {new: 'btn-ok', changed: 'btn-warn', unchanged: 'btn-neutral'}[row.action] || 'btn-danger';
+        const placed = row.placed === 'unplaceable'
+            ? '<span style="color:#dc2626;font-weight:700;">unplaceable — will skip</span>' : esc(row.placed);
+        return `<tr>
+            <td><span class="btn ${badge}" style="cursor:default;">${row.action}</span></td>
+            <td class="mono">${esc(row.start_date)} ${esc(row.start_time || '')}</td>
+            <td class="trunc" style="max-width:240px;">${esc(row.title)}</td>
+            <td class="trunc" style="max-width:170px;">${esc(row.venue || '—')}</td>
+            <td style="font-size:12px;">${placed}</td>
+            <td class="mono coords">${row.lat != null ? row.lat.toFixed(4) + ', ' + row.lng.toFixed(4) : '—'}</td>
+        </tr>`;
+    }).join('') || '<tr><td colspan="6" class="empty">Feed is empty</td></tr>';
+    wrap.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+
+async function esPublish() {
+    if (!_esPlanSid) return;
+    const btn = document.getElementById('esPlanPublishBtn');
+    btn.disabled = true; btn.textContent = 'Publishing…';
+    const r = await fetch(`/api/admin/event-sources/${_esPlanSid}/publish`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
+    const d = await r.json();
+    btn.disabled = false; btn.textContent = '✅ Publish this plan';
+    if (!r.ok || !d.success) { toast(d.error || 'Publish failed', true); return; }
+    toast(`Published as @${d.account}: ${d.created} created, ${d.updated} updated, ${d.skipped} skipped`);
+    document.getElementById('esPlanWrap').style.display = 'none';
+    esLoad();
+}
+
+async function esClaimLink(sid, btn) {
+    btn.disabled = true;
+    const r = await fetch(`/api/admin/event-sources/${sid}/claim-link`, {method: 'POST'});
+    const d = await r.json();
+    btn.disabled = false;
+    if (!r.ok || !d.success) { toast(d.error || 'Could not create claim link', true); return; }
+    try { await navigator.clipboard.writeText(d.invite.url); toast('Claim link copied — send it to the venue'); }
+    catch (e) { prompt('Claim link (copy it):', d.invite.url); }
+    invLoad();   // it shows up in the invites table too
+}
+
+async function esDelete(sid, purge, btn) {
+    if (!confirm(purge
+        ? 'Delete this source AND every note it created? This cannot be undone.'
+        : 'Delete this source? Its notes stay on the map.')) return;
+    btn.disabled = true;
+    const r = await fetch(`/api/admin/event-sources/${sid}${purge ? '?purge=1' : ''}`, {method: 'DELETE'});
+    const d = await r.json();
+    if (!r.ok || !d.success) { toast(d.error || 'Delete failed', true); btn.disabled = false; return; }
+    toast(purge ? `Source deleted, ${d.purged_notes} notes purged` : 'Source deleted');
+    esLoad();
+}
+
+// ── Invites ──────────────────────────────────────────────────────────────────
+async function invLoad() {
+    const tb = document.getElementById('invTbody');
+    try {
+        const r = await fetch('/api/admin/invites');
+        const d = await r.json();
+        if (!d.invites.length) {
+            tb.innerHTML = '<tr><td colspan="5" class="empty">No invites yet</td></tr>';
+            return;
+        }
+        tb.innerHTML = d.invites.map(i => {
+            const kind = i.kind === 'claim'
+                ? `<span class="badge badge-pro">claim @${esc(i.claim_account)}</span>`
+                : '<span class="badge badge-admin">join</span>';
+            const status = i.kind === 'claim' && i.claimed ? '<span class="badge badge-admin">claimed ✓</span>'
+                : i.revoked ? '<span class="badge badge-banned">revoked</span>'
+                : !i.usable ? '<span class="badge badge-banned">expired/used up</span>'
+                : '<span class="badge badge-admin" style="background:#dcfce7;color:#15803d;">live</span>';
+            const uses = `${i.uses}/${i.max_uses || '∞'}` + (i.used_by ? ` · last @${esc(i.used_by)}` : '');
+            return `<tr>
+                <td><strong>${esc(i.label || '(no label)')}</strong>
+                    <div class="url-cell"><a href="${esc(i.url)}" target="_blank" rel="noopener" title="${esc(i.url)}">${esc(i.url)}</a>
+                    <button class="btn btn-neutral" title="Copy link" aria-label="Copy link" onclick="invCopy(${JSON.stringify(i.url).replace(/"/g,'&quot;')})">📋</button></div></td>
+                <td>${kind}</td>
+                <td class="mono">${uses}</td>
+                <td>${status}</td>
+                <td><div class="act-btns">
+                    ${i.revoked ? '<span style="color:#94a3b8;font-size:12px;">—</span>' : `<button class="btn btn-danger" onclick="invRevoke(${i.id}, this)">Revoke</button>`}
+                </div></td>
+            </tr>`;
+        }).join('');
+    } catch (e) {
+        tb.innerHTML = '<tr><td colspan="5" class="empty">Could not load invites</td></tr>';
+    }
+}
+
+async function invCreate() {
+    const body = {
+        label: document.getElementById('invLabel').value.trim(),
+        max_uses: parseInt(document.getElementById('invUses').value, 10),
+        expires_days: parseInt(document.getElementById('invDays').value, 10) || 0,
+    };
+    const r = await fetch('/api/admin/invites', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    const d = await r.json();
+    if (!r.ok || !d.success) { toast(d.error || 'Could not create invite', true); return; }
+    document.getElementById('invLabel').value = '';
+    try { await navigator.clipboard.writeText(d.invite.url); toast('Invite created & copied'); }
+    catch (e) { toast('Invite created'); }
+    invLoad();
+}
+
+async function invCopy(url) {
+    try { await navigator.clipboard.writeText(url); toast('Copied'); }
+    catch (e) { prompt('Copy the link:', url); }
+}
+
+async function invRevoke(iid, btn) {
+    btn.disabled = true;
+    const r = await fetch(`/api/admin/invites/${iid}`, {method: 'DELETE'});
+    if (r.ok) { toast('Invite revoked'); invLoad(); }
+    else { toast('Could not revoke', true); btn.disabled = false; }
+}
+
+function esAdapterHint() {
+    const a = document.getElementById('esAdapter').value;
+    const url = document.getElementById('esUrl');
+    url.placeholder = a === 'overpass'
+        ? 'amenities (optional): toilets,drinking_water,library,charging_station'
+        : a === 'geojson' ? 'GeoJSON URL (city open-data export)'
+        : a === 'openagenda' ? 'https://openagenda.com/agendas/{uid}/events.json (no API key)'
+        : 'Feed / page URL';
+    url.disabled = false;
+    document.getElementById('esLat').placeholder = a === 'overpass' ? 'centre lat (required)' : 'fallback lat';
+    document.getElementById('esLng').placeholder = a === 'overpass' ? 'centre lng (required)' : 'fallback lng';
+}
+
+// Replaces the earlier esAdd wholesale: the overpass adapter has no URL —
+// the field carries the amenity list and the lat/lng inputs are the centre.
+esAdd = async function() {
+    const a = document.getElementById('esAdapter').value;
+    const raw = document.getElementById('esUrl').value.trim();
+    const body = {
+        name: document.getElementById('esName').value.trim(),
+        adapter: a,
+        url: (a === 'overpass') ? null : (raw || null),
+        emoji: document.getElementById('esEmoji').value.trim() || (a === 'overpass' ? '🚻' : '🎟️'),
+        default_lat: parseFloat(document.getElementById('esLat').value) || null,
+        default_lng: parseFloat(document.getElementById('esLng').value) || null,
+    };
+    if (a === 'overpass') body.params = { amenities: raw ? raw.split(',').map(x => x.trim()).filter(Boolean) : undefined, radius_km: 20 };
+    if (!body.name) { toast('Give the source a name', true); return; }
+    const r = await fetch('/api/admin/event-sources', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    const d = await r.json();
+    if (!r.ok || !d.success) { toast(d.error || 'Could not add source', true); return; }
+    ['esName','esUrl','esEmoji','esLat','esLng'].forEach(id => document.getElementById(id).value = '');
+    toast('Source added — preview it before publishing');
+    esLoad();
+};
+
+// ── Coverage requests ────────────────────────────────────────────────────────
+async function covLoad() {
+    const tb = document.getElementById('covTbody');
+    try {
+        const r = await fetch('/api/admin/coverage');
+        const d = await r.json();
+        tabCount('coverageSection', d.requests.length);
+        if (!d.requests.length) { tb.innerHTML = '<tr><td colspan="5" class="empty">No open requests</td></tr>'; return; }
+        tb.innerHTML = d.requests.map(q => `<tr>
+            <td><strong>${esc(q.label || (q.lat.toFixed(3) + ', ' + q.lng.toFixed(3)))}</strong><br>
+                <span class="mono coords">${q.lat.toFixed(4)}, ${q.lng.toFixed(4)}</span></td>
+            <td class="trunc" style="max-width:200px;">${esc(q.topic || '—')}</td>
+            <td class="mono">@${esc(q.user)}</td>
+            <td style="font-size:12px;">${q.created_at ? new Date(q.created_at + 'Z').toLocaleDateString([], {month:'short',day:'numeric'}) : ''}</td>
+            <td><div class="act-btns">
+                <button class="btn btn-ok" onclick="covUseRequest(${q.lat}, ${q.lng}, ${JSON.stringify(q.label || '').replace(/"/g,'&quot;')})">ICS / JSON-LD</button>
+                <button class="btn btn-neutral" onclick="covPrefill(${q.lat}, ${q.lng}, ${JSON.stringify(q.label || '').replace(/"/g,'&quot;')})">Overpass toilets</button>
+                <button class="btn btn-ok" onclick="covSet(${q.id}, 'done', this)">✓ Done</button>
+                <button class="btn btn-danger" onclick="covSet(${q.id}, 'dismissed', this)">✕</button>
+            </div></td>
+        </tr>`).join('');
+    } catch (e) { tb.innerHTML = '<tr><td colspan="5" class="empty">Could not load</td></tr>'; }
+}
+function covUseRequest(lat, lng, label) {
+    document.getElementById('covFeedLat').value = lat.toFixed(4);
+    document.getElementById('covFeedLng').value = lng.toFixed(4);
+    const place = (label ? String(label).split(',')[0] : 'Area');
+    const nameEl = document.getElementById('covFeedName');
+    if (!nameEl.value.trim()) nameEl.value = place + ' events';
+    showSection('coverageSection');
+    document.getElementById('covFeedUrl').focus();
+    toast('Paste an ICS or events-page URL, then Preview');
+}
+function covPrefill(lat, lng, label) {
+    document.getElementById('esAdapter').value = 'overpass'; esAdapterHint();
+    document.getElementById('esLat').value = lat.toFixed(4);
+    document.getElementById('esLng').value = lng.toFixed(4);
+    document.getElementById('esName').value = (label ? label.split(',')[0] : 'Area') + ' amenities';
+    document.getElementById('esEmoji').value = '🚻';
+    showSection('eventSourcesSection');
+    toast('Overpass toilets pre-filled — secondary to ICS / JSON-LD');
+}
+async function covFeedPreview() {
+    const url = document.getElementById('covFeedUrl').value.trim();
+    const box = document.getElementById('covFeedPreview');
+    box.style.display = 'block';
+    box.textContent = 'Checking feed…';
+    const r = await fetch('/api/admin/coverage/preview-feed', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({url})});
+    const d = await r.json();
+    if (!r.ok || !d.success) {
+        box.innerHTML = '<span style="color:#b91c1c;">' + esc(d.error || 'Preview failed') + '</span>';
+        return;
+    }
+    const rows = (d.events || []).slice(0, 8).map(e =>
+        `<tr><td>${esc(e.start_date || '')} ${esc(e.start_time || '')}</td><td>${esc(e.title || '')}</td><td>${esc(e.venue || '')}</td></tr>`
+    ).join('');
+    box.innerHTML = `<strong>${esc(d.adapter)}</strong> · ${d.n} upcoming`
+        + (rows ? `<table style="margin-top:6px;width:100%;font-size:12px;"><thead><tr><th>When</th><th>Title</th><th>Venue</th></tr></thead><tbody>${rows}</tbody></table>` : '<div>No upcoming rows</div>');
+}
+async function covFeedAdd() {
+    const url = document.getElementById('covFeedUrl').value.trim();
+    const name = document.getElementById('covFeedName').value.trim();
+    const lat = parseFloat(document.getElementById('covFeedLat').value);
+    const lng = parseFloat(document.getElementById('covFeedLng').value);
+    const body = {
+        url, name,
+        default_lat: isFinite(lat) ? lat : null,
+        default_lng: isFinite(lng) ? lng : null,
+        catalog: document.getElementById('covFeedCatalog').checked,
+        metro: name,
+    };
+    const r = await fetch('/api/admin/coverage/add-feed', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)});
+    const d = await r.json();
+    if (!r.ok || !d.success) { toast(d.error || 'Could not add source', true); return; }
+    toast(d.catalog_added ? 'Source added and catalog appended' : 'Source added');
+    esLoad();
+}
+async function covSet(id, status, btn) {
+    btn.disabled = true;
+    const r = await fetch('/api/admin/coverage/' + id, {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({status})});
+    if (r.ok) { toast('Request ' + status); covLoad(); }
+    else { toast('Failed', true); btn.disabled = false; }
+}
+
+// ── Site switches ────────────────────────────────────────────────────────────
+async function flagsLoad() {
+    const w = document.getElementById('flagsWrap');
+    if (!w) return;
+    try {
+        const d = await (await fetch('/api/admin/flags')).json();
+        // Filed by topic, a number beside the switch it tunes. Prices are a
+        // group of their own and live in Money → 💰 Pricing beside the rate
+        // that relates them — but that card is only there for econ admins, so
+        // without it they are shown here instead of nowhere.
+        const pricesElsewhere = !!document.getElementById('econPricingWrap');
+        const flags = d.flags || [];
+        const groups = (d.groups || []).concat([{key: 'other', title: 'Other', blurb: ''}])
+            .filter(g => !(g.key === 'prices' && pricesElsewhere));
+        const html = groups.map(g => {
+            const rows = flags.filter(f => f.group === g.key);
+            if (!rows.length) return '';
+            const bools = rows.filter(f => f.type !== 'int');
+            const on = bools.filter(f => f.value !== '0').length;
+            const changed = rows.filter(f => f.type === 'int' && f.value !== f.default).length;
+            const sum = [bools.length ? `${on} of ${bools.length} on` : '',
+                         changed ? `${changed} changed` : ''].filter(Boolean).join(' · ');
+            return `<div class="fgroup">
+                <div class="fgroup-head"><h3>${esc(g.title)}</h3>
+                  <span class="blurb">${esc(g.blurb)}</span><span class="sum">${sum}</span></div>
+                ${rows.map(f => f.type === 'int' ? flagRowNum(f) : flagRowBool(f)).join('')}
+            </div>`;
+        }).join('');
+        w.innerHTML = html || '<div style="color:#9ca3af;font-size:13px;">No switches defined.</div>';
+    } catch (e) { w.innerHTML = '<div style="color:#dc2626;font-size:13px;">Could not load switches.</div>'; }
+}
+function flagRowNum(f) {
+    const changed = f.value !== f.default;
+    return `<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid ${changed ? '#c7d2fe' : '#e5e7eb'};background:${changed ? '#eef2ff' : '#fff'};border-radius:10px;">
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:700;font-size:14px;">${esc(f.label)} ${changed ? `<span style="color:#4f46e5;font-size:11px;">(default ${esc(f.default)})</span>` : ''}</div>
+          <div style="font-size:12px;color:#64748b;">${esc(f.effect)} <span style="color:#9ca3af;">Range ${f.min}–${f.max}.</span></div>
+        </div>
+        <input id="flagNum-${f.key}" type="number" min="${f.min}" max="${f.max}" step="1" value="${esc(f.value)}"
+               style="width:74px;padding:7px 9px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:14px;text-align:center;">
+        <button class="btn" onclick="flagSetNum('${f.key}', this)">Save</button>
+    </div>`;
+}
+function flagRowBool(f) {
+    const on = f.value !== '0';
+    return `<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid ${on ? '#e5e7eb' : '#fecaca'};background:${on ? '#fff' : '#fef2f2'};border-radius:10px;">
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:700;font-size:14px;">${esc(f.label)} ${on ? '' : '<span style="color:#dc2626;">— OFF</span>'}</div>
+          <div style="font-size:12px;color:#64748b;">${esc(f.effect)}</div>
+        </div>
+        <button class="btn ${on ? 'btn-danger' : 'btn-ok'}" onclick="flagSet('${f.key}', ${on ? 'false' : 'true'}, this)">
+          ${on ? 'Turn off' : 'Turn on'}</button>
+    </div>`;
+}
+async function flagSetNum(key, btn) {
+    const inp = document.getElementById('flagNum-' + key);
+    const v = parseInt(inp && inp.value, 10);
+    if (!Number.isInteger(v)) { toast('Enter a whole number', true); return; }
+    btn.disabled = true;
+    const r = await fetch('/api/admin/flags', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({key, value: v})});
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) { toast(key + ' → ' + d.value); flagsLoad(); }
+    else { toast(d.error || 'Failed', true); btn.disabled = false; }
+}
+async function flagSet(key, value, btn) {
+    if (!value && !confirm('Turn ' + key + ' OFF for everyone, right now?')) return;
+    btn.disabled = true;
+    const r = await fetch('/api/admin/flags', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({key, value})});
+    if (r.ok) { toast(key + ' → ' + (value ? 'on' : 'off')); flagsLoad(); }
+    else { toast('Failed', true); btn.disabled = false; }
+}
+
+// ── Interface wording ───────────────────────────────────────────────────────
+// One row per English string (static/i18n/en.json). The committed translation
+// shows greyed under the box; typing over it and saving makes an override.
+async function i18nLoad() {
+    const tb = document.getElementById('i18nTbody'), sel = document.getElementById('i18nLang');
+    if (!tb || !sel) return;
+    const lang = sel.value || 'es', q = document.getElementById('i18nQ').value.trim();
+    try {
+        const d = await (await fetch('/api/admin/i18n?lang=' + encodeURIComponent(lang) + '&q=' + encodeURIComponent(q))).json();
+        if (!sel.options.length) {
+            Object.entries(d.langs || {}).forEach(([code, name]) => {
+                if (code === 'en') return;
+                const o = document.createElement('option'); o.value = code; o.textContent = name + ' (' + code + ')';
+                sel.appendChild(o);
+            });
+            sel.value = d.lang;
+        }
+        document.getElementById('i18nStat').textContent =
+            `${d.translated} of ${d.total} translated · ${d.overrides} override${d.overrides === 1 ? '' : 's'}`;
+        tb.innerHTML = (d.rows || []).length ? d.rows.map((r, i) => `
+            <tr>
+              <td style="font-size:13px;white-space:pre-wrap;">${esc(r.source)}</td>
+              <td><textarea id="i18n-t-${i}" data-src="${esc(r.source)}" rows="1" dir="auto"
+                    style="width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid ${r.override ? '#f59e0b' : '#e5e7eb'};border-radius:6px;font-size:13px;resize:vertical;"
+                    >${esc(r.override || r.committed || '')}</textarea>
+                  ${r.override ? `<div style="font-size:11px;color:#94a3b8;margin-top:2px;">committed: ${esc(r.committed || '—')}</div>` : ''}</td>
+              <td><div class="act-btns">
+                <button class="btn btn-ok" onclick="i18nSave(${i}, this)">Save</button>
+                ${r.override ? `<button class="btn" onclick="i18nSave(${i}, this, true)">Undo</button>` : ''}
+              </div></td>
+            </tr>`).join('')
+            : '<tr><td colspan="3" class="empty">Nothing matches.</td></tr>';
+    } catch (e) { tb.innerHTML = '<tr><td colspan="3" class="empty">Could not load.</td></tr>'; }
+}
+async function i18nSave(i, btn, clear) {
+    const ta = document.getElementById('i18n-t-' + i);
+    btn.disabled = true;
+    const r = await fetch('/api/admin/i18n', {method: 'PUT', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({lang: document.getElementById('i18nLang').value, source: ta.dataset.src,
+                              text: clear ? '' : ta.value})});
+    if (r.ok) { toast(clear ? 'Back to the committed wording' : 'Saved — live within a minute'); i18nLoad(); }
+    else { toast('Failed', true); btn.disabled = false; }
+}
+
+// ── Feedback ─────────────────────────────────────────────────────────────────
+async function loadFeedback() {
+    const tb = document.getElementById('fbTbody');
+    if (!tb) return;
+    const status = document.getElementById('fbStatus').value;
+    try {
+        const d = await (await fetch('/api/admin/feedback?status=' + status)).json();
+        const rows = d.feedback || [];
+        if (status === 'new') tabCount('feedbackSection', rows.length);
+        tb.innerHTML = rows.length ? rows.map(f => `
+            <tr id="fb-row-${f.id}">
+              <td class="mono">#${f.id}</td>
+              <td class="mono">@${esc(f.user)}</td>
+              <td><span class="badge">${esc(f.category || '—')}</span></td>
+              <td style="white-space:pre-wrap;font-size:13px;">${esc(f.message)}${
+                  f.error_tail ? `<details style="margin-top:6px;"><summary style="cursor:pointer;color:#64748b;font-size:12px;">what had just broken in their tab</summary><pre style="font-size:11px;white-space:pre-wrap;color:#475569;">${esc(f.error_tail)}</pre></details>` : ''}</td>
+              <td style="font-size:11px;color:#64748b;">${esc(f.platform || 'web')}${f.app_version ? ' · ' + esc(f.app_version) : ''}<br>${esc((f.url || '').slice(0, 40))}</td>
+              <td><div class="act-btns">
+                <button class="btn" onclick="fbSet(${f.id},'triaged',this)">Triaged</button>
+                <button class="btn btn-ok" onclick="fbSet(${f.id},'done',this)">✓ Done</button>
+              </div></td>
+            </tr>`).join('')
+            : '<tr><td colspan="6" class="empty">Nothing here.</td></tr>';
+    } catch (e) { tb.innerHTML = '<tr><td colspan="6" class="empty">Could not load.</td></tr>'; }
+}
+async function loadObjectApprovals() {
+    const tb = document.getElementById('objTbody');
+    if (!tb) return;
+    try {
+        const d = await (await fetch('/api/admin/object_models')).json();
+        const rows = d.objects || [];
+        tabCount('objectsSection', d.waiting || 0);
+        tb.innerHTML = rows.length ? rows.map(o => `
+            <tr id="obj-row-${o.id}">
+              <td><b>${esc(o.emoji)} ${esc(o.label)}</b><br>${o.approved ? `<span class="badge">default${o.approved_by ? ' · @' + esc(o.approved_by) : ''}</span>` : ''}${o.public ? ' <span class="badge" style="background:#dcfce7;color:#166534;">public</span>' : ' <span class="badge" style="background:#f3f4f6;color:#6b7280;">private</span>'}</td>
+              <td class="mono">@${esc(o.creator)}</td>
+              <td style="font-size:13px;">${esc((o.qualities || []).join(' · ') || '—')}</td>
+              <td class="mono">${o.things}</td>
+              <td class="mono">${esc((o.created_at || '').slice(0, 10))}</td>
+              <td><div class="act-btns">${o.approved
+                  ? `<button class="btn" onclick="objApprove(${o.id},false,this)">Not a default</button>`
+                  : `<button class="btn btn-ok" onclick="objApprove(${o.id},true,this)">✓ Make a default</button>`}${o.public
+                  ? ` <button class="btn" onclick="objPublic(${o.id},false,this)">Unpublish</button>` : ''}</div></td>
+            </tr>`).join('')
+            : '<tr><td colspan="6" class="empty">Nobody has defined an object yet.</td></tr>';
+    } catch (e) { tb.innerHTML = '<tr><td colspan="6" class="empty">Could not load.</td></tr>'; }
+}
+async function objApprove(id, approved, btn) {
+    btn.disabled = true;
+    const r = await fetch('/api/admin/object_models/' + id + '/approve', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({approved})});
+    if (r.ok) { toast(approved ? 'A default in everyone\'s library' : 'No longer a default'); loadObjectApprovals(); }
+    else { toast('Failed', true); btn.disabled = false; }
+}
+// The object library (10-09): anyone may share an object publicly at once;
+// an admin can take one out of Public (whoever saved it keeps it).
+async function objPublic(id, pub, btn) {
+    btn.disabled = true;
+    const r = await fetch('/api/admin/object_models/' + id + '/public', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({public: pub})});
+    if (r.ok) { toast(pub ? 'Public again' : 'Out of Public'); loadObjectApprovals(); }
+    else { toast('Failed', true); btn.disabled = false; }
+}
+async function fbSet(id, status, btn) {
+    btn.disabled = true;
+    const r = await fetch('/api/admin/feedback/' + id, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({status})});
+    if (r.ok) { toast('#' + id + ' → ' + status); loadFeedback(); }
+    else { toast('Failed', true); btn.disabled = false; }
+}
+
+// ── Client errors ────────────────────────────────────────────────────────────
+async function ceLoad() {
+    const tb = document.getElementById('ceTbody');
+    if (!tb) return;
+    try {
+        const d = await (await fetch('/api/admin/client-errors')).json();
+        const rows = d.errors || [];
+        tabCount('cErrSection', rows.length);
+        tb.innerHTML = rows.length ? rows.map(e => `
+            <tr id="ce-row-${e.id}">
+              <td><span class="badge ${e.kind === 'stall' ? 'badge-banned' : ''}">${esc(e.kind)}</span></td>
+              <td style="font-size:12px;">
+                <div style="font-weight:600;">${esc(e.msg || '(no message)')}</div>
+                <div class="mono" style="color:#64748b;font-size:11px;">${esc(e.src || '')}</div>
+                ${e.sample_url ? `<div style="color:#94a3b8;font-size:11px;">on ${esc(e.sample_url)}</div>` : ''}
+              </td>
+              <td class="mono">${e.users}</td>
+              <td class="mono">${e.count}</td>
+              <td style="font-size:11px;color:#64748b;">${esc((e.last_seen || '').replace('T', ' ').slice(0, 16))}<br>${esc(e.last_user || '')}</td>
+              <td><button class="btn btn-ok" onclick="ceResolve(${e.id}, this)">✓ Fixed</button></td>
+            </tr>`).join('')
+            : '<tr><td colspan="6" class="empty">Nothing broken that we know of.</td></tr>';
+    } catch (e) { tb.innerHTML = '<tr><td colspan="6" class="empty">Could not load.</td></tr>'; }
+}
+async function ceResolve(id, btn) {
+    btn.disabled = true;
+    const r = await fetch('/api/admin/client-errors/' + id + '/resolve', {method: 'POST'});
+    if (r.ok) { toast('Marked fixed — it will come back if it is not'); ceLoad(); }
+    else { toast('Failed', true); btn.disabled = false; }
+}
+
+tabsInit();
+tabCount('reportsSection', {{ reports|length }});
+tabCount('guestReviewSection', {{ guest_notes|length }});
+esLoad();
+invLoad();
+covLoad();
+flagsLoad();
+loadFeedback();
+i18nLoad();
+loadObjectApprovals();
+ceLoad();
+</script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c0e14">
+<title>Posting Guidelines — LeelaMaps</title>
+<style>
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body {
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:#f8fafc; color:#1e293b; line-height:1.7;
+}
+.legal-header {
+    background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+    color:white; padding:40px 24px 32px;
+    text-align:center;
+}
+.legal-header .logo { font-size:28px; margin-bottom:8px; }
+.legal-header h1 { font-size:clamp(1.6rem,5vw,2rem); font-weight:800; margin-bottom:6px; }
+.legal-header p { opacity:.85; font-size:14px; }
+.legal-nav {
+    background:white; border-bottom:1px solid #e2e8f0;
+    padding:12px 24px; display:flex; align-items:center; gap:16px;
+    position:sticky; top:0; z-index:10;
+}
+.legal-nav a { color:#667eea; text-decoration:none; font-size:13px; font-weight:600; }
+.legal-nav a:hover { text-decoration:underline; }
+.legal-nav .sep { color:#cbd5e1; font-size:11px; }
+.legal-body {
+    max-width:740px; margin:0 auto; padding:40px 24px 80px;
+}
+.summary-cards {
+    display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:40px;
+}
+@media(max-width:520px) { .summary-cards { grid-template-columns:1fr; } }
+.s-card {
+    border-radius:16px; padding:18px 20px;
+    border:1px solid transparent;
+}
+.s-card.do   { background:#f0fdf4; border-color:#bbf7d0; }
+.s-card.dont { background:#fef2f2; border-color:#fecaca; }
+.s-card h3 { font-size:15px; font-weight:800; margin-bottom:10px; }
+.s-card.do   h3 { color:#15803d; }
+.s-card.dont h3 { color:#dc2626; }
+.s-card ul { padding-left:18px; }
+.s-card li { font-size:13.5px; margin-bottom:5px; }
+.s-card.do   li { color:#166534; }
+.s-card.dont li { color:#991b1b; }
+h2.sect {
+    font-size:18px; font-weight:800; color:#0f172a;
+    margin:40px 0 14px; padding-top:8px;
+    border-top:2px solid #e2e8f0;
+}
+h2.sect:first-of-type { border-top:none; margin-top:0; }
+p { margin-bottom:14px; font-size:15px; color:#334155; }
+ul, ol { padding-left:22px; margin-bottom:14px; }
+li { margin-bottom:6px; font-size:15px; color:#334155; }
+strong { color:#1e293b; }
+.rule-card {
+    border-radius:14px; padding:16px 20px;
+    margin-bottom:14px; display:flex; gap:14px; align-items:flex-start;
+    border:1px solid #e2e8f0; background:white;
+}
+.rule-card .rule-icon { font-size:24px; flex-shrink:0; margin-top:2px; }
+.rule-card h3 { font-size:15px; font-weight:700; color:#111827; margin-bottom:4px; }
+.rule-card p { font-size:14px; color:#4b5563; margin:0; }
+.location-tips {
+    background:#eff6ff; border:1px solid #bfdbfe; border-radius:16px;
+    padding:20px 24px; margin:24px 0;
+}
+.location-tips h3 { font-size:15px; font-weight:800; color:#1e40af; margin-bottom:12px; }
+.location-tips ul { padding-left:20px; }
+.location-tips li { font-size:14px; color:#1e40af; margin-bottom:6px; }
+.enforcement-levels {
+    border-radius:14px; overflow:hidden; border:1px solid #e2e8f0; margin:16px 0;
+}
+.e-row {
+    display:flex; gap:0; border-top:1px solid #e2e8f0;
+    font-size:14px;
+}
+.e-row:first-child { border-top:none; }
+.e-row > div { padding:12px 16px; }
+.e-tag { font-weight:700; min-width:140px; flex-shrink:0; }
+.e-row.low    .e-tag { color:#d97706; background:#fffbeb; }
+.e-row.med    .e-tag { color:#ea580c; background:#fff7ed; }
+.e-row.high   .e-tag { color:#dc2626; background:#fef2f2; }
+.e-row.severe .e-tag { color:#7c3aed; background:#f5f3ff; }
+.e-desc { color:#4b5563; }
+footer.legal-footer {
+    text-align:center; padding:24px; font-size:13px; color:#94a3b8;
+    border-top:1px solid #e2e8f0;
+}
+footer.legal-footer a { color:#667eea; text-decoration:none; }
+</style>
+<link rel="stylesheet" href="{{ static_url('hud/hud-icon-sets.css') }}">
+<link rel="stylesheet" href="{{ static_url('hud/hud.css') }}">
+</head>
+<body>
+
+<div class="legal-header">
+    <div class="logo">📍</div>
+    <h1>Posting Guidelines</h1>
+    <p>How we keep the map a great place for everyone</p>
+</div>
+
+<nav class="legal-nav">
+    <a href="/">← Back to map</a>
+    <span class="sep">|</span>
+    <a href="/terms">Terms of Service</a>
+    <span class="sep">|</span>
+    <a href="/privacy">Privacy Policy</a>
+    <span class="sep">|</span>
+    <a href="/credits">Credits & Sources</a>
+    <span class="sep">|</span>
+    <a href="/delete-account">Delete Account</a>
+</nav>
+
+<div class="legal-body">
+
+<p>LeelaMaps is the map notes platform: free stuff, local info, events, services and fundraisers, pinned to the places they happen — a place where neighbours give away what they no longer need, share what they know, offer what they do, sell what they make, support local causes, and post local discoveries, events, and stories. These guidelines exist to keep the map accurate, safe, and genuinely useful. They apply to all notes, comments, profile content, and any other content you post.</p>
+
+<div class="summary-cards">
+    <div class="s-card do">
+        <h3>✅ Great content</h3>
+        <ul>
+            <li>Local discoveries & hidden gems</li>
+            <li>Events & what's on nearby</li>
+            <li>Neighbourhood news & updates</li>
+            <li>Travel tips & recommendations</li>
+            <li>Live check-ins & meetups</li>
+            <li>Community questions & discussions</li>
+        </ul>
+    </div>
+    <div class="s-card dont">
+        <h3>🚫 Not allowed</h3>
+        <ul>
+            <li>Harassment or hate speech</li>
+            <li>Sharing others' private info</li>
+            <li>Spam or commercial solicitation</li>
+            <li>Deliberate misinformation</li>
+            <li>Illegal content of any kind</li>
+            <li>Adult content without consent</li>
+        </ul>
+    </div>
+</div>
+
+<h2 class="sect" id="rules">The Rules</h2>
+
+<div class="rule-card">
+    <div class="rule-icon">🤝</div>
+    <div>
+        <h3>Be respectful</h3>
+        <p>Disagree with ideas, never attack people. No insults, slurs, threats, or personal attacks — in notes, comments, or messages. There is a real person behind every note someone writes, and they deserve basic respect.</p>
+    </div>
+</div>
+
+<div class="rule-card">
+    <div class="rule-icon">🎯</div>
+    <div>
+        <h3>Keep it accurate</h3>
+        <p>Post notes in the right place. Don't fabricate events, fake reviews, or spread deliberate misinformation about places, people, or events. If you're unsure, say so.</p>
+    </div>
+</div>
+
+<div class="rule-card">
+    <div class="rule-icon">🔒</div>
+    <div>
+        <h3>Respect others' privacy</h3>
+        <p>Never post someone else's private information without their clear consent — addresses, phone numbers, workplaces, daily routines, photos of strangers. Doxxing is a permanent ban offence.</p>
+    </div>
+</div>
+
+<div class="rule-card">
+    <div class="rule-icon">🚫</div>
+    <div>
+        <h3>No hate, harassment, or threats</h3>
+        <p>Content that targets people based on race, ethnicity, religion, gender, sexual orientation, disability, or national origin is prohibited. So are threats, stalking, coordinated harassment, or content designed to intimidate.</p>
+    </div>
+</div>
+
+<div class="rule-card">
+    <div class="rule-icon">🔞</div>
+    <div>
+        <h3>No adult or explicit content</h3>
+        <p>Keep content safe for a general audience. Explicit sexual content is not permitted. Content that sexualises minors in any way is a zero-tolerance violation — it will be reported to relevant authorities.</p>
+    </div>
+</div>
+
+<div class="rule-card">
+    <div class="rule-icon">📢</div>
+    <div>
+        <h3>No spam or unsolicited promotion</h3>
+        <p>Don't flood the map with duplicate notes, fake check-ins, or commercial advertisements that disrupt the experience for others. Legitimate local businesses can post notes about real events or updates — blatant ad spam cannot.</p>
+    </div>
+</div>
+
+<div class="rule-card">
+    <div class="rule-icon">⚖️</div>
+    <div>
+        <h3>Stay legal</h3>
+        <p>Don't post content that is illegal in your jurisdiction or that encourages illegal activity. This includes sharing copyrighted material you don't own, content that facilitates crime, or anything that violates applicable law.</p>
+    </div>
+</div>
+
+<div class="rule-card">
+    <div class="rule-icon">🌐</div>
+    <div>
+        <h3>One real identity</h3>
+        <p>Don't impersonate other people, brands, or organisations. Don't create multiple accounts to evade moderation. Use your real identity or a clearly fictional persona — never pretend to be someone you're not.</p>
+    </div>
+</div>
+
+<h2 class="sect" id="location-safety">📍 Location Safety</h2>
+<p>Because LeelaMaps is location-based, we want to specifically highlight some safety considerations unique to the platform:</p>
+
+<div class="location-tips">
+    <h3>Tips for staying safe on the map</h3>
+    <ul>
+        <li><strong>Home & workplace:</strong> Think twice before posting public notes right at your home or workplace — this reveals where you are every day.</li>
+        <li><strong>Real-time check-ins:</strong> GPS-follow broadcasts your live position to anyone viewing that note. Only use it when you're comfortable with your audience seeing your exact location.</li>
+        <li><strong>Meeting strangers:</strong> If you arrange to meet someone through LeelaMaps, treat it like meeting anyone from the internet — meet in public, tell someone where you're going.</li>
+        <li><strong>Children's locations:</strong> Never post notes that reveal the regular location of a child — school, playground, home address.</li>
+        <li><strong>Privacy settings:</strong> Use <strong>Private</strong> for personal notes, <strong>Friends</strong> for notes you'd share with people you know, and <strong>Public</strong> only when you're happy for anyone to see it.</li>
+    </ul>
+</div>
+
+<h2 class="sect" id="automated">Automated Notes</h2>
+<p>Not every pin on the map was written by a person. Some notes are imported automatically from public sources — OpenStreetMap, published event calendars, and open government data — so that a map isn't empty before anyone has posted to it. These are marked as coming from an automated feed wherever they appear, and the account that posted them is labelled as a feed rather than a person.</p>
+<p>An import is a guess from a database. It can be out of date, in slightly the wrong place, or about somewhere that closed. If you know better, you can say so on the note itself: <strong>confirm</strong> it if you've been there and it's right, <strong>adopt</strong> it to take it on as your own note and edit it freely, or <strong>promote</strong> it if it deserves to be seen. Once someone adopts a note it stops being an import, and the feed will never overwrite what they wrote.</p>
+<p>Imported notes are held to the same standards as everything else here, and are screened for mature content the same way a person's note is. If one is wrong, inappropriate, or somewhere it shouldn't be, report it exactly as you would any other note — the 🚩 works the same.</p>
+
+<h2 class="sect" id="reporting">Reporting Content</h2>
+<p>If you see content that violates these guidelines, please report it. Notes, comments, photos, chat messages and people all carry a report option — 🚩 in a note's ⋯ menu, on a comment, on any message someone sent you, and on a profile. Our moderation team reviews reports and acts on valid ones — typically within 24 hours for severe violations, and within a few days for lower-priority reports.</p>
+<p>You can also block anyone, from their profile or from the 🚩 button in a conversation with them. A block is mutual and immediate: their notes leave your map, they cannot message you, and in a group you share you stop seeing what they write. Reporting and blocking are separate — blocking is "I don't want to see this", reporting is "somebody should look at this" — and you can do both at once.</p>
+<p>Good-faith reports are always welcome. Abusing the report system to harass other users is itself a violation.</p>
+
+<h2 class="sect" id="enforcement">Enforcement</h2>
+<p>We apply graduated responses depending on the severity and pattern of violations:</p>
+
+<div class="enforcement-levels">
+    <div class="e-row low">
+        <div class="e-tag">⚠️ Warning</div>
+        <div class="e-desc">First minor violation — content removed, explanation provided. No account action.</div>
+    </div>
+    <div class="e-row med">
+        <div class="e-tag">🔇 Temporary limit</div>
+        <div class="e-desc">Repeated minor violations or a single moderate violation. Posting may be temporarily restricted.</div>
+    </div>
+    <div class="e-row high">
+        <div class="e-tag">⏸️ Suspension</div>
+        <div class="e-desc">Serious violations or a pattern of abuse. Account suspended for a defined period.</div>
+    </div>
+    <div class="e-row severe">
+        <div class="e-tag">🚫 Permanent ban</div>
+        <div class="e-desc">Severe violations (doxxing, illegal content, CSAM, repeat serious offences). Account permanently removed.</div>
+    </div>
+</div>
+
+<p>We try to be consistent, but moderation involves judgment. If you believe an action was taken in error, you can appeal through the in-app feedback form.</p>
+
+<h2 class="sect" id="updates">Updates to These Guidelines</h2>
+<p>As LeelaMaps grows, so will our community and its needs. We'll update these guidelines when needed and notify users of significant changes. The spirit behind them — keep the map real, safe, and respectful — won't change.</p>
+
+</div>
+
+<footer class="legal-footer">
+    <p><a href="/">📍 LeelaMaps</a> &nbsp;·&nbsp; <a href="/terms">Terms of Service</a> &nbsp;·&nbsp; <a href="/privacy">Privacy Policy</a> &nbsp;·&nbsp; <a href="/credits">Credits & Sources</a> &nbsp;·&nbsp; <a href="/delete-account">Delete Account</a></p>
+    <p style="margin-top:8px;">© 2026 LeelaMaps. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

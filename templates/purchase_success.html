@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="{{ ui_lang | default('en') }}" dir="{{ ui_dir | default('ltr') }}">
+<head>
+    <meta charset="UTF-8">
+    {% include '_i18n_head.html' %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order received — LeelaMaps</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛍️</text></svg>">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: white; border-radius: 22px; max-width: 440px; width: 100%;
+            padding: 34px 28px 28px; text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .check {
+            width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 18px;
+            background: #ecfdf5; display: flex; align-items: center; justify-content: center;
+            font-size: 36px;
+        }
+        h1 { font-size: 22px; color: #111827; margin-bottom: 6px; }
+        .sub { font-size: 14px; color: #4b5563; margin-bottom: 20px; line-height: 1.55; }
+        .order-box { background: #f9fafb; border: 1.5px solid #e5e7eb; border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; text-align: left; }
+        .order-row { display: flex; justify-content: space-between; font-size: 13px; color: #374151; padding: 3px 0; }
+        .order-row .lbl { color: #6b7280; }
+        .order-row .val { font-weight: 700; }
+        .steps { text-align: left; background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 12px; padding: 12px 14px; margin-bottom: 20px; }
+        .steps div { font-size: 12.5px; color: #1e40af; line-height: 1.6; }
+        .cta-join {
+            display: block; width: 100%; padding: 13px; border-radius: 14px; border: none;
+            background: linear-gradient(135deg, #667eea, #764ba2); color: white;
+            font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
+            box-shadow: 0 4px 14px rgba(102,126,234,0.4); margin-bottom: 10px;
+        }
+        .cta-back {
+            display: block; font-size: 13px; color: #667eea; font-weight: 600;
+            text-decoration: none; padding: 8px;
+        }
+        .bonus { display: flex; gap: 8px; align-items: flex-start; text-align: left; margin: 0 0 14px; padding: 10px 12px; background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 12px; }
+        .bonus span:last-child { font-size: 12px; color: #0f766e; line-height: 1.5; }
+    </style>
+    <link rel="stylesheet" href="{{ static_url('hud/hud-icon-sets.css') }}">
+    <link rel="stylesheet" href="{{ static_url('hud/hud.css') }}">
+</head>
+<body>
+    <div class="card">
+        <div class="check">🛍️</div>
+        <h1>Order received!</h1>
+        <div class="sub">
+            Your payment is authorized — <strong>@{{ seller }}</strong> just needs to confirm the order.
+            Your card is only charged once they do.
+        </div>
+
+        <div class="order-box">
+            <div class="order-row"><span class="lbl">Order</span><span class="val">#{{ order_id }}</span></div>
+            <div class="order-row"><span class="lbl">Item</span><span class="val">{{ item_name }}{% if quantity > 1 %} × {{ quantity }}{% endif %}</span></div>
+            <div class="order-row"><span class="lbl">Total (incl. service fee)</span><span class="val">{{ currency }} {{ '%.2f'|format(total + fee) }}</span></div>
+        </div>
+
+        <div class="steps">
+            <div>📬 We'll email you{% if guest_email %} at <strong>{{ guest_email }}</strong>{% endif %} when the seller confirms or declines.</div>
+            <div>🤝 The seller may contact you by email to arrange pickup or delivery.</div>
+        </div>
+
+        {% if is_guest %}
+        <div class="bonus">
+            <span style="font-size:16px;line-height:1.2;">✨</span>
+            <span><strong>Want the full experience?</strong> Join free to track this order, message the seller directly, and get <strong>{{ signup_bonus }} Loops</strong> to spend on the map once you confirm your email.</span>
+        </div>
+        <a class="cta-join" href="/register?next=/%3Fopen_note%3D{{ note_id }}">✨ Create free account</a>
+        <a class="cta-back" href="/?open_note={{ note_id }}">← Back to the map</a>
+        {% else %}
+        <a class="cta-join" href="/?note={{ note_id }}">← Back to the map</a>
+        {% endif %}
+    </div>
+</body>
+</html>

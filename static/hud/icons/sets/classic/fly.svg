@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3d98a"/>
+      <stop offset=".45" stop-color="#c79a3e"/>
+      <stop offset=".7" stop-color="#e6c26a"/>
+      <stop offset="1" stop-color="#8a6420"/>
+    </linearGradient>
+  </defs>
+  <!-- Paper plane, nose up-right, in the same ~120px band the other glyphs use. -->
+  <g fill="url(#b)" stroke="#6b4d17" stroke-width="2" stroke-linejoin="round">
+    <path d="M190 70 L66 122 L108 136 Z"/>
+    <path d="M190 70 L108 136 L118 186 L134 150 Z"/>
+    <path d="M190 70 L134 150 L170 168 Z"/>
+  </g>
+</svg>
